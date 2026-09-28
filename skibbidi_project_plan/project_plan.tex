@@ -1,0 +1,141 @@
+%% ===========================================================================
+%% ECEN 360 -- Computational Data Science
+%% Semester Project -- Project Plan
+%% Texas A&M University - Fall 2026 - Section 500
+%% Instructor: Fahrettin Ay
+%% ===========================================================================
+%%
+%% HOW TO USE THIS TEMPLATE:
+%%   1. Replace every piece of gray italic text with your own entry.
+%%      Gray italic text is written as \fillin{...}.
+%%   2. In Section 1, delete one \teamrow line if your team has six members.
+%%   3. In Section 2, copy a \taskrow line to add one. Your team needs one
+%%      line for every task it claims, so you will add more lines than are
+%%      printed here.
+%%   4. Do NOT edit the file ecen360plan.sty.
+%%   5. Compile to PDF and submit the PDF.
+%%
+%% ===========================================================================
+
+\documentclass[11pt, letterpaper]{article}
+\usepackage{ecen360plan}
+
+% ============================================================================
+\begin{document}
+
+\planheader
+
+%% \planfield{Label}{Value}
+\begin{planfields}
+  \planfield{Team Name}{Skibbidi}
+  \planfield{Dataset}{
+                      FDA Adverse Event Monitoring System (AEMS)}
+\end{planfields}
+\vspace{20pt}
+
+% ----------------------------------------------------------------------------
+\section{Team}
+
+Enter the name and UIN of each member beside their role. Delete one Researcher
+row if your team has six members.
+
+%% \teamrow{Role}{Name}{UIN}
+\begin{teamtable}
+  \teamrow{Team Lead}{Haoze Wang}{935006544}
+  \teamrow{Data Engineer}{{Kushal Bhattarai}}{{135007552}}
+  \teamrow{Researcher 1}{{Aruf Maknojiya}}{{133000646}}
+  \teamrow{Researcher 2}{{Vu Le}}{{834002394}}
+  \teamrow{Researcher 3}{{Sina Saberi}}{{334007495}}
+  \teamrow{Researcher 4}{{Jainil Udani}}{{733006658}}
+  \teamrow{Researcher 5}{{Harrison Huynh}}{{332006548}}
+\end{teamtable}
+\vspace{10pt}
+
+% ----------------------------------------------------------------------------
+\section{Midterm Task Split}
+
+Read your report template before you fill in this table. Its section headings
+are where your task names come from. Name each task the way the template names
+it, such as \texttt{EDA (Univariate): Temporal Patterns} or
+\texttt{EDA (Multivariate): Correlation Matrix}. A general label such as
+\texttt{EDA task} is not enough.
+
+Each EDA task is worth 2 TM and each research question is worth 5 TM. The
+remaining midterm tasks are \texttt{Data Preparation} (12 TM),
+\texttt{Model-Based Outlier Detection} (10 TM),
+\texttt{Statistical Outlier Detection} (5 TM), and \texttt{Coordination}
+(2 TM).
+
+List one task per row. Do not combine several tasks into one row. Keep each
+role's rows together, and add rows, because most members will own more than
+two tasks. \texttt{Coordination} belongs to the Team Lead and
+\texttt{Data Preparation} belongs to the Data Engineer, so both rows are
+already entered. Leave them in the table.
+
+The headings in your report template are a starting point for planning. Your
+team is responsible for adding, removing, and changing tasks to fit the work it
+plans to do.
+
+
+%% \taskrow{Role}{Task}{TM}
+\begin{tasktable}
+  \taskrow{Team Lead}{Coordination}{2}
+  \taskrow{Team Lead}{Research Question: Does the route of administration affect the likelihood of a serious
+outcome?}{{5}}
+  \taskrow{Team Lead}{EDA (Multivariate): Correlation Matrix}{{2}}
+  \taskrow{Team Lead}{EDA (Multivariate): Reporter, Drug, and Outcome Interaction}{{2}}
+  \taskrow{Team Lead}{EDA (Univariate): Temporal Patterns}{{2}}
+  \taskrow{Team Lead}{EDA (Univariate): Reaction Distribution}{{2}}
+
+  \taskrow{Data Engineer}{Data Preparation}{12}
+  \taskrow{Data Engineer}{{EDA (Univariate) - Outcome Distribution }}{{2}}
+
+  \taskrow{Researcher 1}{Research Question : Which drugs have the highest rates of serious outcomes?}{{5}}
+  \taskrow{Researcher 1}{Research Question: Does the type of reporter affect what gets reported?}{{5}}
+  \taskrow{Researcher 1}{{EDA (bivariate: Outcome by reporter type)}}{{2}}
+  \taskrow{Researcher 1}{{EDA (bivariate: Outcome by route of administration)}}{{2}}
+
+  \taskrow{Researcher 2}{{EDA (Univariate): Drug Distribution}}{{2}}
+  \taskrow{Researcher 2}{{EDA (Univariate): Reporter Profile}}{{2}}
+  \taskrow{Researcher 2}{{Research Question: How long does it take for an adverse event to reach the FDA?}}{{5}}
+  \taskrow{Researcher 2}{{Research Question: Do different countries report differently?}}{{5}}
+
+  \taskrow{Researcher 3}{{Statistical Outlier Detection}}{{5}}
+  \taskrow{Researcher 3}{{EDA (bivariate): Outcome by Drug Role}}{{2}}
+  \taskrow{Researcher 3}{{EDA (bivariate): Reaction Count by Demographics}}{{2}}
+  \taskrow{Researcher 3}{{Research Question: Are patients taking more drugs at higher
+risk of serious outcomes?}}{{5}}
+
+  \taskrow{Researcher 4}{{Model-Based Outlier Detection}}{{10}}
+  \taskrow{Researcher 4}{{EDA (Univariate): Polypharmacy Overview}}{{2}}
+  \taskrow{Researcher 4}{{EDA (Bivariate): Missing Data Patterns}}{{2}}
+
+  \taskrow{Researcher 5}{{Research Question: Do adverse event patterns differ by patient age and sex?}}{{5}}
+  \taskrow{Researcher 5}{{Research Question: How much can we trust this dataset?}}{{5}}
+  \taskrow{Researcher 5}{{EDA (Bivariate): Patient Age vs. Reaction Count}}{{2}}
+  \taskrow{Researcher 5}{{EDA (Univariate):  Distribution of Indications for Use}}{{2}}
+\end{tasktable}
+
+
+%% DO NOT EDIT BELOW THIS LINE. The following is a checklist of requirements for your
+%% project plan. Your team is responsible for reading the project guide and
+%% meeting every requirement in it.
+\notebox{Check all of these before you submit.
+\begin{itemize}[leftmargin=1.2em, topsep=3pt, itemsep=1pt, parsep=0pt]
+  \item Every member reaches at least 13 TM points.
+  \item No member claims more than 6 EDA tasks.
+  \item The team claims data preparation.
+  \item The team claims statistical outlier detection, and model-based
+        outlier detection.
+  \item The team claims at least 10 EDA tasks. At least 2 are univariate,
+        at least 2 are bivariate, and at least 2 are multivariate.
+  \item The team claims at least 5 research questions.
+\end{itemize}
+\smallskip
+This list is a summary. Your team is responsible for reading the project
+guide and meeting every requirement in it.}
+
+\notebox{This plan is a starting point. Your team may change who owns which
+task later in the semester. Your team and your dataset are fixed.}
+
+\end{document}

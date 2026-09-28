@@ -1,0 +1,1621 @@
+%% ===========================================================================
+%% ECEN 360 -- Computational Data Science
+%% Course Project Report Template -- FDA Adverse Event Monitoring System
+%% Texas A&M University - Fall 2026 - Section 500
+%% Instructor: Fahrettin Ay
+%% ===========================================================================
+%%
+%% HOW TO USE THIS TEMPLATE:
+%%   1. Fill in your project name, team name, and team members below.
+%%   2. Write your content inside each section. The italic instruction
+%%      text tells you what is expected. Replace it with your own work.
+%%   3. This report structure is recommended. Adapt it if your
+%%      team's work requires a different organization.
+%%   4. Do NOT edit the file ecen360report.sty.
+%%
+%% ===========================================================================
+
+%% --- Document class and style package -------------------------------------
+\documentclass[12pt, letterpaper]{article}
+\usepackage{ecen360report}          % TAMU branding, formatting, macros
+
+%% --- Project title --------------------------------------------------------
+\projectname{FDA Adverse Drug Event Analysis}
+
+%% --- Team name ------------------------------------------------------------
+\teamname{Your Team Name}
+
+%% --- Team members ---------------------------------------------------------
+%% Format: \addmember{Full Name}{Role}{UIN}
+%% Roles are defined in the Project Guide. Every team has one Team Lead,
+%% one Data Engineer, and four or five Researchers.
+%% For 6-member teams: delete one Researcher line here.
+\addmember{Student Name 1}{Team Lead}{000000000}
+\addmember{Student Name 2}{Data Engineer}{000000000}
+\addmember{Student Name 3}{Researcher 1}{000000000}
+\addmember{Student Name 4}{Researcher 2}{000000000}
+\addmember{Student Name 5}{Researcher 3}{000000000}
+\addmember{Student Name 6}{Researcher 4}{000000000}
+\addmember{Student Name 7}{Researcher 5}{000000000}
+
+%% --- Draft history --------------------------------------------------------
+%% There are two submissions for this project:
+%%   1. Midterm Report
+%%   2. Final Report
+%% The page header automatically shows the name of the last draft listed
+%% below. When submitting the final version, uncomment the second line.
+\adddraft{1}{Midterm Report}{November 8, 2026}
+% \adddraft{2}{Final Report}{December 2, 2026}
+
+%% ===========================================================================
+%% END OF CONFIGURATION -- document content begins below
+%% ===========================================================================
+\begin{document}
+
+% --- Cover page and info page (generated from the style file) ---------------
+\makecoverpage
+\makeinfopage
+
+% --- Table of Contents ------------------------------------------------------
+\tableofcontents
+\newpage
+
+% ============================================================================
+% EXECUTIVE SUMMARY
+% ============================================================================
+\section{Executive Summary}
+\label{sec:summary}
+
+\textit{Purpose: This section gives a complete overview of your project.
+A reader who reads only these pages should understand what the team found,
+what models were built, and what drug safety regulators should consider.}
+
+\textit{Deliverable: Approximately 1--2 pages. Write this section last,
+after you have finished the sections it summarizes. You cannot
+summarize work that does not exist yet.}
+
+\subsection{Project Objective}
+\label{sec:summary:objective}
+
+State the business question and the two prediction tasks (classification
+and regression). State which external dataset your team used, if any,
+and how it connects to the AEMS data. Explain why these tasks matter
+for drug safety monitoring.
+
+\subsection{Key Findings}
+\label{sec:summary:findings}
+
+List at least 5 findings. Each finding is a complete sentence that states
+a fact and its supporting evidence. Example: ``Reports involving
+[drug class] have a serious outcome rate of X\%, compared with Y\%
+for [another drug class], after controlling for [variable].''
+
+\subsection{Model Performance Summary}
+\label{sec:summary:performance}
+
+Summarize the performance of your models in a table. Show both the
+baseline model and your best model for each task. The baseline is
+the simplest model your team built.
+
+\begin{table}[H]
+\centering
+\caption{Model performance summary.}
+\label{tab:performance}
+\begin{tabular}{@{} l l l r @{}}
+\toprule
+\textbf{Task} & \textbf{Model} & \textbf{Metric} & \textbf{Score} \\
+\midrule
+Classification & Baseline: [name]   & [your metric] & -- \\
+Classification & Best: [your model] & [your metric] & -- \\
+\midrule
+Regression     & Baseline: [name]   & [your metric] & -- \\
+Regression     & Best: [your model] & [your metric] & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Write at least one paragraph after the table. Explain what the numbers
+mean. Which model performed best and why? How did your best model
+compare with the baseline? Were there any surprising results?
+
+\subsection{Recommendations}
+\label{sec:summary:recommendations}
+
+List at least three specific recommendations for drug safety regulators
+or healthcare professionals. Each recommendation should name a finding
+from your analysis, a proposed action, and a way to measure whether the
+action worked.
+
+
+% ============================================================================
+% PROBLEM STATEMENT
+% ============================================================================
+\section{Problem Statement}
+\label{sec:problem}
+
+\textit{Purpose: This section sets the stage for the entire report. It
+explains what the FDA adverse event reporting system is, why it matters,
+and what your team is trying to accomplish. A reader who has never seen
+this dataset should understand the full context after reading this
+section.}
+
+\textit{Deliverable: Approximately 2 pages of prose. Do not include any
+charts or figures in this section. Write this section before you begin
+your analysis. Then come back and revise it at the end, once you know
+what you actually found.}
+
+\subsection{The FDA Adverse Event Monitoring System}
+\label{sec:problem:system}
+
+Explain what an adverse drug event is and why tracking these events
+matters for public health.
+
+Describe the AEMS (FDA Adverse Event Monitoring System, formerly
+known as FAERS) database. Explain who submits reports (physicians,
+pharmacists, consumers, lawyers, manufacturers) and what information
+each report contains.
+
+Describe the reporting process. A patient experiences a bad reaction
+to a drug. Someone files a report with the FDA. The FDA records it
+in AEMS. Explain that the system combines two types of reports:
+mandatory reports from drug manufacturers (required by law for serious
+and unexpected events) and voluntary reports from healthcare
+professionals and consumers. Describe what each type means for the
+data.
+
+\subsection{Business Problem}
+\label{sec:problem:business}
+
+Explain the two questions that drug safety regulators want to answer.
+First, which reports describe a serious adverse event (one that led to
+death, hospitalization, or another serious outcome)? Second, how many
+adverse reactions should we expect in a given report based on the
+patient and drug profile?
+
+Explain why these questions matter. Think about how the FDA prioritizes
+reports for review, how pharmaceutical companies monitor their products
+after launch, and how physicians evaluate the risk of prescribing
+multiple drugs to the same patient.
+
+\subsection{Data Science Objectives}
+\label{sec:problem:objectives}
+
+Define your team's two prediction tasks: one classification task and
+one regression task. For each task, state the target variable, the
+evaluation metric, and why that metric is appropriate.
+
+Your team may use the following example tasks or propose your own:
+
+\begin{itemize}
+  \item \textbf{Example classification task:} Given the patient
+        demographics and drug information in a report, predict whether
+        the outcome will be serious (death or hospitalization) or
+        not serious. Choose a metric that is appropriate for your task
+        and justify your choice.
+  \item \textbf{Example regression task:} Given the patient demographics
+        and drug information, predict the number of adverse reactions
+        reported. Choose a metric that is appropriate for your task
+        and justify your choice.
+\end{itemize}
+
+If your team proposes different tasks, justify why they are relevant
+to drug safety monitoring and state the metric you will use to evaluate
+each one.
+
+\subsection{Scope and Anti-Goals}
+\label{sec:problem:scope}
+
+Describe what is inside the scope of this project. State the time
+period of the data (the quarters your team was given), the geographic
+scope (reports from all countries, with the majority from the United
+States), and any constraints on the features your models may use.
+
+Describe what is outside the scope. List the things this project does
+not attempt to do. For example, this project does not determine whether
+a drug caused an adverse event. AEMS reports describe associations,
+not proven causal links. This project also does not recommend whether
+any drug should be approved, recalled, or relabeled.
+
+
+% ============================================================================
+% DATA PREPARATION
+% ============================================================================
+\section{Data Preparation}
+\label{sec:data}
+
+\textit{Purpose: This section documents everything that happened to the
+data before the analysis began. A reader who has only this section
+should be able to obtain the same raw data and external datasets,
+reproduce the joins across tables, and reproduce your clean combined
+dataset.}
+
+\textit{Deliverable: Approximately 4--7 pages, including tables and
+charts. Every cleaning decision must be documented and justified.}
+
+\subsection{Data Source and Collection}
+\label{sec:data:source}
+
+Describe where the data comes from. The AEMS dataset is published
+by the U.S. Food and Drug Administration (FDA) \cite{aems}, and the
+quarterly extract files are distributed separately \cite{aemsdata}. Both
+entries are already in the starter \texttt{references.bib}. State the download
+URL, the quarters you used, the date you obtained the data, and the
+data license. Because the FDA is a U.S. federal agency, the raw data
+is not copyrighted under U.S. law. State the license listed on the
+download page.
+
+Explain that the raw data is distributed as quarterly ZIP archives.
+The data files use the legacy FAERS naming convention (for example,
+\texttt{faers\_ascii\_2024q3.zip}). Each archive contains multiple
+text files where fields are separated by the dollar sign (\texttt{\$})
+character, similar to how a CSV uses commas. There is one file per
+table. Describe how you assembled the final dataset from these files.
+
+\subsection{Data Description}
+\label{sec:data:description}
+
+Describe the tables and how they relate to each other. The AEMS data
+is a multi-table system. All tables share a common key
+(\texttt{primaryid}) that uniquely identifies each report. A separate
+field (\texttt{caseid}) groups multiple report versions for the same
+real-world case.
+
+The \textbf{DEMO} table is the main table. Each row represents one
+adverse event report. It contains the patient demographics (age, sex,
+weight), the reporter information (occupation, country), and the
+report metadata (dates, report type).
+
+The \textbf{DRUG} table is a detail table. Each row represents one
+drug mentioned in a report. A single report may list multiple drugs
+in different roles: the primary suspect drug, secondary suspect drugs,
+concomitant medications, and interacting drugs.
+
+The \textbf{REAC} table is another detail table. Each row represents
+one adverse reaction term reported, using standardized terms from
+the MedDRA medical dictionary. A single report may list multiple
+reactions.
+
+The \textbf{OUTC} table records the outcomes. Each row represents one
+outcome for a report (for example, death, hospitalization, or
+disability). A single report may list multiple outcomes. Not every
+report has an outcome recorded.
+
+The \textbf{THER} table records the therapy start and end dates for
+each drug. The \textbf{INDI} table records the medical indication
+(the reason the patient was taking each drug). The \textbf{RPSR}
+table records the source of each report (for example, whether it
+came from a health professional, a consumer, or a published study).
+Not all reports have an entry in every detail table.
+
+Report the number of rows, the number of columns, and the time span
+for each table. Explain what each row represents and how many rows
+in the detail tables correspond to one row in the main table.
+
+\textit{Deliverable: A data dictionary table. Every column gets one row.
+Include: column name, data type, a short description, an example value,
+and the percentage of missing values. Put the full version of this table
+in Appendix~\ref{sec:appendix:dictionary}.}
+
+\begin{table}[H]
+\centering
+\caption{Data dictionary (show selected columns here; full table in Appendix~\ref{sec:appendix:dictionary}).}
+\label{tab:dictionary}
+\small
+\begin{tabular}{@{} l l p{5.5cm} r @{}}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Description} & \textbf{Missing \%} \\
+\midrule
+ &  &  &  \\
+ &  &  &  \\
+ &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data Integration}
+\label{sec:data:joins}
+
+\textit{Deliverable: A table documenting every join you performed to
+build your analysis table. Include the tables involved, the join key,
+the join type, and the number of rows before and after each join.}
+
+Document how you assembled the AEMS tables into your analysis dataset.
+The raw data is split across multiple tables (DEMO, DRUG, REAC, OUTC,
+THER, INDI, RPSR). Describe the order in which you joined them, the
+key you used for each join, and how many rows resulted.
+
+If your team also joined any external data (for example, a drug
+classification table that maps drug names to therapeutic categories),
+document each external source, its license, and the join key.
+
+\begin{table}[H]
+\centering
+\caption{Data integration joins.}
+\label{tab:joins}
+\begin{tabular}{@{} l l l l p{2.5cm} @{}}
+\toprule
+\textbf{Join} & \textbf{Left Table} & \textbf{Right Table} & \textbf{Key} & \textbf{Purpose} \\
+\midrule
+ &  &  &  &  \\
+ &  &  &  &  \\
+ &  &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data Quality Assessment}
+\label{sec:data:quality}
+
+Investigate the quality of the data before cleaning it. Include all
+AEMS tables and any external data you joined. Organize your findings
+into the following categories.
+
+\subsubsection{Missing Values}
+\label{sec:data:quality:missingvalues}
+
+Create a missingness map or summary for each table. Show the
+percentage of missing values for each column. Some columns in this
+dataset have very high missingness. For columns with high missingness,
+investigate why the values are missing. Are they missing at random,
+or is there a pattern? For example, are certain fields more likely to
+be missing when the reporter is a consumer rather than a physician?
+
+\subsubsection{Duplicates and Report Versions}
+\label{sec:data:quality:duplicatesreport}
+
+The AEMS data may contain multiple versions of the same report. A
+follow-up report updates an earlier initial report for the same case.
+The \texttt{caseid} field groups all versions of a case, and
+\texttt{primaryid} uniquely identifies each version. Document how you
+identified duplicate or updated reports and how you resolved them.
+Describe how many reports are initial versus follow-up.
+
+Each quarterly archive includes a \textbf{DELETE file} listing report
+identifiers that the FDA asks users to exclude (retracted or revised
+cases). Document how many reports this file affects and whether you
+applied the exclusions.
+
+\subsubsection{Invalid Values}
+\label{sec:data:quality:invalidvalues}
+
+Identify values that cannot be correct. A check here comes from the rules of
+the reporting system itself. For example, are there patients with implausible
+ages? Are there date fields with values far in the past or in the future?
+
+State how many rows each check finds and whether you keep, fix, or remove
+them. Record every decision in the cleaning log.
+
+Extreme values are a separate question. Do not apply statistical or
+model-based outlier detection techniques in this section. They belong in
+Section~\ref{sec:outliers}.
+
+\subsubsection{Drug Name Standardization}
+\label{sec:data:quality:drugname}
+
+The drug names in this dataset are not standardized. The same drug
+may appear under its brand name, its generic name, or with
+inconsistent formatting. Document the extent of this problem. For
+example, how many unique drug name strings appear in the data, and
+how does that compare to the number of unique active ingredients?
+Describe how you handled this in your analysis.
+
+\subsubsection{Join Coverage}
+\label{sec:data:quality:joincoverage}
+
+Not all tables have the same coverage. Document what fraction of
+reports in the main table have corresponding rows in each detail
+table. For tables with low coverage, investigate whether the missing
+rows follow a pattern. Does the coverage vary by quarter, by
+reporter country, or by report type?
+
+\subsection{Data Cleaning Decisions}
+\label{sec:data:cleaning}
+
+\textit{Deliverable: A cleaning log table. One row per decision. Fill
+in every column. Do not leave the Decision or Reason columns empty.}
+
+\begin{table}[H]
+\centering
+\caption{Data cleaning log.}
+\label{tab:cleaning}
+\small
+\begin{tabular}{@{} c p{3cm} r p{3cm} p{3cm} @{}}
+\toprule
+\textbf{\#} & \textbf{Issue} & \textbf{Rows} & \textbf{Decision} & \textbf{Reason} \\
+\midrule
+1 &  &  &  &  \\
+2 &  &  &  &  \\
+3 &  &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Add as many rows as you need. Every cleaning step that removes, modifies,
+or flags rows must appear in this table.
+
+Cite the tools you used to do the cleaning. If you did this work in
+\texttt{pandas} \cite{pandas}, cite it here.
+
+\subsection{Derived Features}
+\label{sec:data:features}
+
+\textit{Deliverable: A table listing every new column your team created,
+its formula or logic, and its purpose.}
+
+Describe the new features you created from the cleaned data. Building
+features from this dataset requires joining multiple tables and
+aggregating the results. At a minimum, you need:
+
+\begin{itemize}
+  \item A target variable for each prediction task.
+  \item Aggregated drug features for each report: for example, the
+        number of drugs listed, the number of suspect drugs, and
+        the route of administration.
+  \item Aggregated reaction features if your task uses them. Be
+        careful about which reaction-derived features are appropriate
+        as inputs for each task. See the leakage warnings in
+        Sections~\ref{sec:classification} and~\ref{sec:regression}.
+  \item Demographic features from the main table. The age field
+        requires special attention: ages are recorded in varying units
+        (years, months, weeks, days, decades, or hours) with a
+        separate unit code field. Convert all ages to a common unit
+        before using age as a feature.
+\end{itemize}
+
+Beyond the minimum, create any additional features that you believe
+will help your analysis or models. Document each one in the table.
+
+\notebox{The detail
+tables have multiple rows per report. The DRUG table has one row per
+drug, and the REAC table has one row per reaction. If you join these
+tables through the report key without aggregating first, you create a
+many-to-many relationship: a report with N~drugs and M~reactions
+produces N~$\times$~M rows. Design your joins and aggregations
+carefully to avoid this fan-out. Aggregate each detail table to one
+row per report \textbf{before} joining.}
+
+Drug names in this dataset are high-cardinality and not standardized.
+Using raw drug names as features will create a very large number of
+columns. Consider grouping drugs into broader categories or using
+only the most frequently reported drugs as features.
+
+\subsection{Database}
+\label{sec:data:database}
+
+\textit{Deliverable: A database schema description showing which tables
+you created and how they relate to each other. At least one example SQL
+query that retrieves data used in your analysis, with its output. A
+brief justification for why a database is appropriate for this project.}
+
+Your team must create a database from the cleaned data. The AEMS data
+naturally splits into multiple related tables. For example, you might
+use SQLite or DuckDB \cite{duckdb} to store these tables and run join
+queries across
+them without loading everything into memory at once.
+
+
+% ============================================================================
+% EXPLORATORY DATA ANALYSIS
+% ============================================================================
+\section{Exploratory Data Analysis}
+\label{sec:eda}
+
+\textit{Purpose: This section presents your first structured look at the
+data. The goal is to understand the patterns, distributions, and
+relationships in the dataset before building any models.}
+
+\textit{Deliverable: Approximately 5--8 pages of charts and findings.
+Organize the EDA in three layers: univariate (one variable at a time),
+bivariate (two variables), and multivariate (three or more). Every chart
+must have a title, axis labels, and a one-sentence caption that states
+what the chart shows.}
+
+\notebox{The subsections below are
+organized around this dataset. Your team should cover similar
+analytical territory but may rename, add, or remove subsections to
+match your data and research questions. Every EDA section must include
+univariate, bivariate, and multivariate analysis.}
+
+\subsection{Univariate Analysis}
+\label{sec:eda:univariate}
+
+Examine one variable at a time. The goal is to understand the
+distribution, range, and common values of each important column.
+
+\subsubsection{Temporal Patterns}
+\label{sec:eda:univariate:temporalpatterns}
+
+Explore how reporting volume changes over time. Look at patterns by
+week, by day of the week, and by month. Are there visible trends or
+unusual spikes? If you see a spike or a dip, try to explain what
+caused it.
+
+\subsubsection{Drug Distribution}
+\label{sec:eda:univariate:drugdistribution}
+
+Explore the distribution of drugs in the dataset. How many unique
+drugs appear? Which drugs are reported most frequently? Do a small
+number of drugs account for most of the reports? Look at the
+distribution of drug roles (primary suspect, secondary suspect,
+concomitant).
+
+\subsubsection{Reporter Profile}
+\label{sec:eda:univariate:reporterprofile}
+
+Explore who files the reports. What fraction of reports come from
+physicians, pharmacists, consumers, and lawyers? How does the
+reporter country distribution look? Has the mix of reporter types
+changed over the quarters in your dataset?
+
+\subsubsection{Reaction Distribution}
+\label{sec:eda:univariate:reactiondistribution}
+
+Explore the distribution of adverse reactions. How many unique
+reaction terms appear? Which reactions are most common? Examine the
+distribution of how many reactions are listed per report. Is this
+distribution symmetric or skewed?
+
+\subsubsection{Outcome Distribution}
+\label{sec:eda:univariate:outcomedistribution}
+
+Explore the distribution of outcome codes. What fraction of reports
+with outcomes involve death, hospitalization, or other serious
+results? What fraction of reports have no outcome recorded at all?
+
+\subsubsection{Polypharmacy Overview}
+\label{sec:eda:univariate:polypharmacyoverview}
+
+Explore how many drugs are listed per report. What is the typical
+number? How does the distribution look? Are there reports with
+unusually many drugs?
+
+\subsection{Bivariate Analysis}
+\label{sec:eda:bivariate}
+
+Examine two variables together. The goal is to find relationships
+and differences between groups.
+
+\subsubsection{Outcome by Reporter Type}
+\label{sec:eda:bivariate:outcomereporter}
+
+Compare outcome severity across reporter types. Do physicians report
+more serious events than consumers? Use an appropriate statistical
+test to check whether any observed difference is statistically
+significant.
+
+\subsubsection{Outcome by Drug Role}
+\label{sec:eda:bivariate:outcomedrug}
+
+Compare outcomes for reports where the drug is the primary suspect
+versus reports where it is concomitant. Does the drug's role
+correlate with the severity of the outcome?
+
+\subsubsection{Outcome by Route of Administration}
+\label{sec:eda:bivariate:outcomeroute}
+
+Compare outcomes across routes of administration (for example, oral,
+intravenous, subcutaneous). Do certain routes have higher rates of
+serious outcomes?
+
+\subsubsection{Reaction Count by Demographics}
+\label{sec:eda:bivariate:reactioncount}
+
+Explore how the number of reactions per report varies by patient age,
+sex, and reporter type. Are older patients associated with more
+reactions? Does the reporter type affect how many reactions are listed?
+
+\subsubsection{Volume Trend and Seasonality}
+\label{sec:eda:bivariate:volumetrend}
+
+Decompose the weekly or monthly reporting volume into its trend,
+seasonal, and residual components. Is there a seasonal pattern? Is the
+overall trend increasing or decreasing?
+
+\subsubsection{Drug Frequency by Reporter Country}
+\label{sec:eda:bivariate:drugfrequency}
+
+Explore whether different countries report on different drugs. Are
+some drugs reported predominantly from one country? A cross-tabulation
+can reveal these patterns.
+
+\subsubsection{Missing Data Patterns}
+\label{sec:eda:bivariate:missingdata}
+
+Explore the patterns in missing values. Are certain fields more often
+missing when the reporter is a consumer? Is the missingness rate
+stable over time, or is it changing?
+
+\subsection{Multivariate Analysis}
+\label{sec:eda:multivariate}
+
+Examine three or more variables together. The goal is to find
+interactions that simpler analyses miss.
+
+\subsubsection{Correlation Matrix}
+\label{sec:eda:multivariate:correlationmatrix}
+
+Compute correlations among the numeric features in your dataset.
+Note which pairs are strongly correlated and discuss what those
+correlations mean. Consider that some correlations may reflect data
+collection patterns rather than medical relationships.
+
+\subsubsection{Reporter, Drug, and Outcome Interaction}
+\label{sec:eda:multivariate:reporterdrug}
+
+Explore whether the relationship between drug and outcome changes
+across reporter types or countries. Faceted charts (small multiples)
+can help show these patterns.
+
+\subsubsection{Serious Outcome Drivers}
+\label{sec:eda:multivariate:seriousoutcome}
+
+Explore which combinations of variables are associated with serious
+outcomes. For example, do certain drug and demographic combinations
+show higher rates of death or hospitalization than others?
+
+\subsection{EDA Summary}
+\label{sec:eda:summary}
+
+List at least five important findings from your EDA. For each finding,
+state what you found, which chart supports it, and whether it changes
+your approach to the modeling tasks.
+
+
+% ============================================================================
+% OUTLIER ANALYSIS
+% ============================================================================
+\section{Outlier Analysis}
+\label{sec:outliers}
+
+\textit{Purpose: This section finds the unusual records in your data and
+decides what to do with them. It has two parts. Statistical methods look at
+one variable at a time. Model-based methods look at many variables at once.
+Your team must do both.}
+
+\textit{Deliverable: Approximately 4--6 pages. Include method selection,
+results, evaluation, and a discussion of how your findings affect the rest of
+the analysis.}
+
+\subsection{Statistical Outlier Detection}
+\label{sec:outliers:statistical}
+
+\subsubsection{Method}
+\label{sec:outliers:statistical:method}
+
+Flag extreme values one variable at a time. Use statistical rules such as
+interquartile range fences or standardized scores. Describe each rule you
+applied and the threshold you chose. Explain why that rule suits the shape of
+the variable. A rule that assumes a symmetric distribution is a poor fit for a
+heavily skewed one.
+
+State which variables you screened and why you chose those variables.
+
+\subsubsection{Results}
+\label{sec:outliers:statistical:results}
+
+Report how many rows each rule flags and what fraction of the data they
+represent. Show the flagged values in context, for example with a box plot or
+a histogram that marks the cut-off.
+
+Investigate what you flagged. State whether each flagged value is a recording
+error or a genuine extreme case.
+
+\subsubsection{Decision}
+\label{sec:outliers:statistical:decision}
+
+State what you did with each group of flagged rows. You may keep them, remove
+them, cap them at a threshold, or analyze them separately. Either choice can be
+valid. What matters is that you justify it and record it in your cleaning log
+in Section~\ref{sec:data:cleaning}.
+
+\notebox{An extreme value is
+not automatically an error. An observation is sometimes extreme because it
+carries real information. Establish why a value is extreme before you decide
+what to do with it.}
+
+\subsection{Model-Based Outlier Detection}
+\label{sec:outliers:detection}
+
+\subsubsection{Method}
+\label{sec:outliers:detection:method}
+
+Choose one or more model-based outlier detection methods and apply
+them to your dataset. Examples include density-based methods,
+distance-based methods, and isolation-based methods. Do not repeat
+the statistical methods from Section~\ref{sec:outliers:statistical}.
+
+Describe how each chosen method works and what it treats as an
+outlier. Explain why this method is appropriate for the
+characteristics of your dataset. Consider the data types, the number
+of dimensions, and the size of the dataset when justifying your
+choice.
+
+If you use more than one method, explain why a single method was not
+sufficient. Different methods may flag different observations.
+Document whether you use them independently or in combination.
+
+Cite the method you chose and the implementation you ran. If you applied a
+detector from \texttt{scikit-learn} \cite{scikit-learn}, cite it here.
+
+\subsubsection{Results}
+\label{sec:outliers:detection:results}
+
+Report how many observations each method flags and what fraction of
+the dataset they represent. Visualize the flagged observations and
+show where they fall relative to the rest of the data.
+
+Investigate the flagged observations. Are they data entry errors, or
+are they genuine extreme cases? Do they cluster in certain drugs,
+reporter types, time periods, or countries? Compare them with the
+data quality issues you documented in
+Section~\ref{sec:data:quality}. Some flagged observations may already
+appear in your cleaning log. Others may be new findings.
+
+State your decision: will you keep, remove, cap, or separately
+analyze the flagged observations?
+
+\notebox{Outlier
+removal must be justified. Removing observations solely because they
+are extreme, without understanding why they are extreme, can bias
+your results. A report listing many drugs and many reactions may
+describe a genuine complex medical case, not a data error.}
+
+\subsubsection{Evaluation}
+\label{sec:outliers:detection:evaluation}
+
+Compare the results of different methods. Do they agree on which
+observations are outliers? Perform a sensitivity analysis: how does
+changing the method's parameters affect how many observations are
+flagged?
+
+\subsection{Interpretation and Impact}
+\label{sec:outliers:impact}
+
+Discuss whether the outliers you found are meaningful. Are they data errors,
+or are they genuine extreme cases?
+
+Explain how your outlier decisions affect the rest of the report. Do they
+change the training data for the models in Sections~\ref{sec:classification}
+and~\ref{sec:regression}? Do they raise new research questions for
+Section~\ref{sec:research}?
+
+
+% ============================================================================
+% RESEARCH ANALYSIS
+% ============================================================================
+\section{Research Analysis}
+\label{sec:research}
+
+\textit{Purpose: This section presents your team's research questions.
+Each question requires its own analysis, charts, and a written
+conclusion.}
+
+\textit{Deliverable: Approximately 1--2 pages per question. Each
+subsection answers one question. For each question, state what you
+expected to find before the analysis, describe your method, support
+your findings with appropriate statistical tests and at least one
+chart, and write a clear conclusion.}
+
+\notebox{You must answer at least five
+research questions. The nine questions below are provided as a starting
+point. You may choose from them, replace any of them, or add your own.
+State each question clearly and justify why it is relevant. Your total
+must be at least five. The methods and considerations described within
+each question are suggestions intended to guide your thinking. You are
+responsible for selecting, applying, and justifying the analytical
+techniques that best answer your chosen questions.}
+
+\subsection{Reporter Bias}
+\label{sec:research:reporter}
+
+\textbf{Research Question:} Does the type of reporter affect what gets
+reported?
+
+Physicians, pharmacists, consumers, and lawyers each bring different
+perspectives and different levels of medical knowledge. Compare the
+characteristics of reports filed by different reporter types. Look at
+the drugs reported, the outcomes, and the number of reactions listed.
+
+Investigate whether reports from different reporter types describe
+different levels of severity. Are consumer reports less likely to
+include a serious outcome, or is the difference explained by the
+types of drugs they report on?
+
+An important consideration: a difference in reported severity between
+reporter types does not necessarily mean one group under-reports or
+over-reports. It may reflect genuine differences in which adverse
+events each group observes. State this limitation.
+
+\subsection{Polypharmacy and Risk}
+\label{sec:research:polypharmacy}
+
+\textbf{Research Question:} Are patients taking more drugs at higher
+risk of serious outcomes?
+
+Some reports list one drug. Others list dozens. Investigate whether
+the number of drugs in a report is associated with the severity of
+the outcome. Look at both the total number of drugs and the number
+of suspect drugs specifically.
+
+An important consideration: patients taking many drugs may be sicker
+to begin with. A higher serious outcome rate among polypharmacy reports
+may reflect the underlying illness, not the drug interactions. Think
+about how to account for this.
+
+\notebox{This analysis measures correlation, not causation. A
+higher serious outcome rate among multi-drug reports does not prove
+that the drugs caused the outcome. State this limitation explicitly
+in your conclusion.}
+
+\subsection{Top Drugs Under Scrutiny}
+\label{sec:research:topdrugs}
+
+\textbf{Research Question:} Which drugs have the highest rates of
+serious outcomes?
+
+Identify the drugs with the most reports. Among high-volume drugs,
+compare the rate of serious outcomes. Are there drugs that stand out
+as having an unusually high or low rate of serious events?
+
+An important consideration: the voluntary portion of AEMS is subject
+to reporting bias. Drugs that receive media attention may generate
+more reports, especially from consumers. A high report count does not
+mean a drug is more dangerous. It may mean more people know to report
+it. Think about how to acknowledge this bias.
+
+\subsection{Reporting Delay}
+\label{sec:research:delay}
+
+\textbf{Research Question:} How long does it take for an adverse event
+to reach the FDA?
+
+Investigate the time between when the adverse event occurred and when
+the FDA received the report. Not all reports include the event date.
+The event date field has high missingness. Investigate what fraction
+of reports have this field and whether the reports with dates are
+representative of the full dataset. For those that do have the event
+date, compute the delay and examine how it varies across reporter
+types, drug types, and outcome severity.
+
+Investigate whether serious events are reported faster than non-serious
+ones. Are there patterns in which types of events take the longest to
+reach the FDA?
+
+\subsection{Data Trust}
+\label{sec:research:trust}
+
+\textbf{Research Question:} How much can we trust this dataset?
+
+What are the systematic data quality problems in this dataset, and how
+much do they change your team's answers? Go back to the quality issues
+you identified in Section~\ref{sec:data:quality} and measure their
+impact.
+
+For each major quality issue, compute your team's key metrics with and
+without the affected rows. Present the differences in a sensitivity
+table. Pay special attention to the reports with no recorded outcome.
+Do your findings change if you include or exclude them?
+
+Also check whether data quality has changed across the quarters in
+your dataset. For example, has the rate of missing values or the
+distribution of reporter types shifted?
+
+Write a clear verdict: do the data quality issues change your main
+findings, or are your findings robust to them?
+
+\subsection{Demographic Patterns}
+\label{sec:research:demographics}
+
+\textbf{Research Question:} Do adverse event patterns differ by patient
+age and sex?
+
+Investigate how the types and severity of adverse events vary across
+age groups and between sexes. Do older patients report different
+reactions than younger patients? Are certain outcomes more common
+in one sex?
+
+Compute age-group-specific rates rather than raw counts, because
+different age groups may have different reporting volumes.
+
+An important consideration: age and sex may affect which drugs patients
+take. Differences in adverse event patterns by demographics may
+reflect differences in prescribing, not differences in drug response.
+
+\subsection{Geographic Reporting Patterns}
+\label{sec:research:geography}
+
+\textbf{Research Question:} Do different countries report differently?
+
+The dataset includes reports from many countries. Investigate whether
+reporting patterns differ across countries. Compare the mix of
+reported drugs, the outcome severity, and the reporter types across
+the most common reporting countries.
+
+Investigate whether certain drugs are reported almost exclusively from
+one country. What might explain these geographic concentrations?
+
+\subsection{Route of Administration Risk}
+\label{sec:research:route}
+
+\textbf{Research Question:} Does the route of administration affect
+the likelihood of a serious outcome?
+
+Compare the rates of serious outcomes across different routes of
+administration (for example, oral, intravenous, subcutaneous,
+topical). Are injectable drugs associated with higher rates of serious
+outcomes than oral drugs?
+
+An important consideration: injectable drugs are often used for more
+serious conditions. A higher serious outcome rate for intravenous
+drugs may reflect the underlying condition, not the route itself.
+Think about how to control for the type of drug when making this
+comparison.
+
+\subsection{Follow-Up Reports}
+\label{sec:research:followup}
+
+\textbf{Research Question:} What do follow-up reports tell us about how
+cases evolve?
+
+Some reports are initial filings. Others are follow-up reports that
+update an earlier case. Investigate how the information changes between
+an initial report and its follow-up. Do outcomes change? Do additional
+drugs or reactions get added?
+
+Compare the initial and follow-up versions of the same case. Estimate
+how often the outcome severity changes between the first and last
+version of a report.
+
+
+% ============================================================================
+% CLUSTERING
+% ============================================================================
+\section{Clustering}
+\label{sec:patterns}
+
+\textit{Purpose: This section groups similar records together. The goal is to
+find patterns that the individual variable distributions do not show.}
+
+\textit{Deliverable: Approximately 4--6 pages per model, plus 2 pages of
+shared material. Include method selection, results, evaluation, and a
+discussion of what the groups mean.}
+
+\medskip
+\notebox{Add one subsection for each clustering model your team builds, named
+with its number and its algorithm, for example \texttt{Model 2 - DBSCAN}.
+Each model states which features it used.}
+\medskip
+
+
+\subsection{Features and Preprocessing}
+\label{sec:patterns:features}
+
+List every feature your team used for clustering, and explain why you chose
+them. Describe how you preprocessed them, including any scaling or encoding.
+
+Models may use different subsets of these features. State which features a
+model used in that model's own subsection.
+
+\subsection{Model 1 - k-means}
+\label{sec:patterns:model1}
+
+\subsubsection{Method}
+\label{sec:patterns:method}
+
+Apply a clustering method to your dataset to discover natural
+groupings that are not visible in the individual variable
+distributions. The goal is to find combinations of features that
+define distinct report profiles or patient patterns.
+
+Describe the clustering method you chose and why it is appropriate
+for this dataset.
+
+\subsubsection{Results}
+\label{sec:patterns:results}
+
+Report how many clusters the method finds and how you determined the
+number of clusters. For each cluster, describe its characteristics.
+What values do the cluster members share? How do the clusters differ
+from each other? Visualize the clusters and label them with
+descriptive names.
+
+\subsubsection{Evaluation}
+\label{sec:patterns:evaluation}
+
+Unsupervised methods have no ground truth labels, so evaluation
+requires different tools than supervised models. Report an appropriate
+evaluation metric to assess cluster quality. Discuss whether the
+clusters are stable: does changing the random seed or the number of
+clusters produce a substantially different result?
+
+\subsection{Model Comparison}
+\label{sec:patterns:comparison}
+
+\noindent\textbf{If your team built more than one clustering model, compare
+them in the table below. Use the same quality score for every row.}
+
+\noindent A quality score can be compared between two models only when both
+used the same features. If your models used different features, say so, and
+compare what the groupings mean instead of comparing the scores.
+
+\begin{table}[H]
+\centering
+\caption{Clustering model comparison.}
+\label{tab:clustering:comparison}
+\begin{tabular}{@{} l l r r @{}}
+\toprule
+\textbf{Model} & \textbf{Algorithm} & \textbf{Number of clusters} & \textbf{Quality score} \\
+\midrule
+1 & k-means &  &  \\
+2 &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Explain which grouping you carried forward into the rest of the report and why.
+
+
+\subsection{Interpretation and Impact}
+\label{sec:patterns:impact}
+
+Discuss whether the groups you found are meaningful. Do they match
+recognizable real-world categories, or are they artifacts of the method?
+
+Explain how the groups affect the rest of the report. Do they suggest new
+features for the models in Sections~\ref{sec:classification}
+and~\ref{sec:regression}? Do they raise new research questions for
+Section~\ref{sec:research}?
+
+
+% ============================================================================
+% CLASSIFICATION
+% ============================================================================
+\section{Classification}
+\label{sec:classification}
+
+\textit{Purpose: This section presents your classification models.
+Define your classification task, build and evaluate your models, and
+interpret the results. For example, you might predict whether a report
+describes a serious outcome (death or hospitalization) using patient
+demographics and drug information.}
+
+\textit{Deliverable: Approximately 4--6 pages per model, plus 2 pages of
+shared material. Include your task
+definition, feature selection, baseline model, trained models,
+evaluation metrics, feature importance, error analysis, and a
+discussion of the practical cost of errors.}
+
+\medskip
+Train at least two models. Start with a simpler, interpretable model
+(for example, logistic regression or a decision tree \cite{cart}). Then
+train a more complex model (for example, random forest
+\cite{randomforest}, gradient-boosted trees \cite{gradientboosting}, or a
+neural network).
+
+
+\notebox{The subsections up to Baseline Model describe the task and are written
+once. Add one subsection for each model your team builds, named with its number
+and its algorithm, for example \texttt{Model 2 - XGBoost}. Every model uses the same
+split, so the scores can be compared. A model may use a different set of
+features. State which features it used in its own subsection.
+
+If your team defines more than one classification task, copy this whole section and
+rename the labels in the copy.}
+\medskip
+
+\subsection{Task Definition}
+\label{sec:classification:task}
+
+Define your classification task. State the target variable and the
+evaluation metric you chose. Justify why this metric is appropriate
+for your task. Compute the base rate in your dataset and explain what
+score a naive model would achieve.
+
+\subsection{Train/Test Split Strategy}
+\label{sec:classification:split}
+
+Describe how you split the data into training and test sets. Because
+this dataset is ordered by time (using the FDA receive date), you
+should use a time-based split. Train on older reports and test on
+newer reports. Explain why a random split would be a problem for
+time-ordered data.
+
+Document the cutoff date you chose, the number of rows in each set,
+and the class balance in each set.
+
+\notebox{The AEMS
+tables contain information that describes the same event from
+different angles. Some fields are essentially the target variable
+expressed in a different form. For example, if your target involves
+the outcome severity, then using reaction terms that describe the
+same severity (such as a reaction term that means the patient died)
+creates a \textbf{circular feature}, not a predictive one. Similarly,
+the medical indication (INDI table) may capture the severity of the
+underlying disease rather than the drug's effect, making it a
+confound rather than a useful predictor. Your model should use only
+features that provide genuinely new information for the prediction,
+not features that restate the answer or capture the underlying
+condition. Document your reasoning for each feature you include or
+exclude.}
+
+\notebox{Not all
+reports have an outcome recorded. A large fraction of the main table
+has no entry in the outcome table. You must decide how to handle
+these reports: exclude them from the classification task, treat them
+as a separate class, or code them as non-serious. Each choice affects
+your results. Document and justify your decision.}
+
+\subsection{Feature Selection}
+\label{sec:classification:features}
+
+\textit{Deliverable: A feature table. Every feature gets one row with:
+feature name, category, data type, and a confirmation that it provides
+genuinely new information (not a restatement of the target).}
+
+List every feature your team uses for this task. Group them by category (for
+example, patient demographics, drug attributes, report metadata,
+engineered features). For each feature, confirm that it is not
+circular with the target.
+
+If a model uses only some of these features, say which ones in that
+model's own subsection.
+
+\subsection{Baseline Model}
+\label{sec:classification:baseline}
+
+Build the simplest possible model. For example, a model that always
+predicts the majority class. Report its score on your chosen metric.
+Compare every model you build after this against the
+baseline.
+
+\subsection{Model 1 - Logistic Regression}
+\label{sec:classification:model1}
+
+\subsubsection{Model Training}
+\label{sec:classification:training}
+
+Describe this model. Document:
+\begin{itemize}
+  \item The type of model and why you chose it.
+  \item How you preprocessed the features.
+  \item Which hyperparameters you tuned and how. Because this data is
+        ordered by time, your validation strategy must respect the time
+        order.
+  \item The training score and the validation score.
+\end{itemize}
+
+\subsubsection{Evaluation}
+\label{sec:classification:evaluation}
+
+Evaluate this model on the held-out test set. Present at least
+the following:
+\begin{itemize}
+  \item Your chosen metric compared to the baseline.
+  \item A confusion matrix.
+  \item The difference between training and test scores. A large gap
+        suggests overfitting.
+\end{itemize}
+
+You may also include additional evaluation tools such as ROC curves
+\cite{roc},
+precision-recall curves, or calibration plots. Explain what each one
+tells you about your model's strengths and weaknesses.
+
+\subsubsection{Feature Importance}
+\label{sec:classification:importance}
+
+Report which features matter most to this model.
+Present the top features in a table or chart.  If
+your model supports it, consider using partial dependence plots or
+similar tools to show how individual features affect the predictions.
+
+\subsubsection{Error Analysis}
+\label{sec:classification:errors}
+
+Analyze where this model fails. Look at the false
+positives and false negatives separately. Are the errors concentrated
+in certain drugs, reporter types, or demographic groups? Understanding
+the pattern in the errors can suggest how to improve the model.
+
+\subsection{Model Comparison}
+\label{sec:classification:comparison}
+
+\noindent\textbf{Metric: [your metric]. Every model in this table is evaluated
+on the same test set, with the same metric.}
+
+\begin{table}[H]
+\centering
+\caption{Classification model comparison.}
+\label{tab:classification:comparison}
+\begin{tabular}{@{} l l r r @{}}
+\toprule
+\textbf{Model} & \textbf{Algorithm} & \textbf{Validation score} & \textbf{Test score} \\
+\midrule
+Baseline & majority class & -- &  \\
+1 & logistic regression &  &  \\
+2 & XGBoost &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Explain which model performed best and why. State how much it improves on the
+baseline. If a model does not beat the baseline, say so and explain what
+limited it.
+
+
+If your team built more than one model, compare which features each model
+considers important.
+\subsection{Cost of Errors and Limitations}
+\label{sec:classification:cost}
+
+Discuss what the errors mean in practice. Which kind of mistake is
+worse for a drug safety regulator: missing a serious event (false
+negative), or flagging a non-serious event as serious (false positive)?
+
+List the known limitations of your classification models. Consider
+limitations in the data (voluntary reporting, high missingness in some
+fields), in the features you used, in the modeling approach, and in
+how well patterns from past reports might generalize to future ones.
+
+
+% ============================================================================
+% REGRESSION
+% ============================================================================
+\section{Regression}
+\label{sec:regression}
+
+\textit{Purpose: This section presents your regression models. Define
+your regression task, build and evaluate your models, and interpret
+the results. For example, you might predict the number of adverse
+reactions listed in a report from the patient demographics and drug
+information.}
+
+\textit{Deliverable: Approximately 4--6 pages per model, plus 2 pages of
+shared material. Include your task
+definition, feature engineering, baseline model, trained models,
+evaluation metrics, feature importance, error analysis, and a
+discussion of the practical cost of errors.}
+
+\medskip
+Train at least two models. Start with a simpler model (for example,
+linear regression \cite{islregression} or ridge regression
+\cite{ridge}). Then train a more complex
+model (for example, gradient-boosted trees or a neural network).
+
+
+\notebox{The subsections up to Baseline Model describe the task and are written
+once. Add one subsection for each model your team builds, named with its number
+and its algorithm, for example \texttt{Model 2 - XGBoost}. Every model uses the same
+split, so the scores can be compared. A model may use a different set of
+features. State which features it used in its own subsection.
+
+If your team defines more than one regression task, copy this whole section and
+rename the labels in the copy.}
+\medskip
+
+\subsection{Task Definition}
+\label{sec:regression:task}
+
+Define your regression task. State the target variable and the
+evaluation metric you chose. Justify why this metric is appropriate.
+Compute the average value of your target so the reader can judge
+whether your errors are large or small. Investigate the distribution
+of your target variable. If it is skewed, consider whether a
+transformation or a model that handles skew is appropriate.
+
+\subsection{Train/Test Split Strategy}
+\label{sec:regression:split}
+
+Describe how you split the data into training and test sets for the
+regression task. Because this data is ordered by time, your split
+must respect the time order. Train on older reports and test on
+newer reports.
+
+Document the cutoff date you chose, the number of rows in each set,
+and any differences in target distribution between the training and
+test sets.
+
+\notebox{If your
+regression target is derived from one of the detail tables (for
+example, the number of reactions from the REAC table), then features
+derived from that same table are circular. For example, you cannot use
+the reaction terms themselves to predict how many reactions there are.
+Your features should come from tables other than the one that defines
+the target. Document your reasoning.}
+
+\subsection{Feature Engineering}
+\label{sec:regression:features}
+
+Describe the features you built for the regression task. Consider
+the following categories:
+\begin{itemize}
+  \item \textbf{Demographic features:} patient age, sex, weight, and
+        any derived features such as age groups.
+  \item \textbf{Drug features:} number of drugs, number of suspect
+        drugs, route of administration, drug name or drug class
+        (encoded appropriately for a model).
+  \item \textbf{Report metadata:} reporter type, reporter country,
+        initial versus follow-up report, FDA receive date features
+        (month, day of week).
+  \item \textbf{Outcome features:} if your regression target is not
+        derived from the OUTC table, you may use outcome information
+        as a feature. Confirm that it is not circular with your
+        target.
+\end{itemize}
+
+If a model uses only some of these features, say which ones in that
+model's own subsection.
+
+\subsection{Baseline Model}
+\label{sec:regression:baseline}
+
+Build the simplest possible model. For example, predicting the
+training set mean for every report. Report its score on your chosen
+metric. Compare every model you build after this against the
+baseline.
+
+\subsection{Model 1 - Linear Regression}
+\label{sec:regression:model1}
+
+\subsubsection{Model Training}
+\label{sec:regression:training}
+
+Describe this model. Document:
+\begin{itemize}
+  \item The type of model and why you chose it.
+  \item Which hyperparameters you tuned and how.
+  \item How you validated the model. Because the data is ordered by
+        time, your validation strategy must respect the time order.
+  \item The training score and the validation score.
+\end{itemize}
+
+\subsubsection{Evaluation}
+\label{sec:regression:evaluation}
+
+Evaluate this model on the held-out test set. Present at least
+the following:
+\begin{itemize}
+  \item Your chosen metric compared to the baseline.
+  \item A scatter plot or residual plot showing actual versus predicted
+        values.
+  \item The difference between training and test scores. A large gap
+        suggests overfitting.
+\end{itemize}
+
+You may also break down errors by demographic groups, drug types,
+or target value ranges. 
+
+\subsubsection{Feature Importance}
+\label{sec:regression:importance}
+
+Report which features matter most to this model. Present
+the top features in a table or chart.  If your model
+supports it, consider visualizing how individual features affect the
+predictions.
+
+\subsubsection{Error Analysis}
+\label{sec:regression:errors}
+
+Analyze where this model fails. Identify the reports with
+the largest errors and investigate what they have in common. Does the
+model struggle more with reports that list many drugs, or with reports
+from certain countries or reporter types?
+
+\subsection{Model Comparison}
+\label{sec:regression:comparison}
+
+\noindent\textbf{Metric: [your metric]. Every model in this table is evaluated
+on the same test set, with the same metric.}
+
+\begin{table}[H]
+\centering
+\caption{Regression model comparison.}
+\label{tab:regression:comparison}
+\begin{tabular}{@{} l l r r @{}}
+\toprule
+\textbf{Model} & \textbf{Algorithm} & \textbf{Validation score} & \textbf{Test score} \\
+\midrule
+Baseline & training mean & -- &  \\
+1 & linear regression &  &  \\
+2 & XGBoost &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Explain which model performed best and why. State how much it improves on the
+baseline. If a model does not beat the baseline, say so and explain what
+limited it.
+
+
+If your team built more than one model, compare which features each model
+considers important.
+\subsection{Cost of Errors and Limitations}
+\label{sec:regression:cost}
+
+Discuss what the errors mean in practice. Is over-predicting or
+under-predicting worse for a drug safety analyst trying to prioritize
+which reports to review first?
+
+List the known limitations of your regression models. Consider
+limitations in the data (voluntary reporting, high missingness,
+no clinical context), in the features you used, in the modeling
+approach, and in how well patterns from past reports might generalize
+to future ones.
+
+
+% ============================================================================
+% CONCLUSION
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusions}
+
+\textit{Purpose: This is the final section of the main report. It
+brings together everything the team found and turns it into actionable
+recommendations.}
+
+\textit{Deliverable: Approximately 2--3 pages.}
+
+\subsection{Summary of Findings}
+\label{sec:conclusions:summary}
+
+Summarize the main findings from your research questions and your
+models. Restate the key answers to each research question. Report
+your best model scores alongside the baseline scores. Highlight the
+most surprising or important finding.
+
+\subsection{Recommendations}
+\label{sec:conclusions:recommendations}
+
+Based on your findings, write at least three specific recommendations
+for drug safety regulators or healthcare professionals. Each
+recommendation should name the finding it is based on, a proposed
+action, and a way to measure whether the action worked. Rank your
+recommendations by expected impact.
+
+\subsection{Limitations}
+\label{sec:conclusions:limitations}
+
+List the limitations of your project. Consider limitations in the
+data (voluntary reporting means not all events are captured, high
+missingness in key fields, no clinical context for the patient's
+medical history), in your methods (correlation is not causation,
+reporting patterns may not reflect true drug risk), and in your
+analysis (for example, drug name standardization affects which
+drugs can be compared).
+
+\subsection{Future Work}
+\label{sec:conclusions:future}
+
+Describe what you would do if you had more time or more data. What
+additional analyses would strengthen your findings? What external
+data sources would improve your models? What questions remain
+unanswered?
+
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\newpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+
+% ============================================================================
+% APPENDIX
+% ============================================================================
+\makeappendix
+
+\subsection{Full Data Dictionary}
+\label{sec:appendix:dictionary}
+
+Complete version of the data dictionary from
+Section~\ref{sec:data:description}, with all columns from the DEMO,
+DRUG, REAC, OUTC, THER, INDI, and RPSR tables documented. For
+categorical columns with a small value set, list all valid values.
+
+\subsection{Code and Reproducibility}
+\label{sec:appendix:code}
+
+\begin{itemize}
+  \item List of all notebooks and scripts, with a one-line description of each.
+  \item The one command that rebuilds all results.
+  \item Environment specification: Python version, library versions.
+  \item Random seeds used.
+\end{itemize}
+
+\subsection{AI Disclosure}
+\label{sec:appendix:ai}
+
+Describe how your team used AI tools (ChatGPT, Claude, Copilot, etc.)
+during this project. For each tool, state: what tasks it was used for,
+which team member used it, and how the output was verified. If no AI
+tools were used, state that explicitly.
+
+\subsection{Team Contributions}
+\label{sec:appendix:contributions}
+
+These two tables list every task in the report and who owned it. One table is for the
+midterm report. The other is for the final report.
+
+In the LaTeX source, each row of the table is one \texttt{\textbackslash contrib} line.
+It takes three parts, in this order: the section label, the task, and the owner. To add
+a task, copy one line and change the three parts. Delete any row your team does not use.
+
+The first part is the section label on its own, without
+\texttt{\textbackslash ref}. Every heading in this template is followed by a
+\texttt{\textbackslash label\{...\}} line, and the name inside those braces is what you
+write. For example, \texttt{sec:outliers:statistical} prints the number of the
+Statistical Outlier Detection section, and \texttt{sec:eda:bivariate} prints the number
+of the Bivariate Analysis subsection. Leave this part empty when a task has no report
+section, and the table prints None.
+
+Add one row for each EDA task, one for each research question, and one for each model.
+Name each model the same way it is named in its section, for example
+\texttt{Model 2 - XGBoost}. If two members shared a task, name both and say what each
+one did.
+
+Point at the deepest heading that matches your work. Most subsections and
+subsubsections in this template carry a label. If none of them fits, point at the
+section above it.
+
+\notebox{Both tables are filled in with an example. Update them to match the work
+your team did.}
+
+\subsubsection{Midterm}
+\label{sec:appendix:contributions:midterm}
+
+\begin{contributions}
+  \contrib{sec:summary}{Executive Summary, draft}{All members}
+  \contrib{sec:problem}{Problem Statement}{All members}
+  \contrib{sec:data}{Data Preparation}{Data Engineer}
+  \contrib{sec:eda:univariate:temporalpatterns}{Temporal Patterns}{Team Lead}
+  \contrib{sec:eda:univariate:drugdistribution}{Drug Distribution}{Researcher 3}
+  \contrib{sec:eda:univariate:reporterprofile}{Reporter Profile}{Researcher 4}
+  \contrib{sec:eda:univariate:reactiondistribution}{Reaction Distribution}{Researcher 2}
+  \contrib{sec:eda:univariate:outcomedistribution}{Outcome Distribution}{Researcher 5}
+  \contrib{sec:eda:univariate:polypharmacyoverview}{Polypharmacy Overview}{Data Engineer}
+  \contrib{sec:eda:bivariate:outcomereporter}{Outcome by Reporter Type}{Team Lead (charts) and Researcher 2 (tests)}
+  \contrib{sec:eda:bivariate:outcomedrug}{Outcome by Drug Role}{Researcher 3}
+  \contrib{sec:eda:bivariate:outcomeroute}{Outcome by Route of Administration}{Researcher 4}
+  \contrib{sec:eda:bivariate:reactioncount}{Reaction Count by Demographics}{Researcher 5}
+  \contrib{sec:eda:bivariate:volumetrend}{Volume Trend and Seasonality}{Researcher 1}
+  \contrib{sec:eda:bivariate:drugfrequency}{Drug Frequency by Reporter Country}{Researcher 4}
+  \contrib{sec:eda:bivariate:missingdata}{Missing Data Patterns}{Data Engineer}
+  \contrib{sec:eda:multivariate:correlationmatrix}{Correlation Matrix}{Researcher 1}
+  \contrib{sec:eda:multivariate:reporterdrug}{Reporter, Drug, and Outcome Interaction}{Team Lead}
+  \contrib{sec:eda:multivariate:seriousoutcome}{Serious Outcome Drivers}{Researcher 3}
+  \contrib{sec:eda:summary}{EDA Summary}{All members}
+  \contrib{sec:outliers:statistical}{Statistical Outlier Detection}{Researcher 2}
+  \contrib{sec:outliers:detection}{Model-Based Outlier Detection}{Researcher 1}
+  \contrib{sec:outliers:impact}{Interpretation and Impact}{Researcher 1 and Researcher 2}
+  \contrib{sec:research:reporter}{Research question: Reporter Bias}{Team Lead}
+  \contrib{sec:research:polypharmacy}{Research question: Polypharmacy and Risk}{Researcher 3}
+  \contrib{sec:research:topdrugs}{Research question: Top Drugs Under Scrutiny}{Researcher 5}
+  \contrib{sec:research:delay}{Research question: Reporting Delay}{Researcher 4}
+  \contrib{sec:research:demographics}{Research question: Demographic Patterns}{Researcher 5}
+\end{contributions}
+
+\subsubsection{Final}
+\label{sec:appendix:contributions:final}
+
+List only the tasks your team did for the final report.
+
+\begin{contributions}
+  \contrib{sec:summary}{Executive Summary, final}{All members}
+  \contrib{sec:data:database}{Database}{Data Engineer}
+  \contrib{sec:research:trust}{Research question: Data Trust}{Researcher 2}
+  \contrib{sec:research:geography}{Research question: Geographic Reporting Patterns}{Researcher 2}
+  \contrib{sec:research:route}{Research question: Route of Administration Risk}{Researcher 4}
+  \contrib{sec:research:followup}{Research question: Follow-Up Reports}{Researcher 4}
+  \contrib{sec:patterns}{Model 1 - k-means}{Data Engineer}
+  \contrib{sec:patterns}{Model 2 - DBSCAN}{Researcher 1}
+  \contrib{sec:classification}{Model 1 - Logistic Regression}{Researcher 2}
+  \contrib{sec:classification}{Model 2 - XGBoost}{Team Lead}
+  \contrib{sec:classification}{Model 3 - Random Forest}{Researcher 5}
+  \contrib{sec:regression}{Model 1 - Linear Regression}{Researcher 4}
+  \contrib{sec:regression}{Model 2 - Gradient Boosting Regressor}{Researcher 3}
+  \contrib{sec:conclusions}{Conclusion}{All members}
+  \contrib{}{Appendix}{All members}
+\end{contributions}
+
+\end{document}
