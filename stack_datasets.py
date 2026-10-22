@@ -70,6 +70,8 @@ def main():
     summary_df.to_csv(summary_csv, index=False)
     print(f"Saved complete column summary to: {summary_csv}")
 
+    return stacked_tables
+
 
 if __name__ == "__main__":
     main()
