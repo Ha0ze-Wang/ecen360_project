@@ -1,10 +1,16 @@
 """Date conversion checks covering precision, invalid codes, and source safety."""
 
 import unittest
+import importlib
+import json
+from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
+import normalize_unknowns
+import validate_values
 from normalize_unknowns import normalize, normalize_dates
 
 
@@ -161,6 +167,31 @@ class NormalizeDatesTests(unittest.TestCase):
         self.assertTrue(pd.isna(parsed["event_dt"].iloc[3]))
         self.assertEqual(audit["Invalid"].tolist(), [1])
         self.assert_audit_balances(audit)
+
+    def test_notebook_refreshes_modules_already_cached_by_a_running_kernel(self):
+        notebook = json.loads(Path(__file__).with_name("setup.ipynb").read_text(encoding="utf-8"))
+        source = next(
+            "".join(cell["source"]) for cell in notebook["cells"]
+            if cell["cell_type"] == "code"
+            and "assessment_date_metadata, date_assessment = prepare_date_metadata(" in "".join(cell["source"])
+        )
+        tables = {"DEMO": pd.DataFrame({"primaryid": ["0011"], "event_dt": ["2025"]})}
+        before = tables["DEMO"].copy(deep=True)
+        namespace = {"unknowns_normalized": tables}
+        try:
+            del normalize_unknowns.prepare_date_metadata
+            del validate_values.assess_invalid_values
+            with self.assertRaises(ImportError):
+                exec("from normalize_unknowns import prepare_date_metadata", {})
+            with patch("pathlib.Path.mkdir"), patch("pandas.DataFrame.to_csv"), patch("IPython.display.display"):
+                exec(compile(source, "setup.ipynb invalid-value cell", "exec"), namespace)
+            self.assertTrue(callable(namespace["prepare_date_metadata"]))
+            self.assertTrue(callable(namespace["assess_invalid_values"]))
+            self.assertEqual(namespace["assessment_date_metadata"]["DEMO"]["event_dt"]["Status"].tolist(), ["year"])
+            assert_frame_equal(tables["DEMO"], before)
+        finally:
+            importlib.reload(normalize_unknowns)
+            importlib.reload(validate_values)
 
     def test_unknown_normalization_stays_string_based(self):
         source = pd.DataFrame({

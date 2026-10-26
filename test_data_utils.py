@@ -8,6 +8,8 @@ import pandas as pd
 from pandas.testing import assert_frame_equal
 
 from data_utils import assess_report_versions, clean_report_versions, drop_deleted_caseids
+from normalize_unknowns import prepare_date_metadata
+from validate_values import assess_invalid_values, clean_invalid_values
 
 
 class ReportVersionTests(unittest.TestCase):
@@ -75,6 +77,20 @@ class ReportVersionTests(unittest.TestCase):
             assert_frame_equal(self.tables[name], original)
             self.assertEqual(list(cleaned[name].columns), list(original.columns))
         self.assertTrue(cleaned["DRUG"]["primaryid"].isin(allowed).all())
+
+    def test_latest_report_with_invalid_date_keeps_its_report_membership(self):
+        tables = {name: frame.copy() for name, frame in self.tables.items()}
+        tables["DEMO"]["event_dt"] = "20250101"
+        tables["DEMO"].loc[tables["DEMO"]["primaryid"].eq("112"), "event_dt"] = "20250230"
+        id_cleaned, allowed, _ = clean_report_versions(tables, self.datasets)
+        metadata, _ = prepare_date_metadata(id_cleaned)
+        _, findings = assess_invalid_values(id_cleaned, metadata)
+        cleaned, log = clean_invalid_values(id_cleaned, findings)
+        self.assertEqual(set(cleaned["DEMO"]["primaryid"]), allowed)
+        self.assertNotIn("111", allowed)
+        self.assertTrue(cleaned["DEMO"].loc[cleaned["DEMO"]["primaryid"].eq("112"), "event_dt"].isna().all())
+        assert_frame_equal(cleaned["DRUG"], id_cleaned["DRUG"])
+        self.assertEqual(log["Cells Cleared"].sum(), 1)
 
     def test_conflicting_primaryid_is_assessed_and_blocks_cleaning(self):
         demo = self.demo.copy()

@@ -1,4 +1,8 @@
-"""Normalize unknown codes and create separate date-parsed analysis views."""
+"""Normalize unknown codes and prepare precision-preserving date views."""
+
+from calendar import monthrange
+from datetime import date
+import re
 
 import pandas as pd
 
@@ -51,82 +55,127 @@ def normalize(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def _classify_date_code(value: str) -> tuple[date | None, date | None, str]:
+    """Classify one distinct source string and bound its calendar uncertainty."""
+    text = value.strip()
+    if not text:
+        return None, None, "missing"
+    match = re.fullmatch(r"([0-9]{4}|[0-9]{6}|[0-9]{8})(?:\.0+)?", text)
+    if match is None:
+        return None, None, "invalid"
+    code = match.group(1)
+    year = int(code[:4])
+    try:
+        if len(code) == 4:
+            return date(year, 1, 1), date(year, 12, 31), "year"
+        month = int(code[4:6])
+        if len(code) == 6:
+            return date(year, month, 1), date(year, month, monthrange(year, month)[1]), "month"
+        day = date(year, month, int(code[6:8]))
+        return day, day, "day"
+    except ValueError:
+        return None, None, "invalid"
+
+
+def _date_metadata(values: pd.Series) -> pd.DataFrame:
+    """Return date bounds and precision aligned with every source row."""
+    categories = ["missing", "invalid", "year", "month", "day"]
+    if pd.api.types.is_datetime64_any_dtype(values.dtype):
+        lower = values.dt.normalize().astype("datetime64[us]")
+        upper = lower.copy()
+        status = pd.Series("day", index=values.index).mask(values.isna(), "missing")
+        possible_zero_loss = pd.Series(False, index=values.index)
+    else:
+        text = values.astype("string")
+        unique = pd.Index(text.dropna().unique())
+        if unique.empty:
+            return pd.DataFrame({
+                "Earliest": pd.Series(pd.NaT, index=values.index, dtype="datetime64[us]").array,
+                "Latest": pd.Series(pd.NaT, index=values.index, dtype="datetime64[us]").array,
+                "Status": pd.Categorical(["missing"] * len(values), categories=categories),
+                "Possible Leading Zero Loss": False,
+            }, index=values.index)
+        classified = [_classify_date_code(value) for value in unique]
+        lookup_lower = pd.Series([item[0] for item in classified], index=unique, dtype="datetime64[us]")
+        lookup_upper = pd.Series([item[1] for item in classified], index=unique, dtype="datetime64[us]")
+        lookup_status = pd.Series([item[2] for item in classified], index=unique, dtype="string")
+        lower = text.map(lookup_lower).astype("datetime64[us]")
+        upper = text.map(lookup_upper).astype("datetime64[us]")
+        status = text.map(lookup_status).fillna("missing")
+        ambiguity = []
+        for value, item in zip(unique, classified):
+            match = re.fullmatch(r"([0-9]{1,7})(?:\.0+)?", value.strip()) if item[2] == "invalid" else None
+            ambiguity.append(bool(match) and any(
+                _classify_date_code(match.group(1).zfill(width))[2] != "invalid"
+                for width in (4, 6, 8) if width > len(match.group(1))
+            ))
+        lookup_ambiguity = pd.Series(ambiguity, index=unique, dtype="boolean")
+        possible_zero_loss = text.map(lookup_ambiguity).fillna(False)
+    return pd.DataFrame({
+        "Earliest": lower.array,
+        "Latest": upper.array,
+        "Status": pd.Categorical(status, categories=categories),
+        "Possible Leading Zero Loss": possible_zero_loss.to_numpy(dtype=bool),
+    }, index=values.index)
+
+
+def _date_audit(metadata: pd.DataFrame, table: str, column: str) -> dict:
+    """Count original missingness, calendar errors, and retained precision."""
+    counts = metadata["Status"].value_counts()
+    return {
+        "Table": table, "Column": column, "Total Rows": len(metadata),
+        "Missing Before": int(counts["missing"]),
+        "Parsed Full Dates": int(counts["day"]),
+        "Year Only": int(counts["year"]), "Year-Month Only": int(counts["month"]),
+        "Invalid": int(counts["invalid"]),
+        "Missing After": int(len(metadata) - counts["day"]),
+    }
+
+
+def prepare_date_metadata(
+    tables: dict[str, pd.DataFrame],
+) -> tuple[dict[str, dict[str, pd.DataFrame]], pd.DataFrame]:
+    """Prepare separate date bounds before invalid-value assessment.
+
+    Keep source frames unchanged. Each configured date column gets a frame
+    with Earliest, Latest, Status (missing/invalid/year/month/day), and a
+    Possible Leading Zero Loss flag, aligned by row position even when indexes
+    repeat. A shortened numeric code that could have lost zeros remains
+    unparsed; its possible padded interpretations are never observations.
+    Partial-date bounds represent uncertainty, never imputed observations.
+    Calendar years 1--9999 use datetime64[us]. Return the same conversion-count
+    schema as normalize_dates.
+    """
+    metadata = {}
+    audit = []
+    for table, df in tables.items():
+        metadata[table] = {}
+        for column in DATE_COLUMNS.get(table.upper(), ()):
+            if column in df.columns:
+                column_metadata = _date_metadata(df[column])
+                metadata[table][column] = column_metadata
+                audit.append(_date_audit(column_metadata, table.upper(), column))
+    return metadata, pd.DataFrame(audit, columns=_DATE_AUDIT_COLUMNS)
+
+
 def normalize_dates(
     df: pd.DataFrame, table_name: str
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Return a date-parsed copy and per-column conversion counts.
+    """Return a date-parsed analysis copy and per-column conversion counts.
 
-    Apply after unknown normalization and ID cleaning. Only configured date
-    columns present in the frame are changed. Complete YYYYMMDD codes become
-    timezone-naive datetime64[us] values. Integer-like '.0' suffixes from CSV
-    inference are accepted; nonzero fractions and malformed dates are invalid.
-
-    Valid year-only and year-month values become NaT in this analysis copy,
-    with their precision counted separately from invalid dates. No day/month
-    is imputed. Preserve the source frame for the original partial values.
+    Apply after unknown normalization and cleaning for the final analysis
+    view. Complete YYYYMMDD codes become timezone-naive datetime64[us] values.
+    Integer-like '.0' suffixes are accepted. Valid partial dates become NaT
+    only in this copy, with their precision counted separately from malformed
+    dates. Use prepare_date_metadata earlier for precision-aware validation.
     Other columns, row order, and index are unchanged; no flags are added.
     """
     out = df.copy()
     table_name = table_name.upper()
     audit = []
     for column in DATE_COLUMNS.get(table_name, ()):
-        if column not in df.columns:
-            continue
-        values = df[column]
-        if pd.api.types.is_datetime64_any_dtype(values.dtype):
-            parsed = values.dt.normalize().astype("datetime64[us]")
-            missing_before = int(values.isna().sum())
-            year_only = month_only = invalid = 0
-        else:
-            # These tables repeat date codes millions of times. Parse each
-            # distinct original string once, then map dates back to every row.
-            text = values.astype("string")
-            frequencies = text.value_counts()
-            unique_text = pd.Series(frequencies.index, dtype="string")
-            weights = pd.Series(frequencies.to_numpy(), index=unique_text.index)
-            stripped = unique_text.str.strip()
-            missing_before = int(text.isna().sum() + weights.loc[stripped.eq("")].sum())
-            codes = stripped.str.replace(
-                r"^([0-9]{4}|[0-9]{6}|[0-9]{8})\.0+$", r"\1", regex=True
-            )
-
-            # strptime may accept short codes such as 202511 as 2025-01-01.
-            # Check width before parsing so partial precision is never invented.
-            positive_year = codes.str[:4].ne("0000").fillna(False)
-            complete = codes.str.fullmatch(r"[0-9]{8}", na=False) & positive_year
-            full_dates = pd.to_datetime(
-                codes.loc[complete], format="%Y%m%d", errors="coerce"
-            ).astype("datetime64[us]")
-            parsed_unique = pd.Series(pd.NaT, index=unique_text.index, dtype="datetime64[us]")
-            parsed_unique.loc[complete] = full_dates.array
-            lookup = pd.Series(parsed_unique.array, index=unique_text.array)
-            if lookup.empty:
-                parsed = pd.Series(pd.NaT, index=df.index, name=column, dtype="datetime64[us]")
-            else:
-                parsed = text.map(lookup).astype("datetime64[us]")
-
-            year_candidates = codes.loc[codes.str.fullmatch(r"[0-9]{4}", na=False) & positive_year]
-            month_candidates = codes.loc[codes.str.fullmatch(r"[0-9]{6}", na=False) & positive_year]
-            years = pd.to_datetime(
-                year_candidates, format="%Y", errors="coerce"
-            )
-            months = pd.to_datetime(
-                month_candidates, format="%Y%m", errors="coerce"
-            )
-            year_only = int(weights.loc[years.dropna().index].sum())
-            month_only = int(weights.loc[months.dropna().index].sum())
-            invalid = len(values) - missing_before - int(parsed.notna().sum()) - year_only - month_only
-
-        out[column] = parsed
-        audit.append({
-            "Table": table_name,
-            "Column": column,
-            "Total Rows": len(values),
-            "Missing Before": missing_before,
-            "Parsed Full Dates": int(parsed.notna().sum()),
-            "Year Only": year_only,
-            "Year-Month Only": month_only,
-            "Invalid": invalid,
-            "Missing After": int(parsed.isna().sum()),
-        })
+        if column in df.columns:
+            metadata = _date_metadata(df[column])
+            out[column] = metadata["Earliest"].where(metadata["Status"].eq("day"))
+            audit.append(_date_audit(metadata, table_name, column))
     return out, pd.DataFrame(audit, columns=_DATE_AUDIT_COLUMNS)
