@@ -1,3 +1,6 @@
 /Datasets
 /Images
 /missingness_profiles
+*.tex
+/ecen360_project/*.csv
+*.test
