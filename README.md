@@ -65,10 +65,8 @@ THER, INDI, and RPSR, from all four quarter directories. Each table type is
 stacked chronologically into one dataframe and returned in
 `uncleaned_dataset`. The loader reads dollar-delimited ASCII files as nullable
 strings, preserving leading zeros, long identifiers, and observed strings such
-as literal `NA`. It first attempts UTF-8 and falls back to latin1 when a file
-cannot be decoded. Printed row and column totals provide the initial dataset
-inventory. This stage does not normalize unknown codes, remove report copies,
-resolve report versions, or join different table types. DEMO records describe
+as literal `NA`. Printed row and column totals provide the initial dataset
+inventory. This stage does not alter the data.DEMO records describe
 reports; the detail tables can contain multiple rows for each report, so their
 row counts should not be interpreted as independent report counts.
 
@@ -100,9 +98,7 @@ per table under `missingness_profiles/`, replacing earlier profiles when the
 stage is rerun. These files provide the quantitative basis for the report's
 data dictionary and its missing-value descriptions. The stage only describes
 the existing normalized frames; it does not infer numeric measurement types,
-convert date strings, or clean records. The repository's LaTeX dictionary
-fragments are report artifacts based on these profiles, rather than an
-additional transformation performed by this notebook cell.
+convert date strings, or clean records.
 
 ### 4. Plot overall missingness — 3.4.1 Missing Values
 
@@ -115,9 +111,7 @@ missingness. Because this stage uses `unknowns_normalized`, recognized unknown
 codes have already become missing values, while duplicate report copies and
 older report versions are still included. The figures describe the data
 before report or field cleaning, rather than completeness in the final merged
-views. Figures are closed after saving to limit retained plotting objects.
-These charts help identify sparse columns and tables that need more detailed
-assessment without imputing values or altering the source frames.
+views. 
 
 ### 5. Compare missingness by reporter occupation
 
@@ -297,25 +291,43 @@ ISO dates, and missing values become empty CSV fields. Cleaned source tables
 retain their original partial-date strings. Each CSV is written through a
 temporary file and compressed into its own `.csv.zip` archive using Python's
 standard-library `zipfile` module. The function returns a mapping of artifact
-labels to output paths without modifying its inputs. Loose exported CSVs are
-git-ignored, while ZIP archives are eligible for version control. The saved
-notebook does not record completed execution of this final cell, so the
+labels to output paths without modifying its inputs. The exported directory
+is git-ignored; share its archives separately when reusing processed data.
+The saved notebook does not record completed execution of this final cell, so the
 presence of the implementation alone should not be treated as confirmation
 that every export artifact has been produced.
+
+## Reload processed data
+
+Open [import_demo.ipynb](import_demo.ipynb) with the **ECEN360** kernel to reuse
+exports without rerunning the preparation pipeline:
+
+```powershell
+python -m jupyterlab import_demo.ipynb
+```
+
+The notebook explains `unzip_exports.extract_zips()`,
+`import_cleaned.load_cleaned_tables()`, and `import_views.load_view_tables()`.
+It covers extraction, custom export paths, loading selected tables, preserved
+identifiers and partial dates, reconstructed tuples and datetimes, and explicit
+numeric and Boolean conversions. Its examples load only cleaned DEMO and the
+REPORT_ANALYSIS view to limit memory use; all-table loading is also documented.
+Complete the export stage first or supply existing exported archives. The
+import workflow needs the exports, not the raw quarterly extracts. Start from
+the repository root so the local modules and relative paths resolve correctly.
 
 ## Verification
 
 With the conda environment activated, run the existing synthetic-data tests:
 
 ```powershell
-python -m unittest test_data_utils test_normalize_dates test_validate_values test_drug_standardization test_integrate_tables test_validate_integration test_export_tables
+python -m unittest discover -s tests -t .
 ```
 
-The tests use temporary or fabricated data and do not require the raw
-quarterly extracts. End-to-end verification requires preparing the raw data
-and running `setup.ipynb` in execution order through validation and export.
-
-The LaTeX report is at
-`ECEN360_FPA_AEMS_Report/report.tex`; the project plan is at
-`skibbidi_project_plan/project_plan.tex`. A LaTeX toolchain is separate from
-the Python dependencies in `requirements.txt`.
+All nine test modules live in the `tests/` package. Run discovery from the
+repository root; `-t .` keeps the project modules importable. To run an
+individual module, use its package name, for example
+`python -m unittest tests.test_import_views`. The tests use temporary or
+fabricated data and do not require the raw quarterly extracts. End-to-end
+verification requires preparing the raw data and running `setup.ipynb` in
+execution order through validation and export.

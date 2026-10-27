@@ -169,7 +169,7 @@ class NormalizeDatesTests(unittest.TestCase):
         self.assert_audit_balances(audit)
 
     def test_notebook_refreshes_modules_already_cached_by_a_running_kernel(self):
-        notebook = json.loads(Path(__file__).with_name("setup.ipynb").read_text(encoding="utf-8"))
+        notebook = json.loads((Path(__file__).parent.parent / "setup.ipynb").read_text(encoding="utf-8"))
         source = next(
             "".join(cell["source"]) for cell in notebook["cells"]
             if cell["cell_type"] == "code"

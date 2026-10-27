@@ -4,5 +4,9 @@
 *.tex
 /ecen360_project/*.csv
 *.test
+tests/.test_*
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
 /exports
 /cleaning_audit
