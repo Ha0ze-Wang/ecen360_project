@@ -4,3 +4,5 @@
 *.tex
 /ecen360_project/*.csv
 *.test
+/exports
+/cleaning_audit

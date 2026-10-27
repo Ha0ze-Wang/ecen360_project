@@ -1,2 +1,7 @@
-pandas
+ipykernel
+ipython
+jupyterlab
+matplotlib
 missingno
+numpy
+pandas
