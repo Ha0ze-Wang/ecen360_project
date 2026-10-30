@@ -219,6 +219,13 @@ class NormalizeDatesTests(unittest.TestCase):
             "mfr_sndr": ["UNKNOWN", "PFIZER", pd.NA, "Unknown", "NOVARTIS"],
             "occr_country": ["NI", "US", "NI", "JP", "ni"],
             "pt": ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
+            "indi_pt": [
+                "Product used for unknown indication",
+                "Peripheral T-cell lymphoma unspecified",
+                "Malignant neoplasm of unknown primary site",
+                "PRODUCT USED FOR UNKNOWN INDICATION",
+                "Ill-defined disorder",
+            ],
         })
         before = source.copy(deep=True)
         normalized = normalize(source)
@@ -237,6 +244,14 @@ class NormalizeDatesTests(unittest.TestCase):
         self.assertEqual(
             normalized["pt"].tolist(),
             ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
+        )
+        self.assertEqual(
+            observed(normalized["indi_pt"]),
+            {
+                1: "Peripheral T-cell lymphoma unspecified",
+                2: "Malignant neoplasm of unknown primary site",
+                4: "Ill-defined disorder",
+            },
         )
         assert_frame_equal(source, before)
 

@@ -29,6 +29,7 @@ SENTINELS = {
         "NOT AVAILABLE", "NOT REPORTED", "NOT SPECIFIED", "NONE", "",
     },
     "dose_form": {"UNKNOWN", "UNK", "NOT SPECIFIED", "ASKU", ""},
+    "indi_pt": {"PRODUCT USED FOR UNKNOWN INDICATION", ""},
 }
 
 GLOBAL_BLANKS = {"", ".", "-", "NULL", "N/A"}

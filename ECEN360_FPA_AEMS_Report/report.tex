@@ -399,7 +399,7 @@ quarterly row counts and retains the source table columns.
 \texttt{DEMO.primaryid} & String & Report identifier linking the AEMS tables & 0.0000\% \\
 \texttt{OUTC.outc\_cod} & String & Patient outcome code (e.g., death or hospitalization) & 0.0000\% \\
 \texttt{THER.dsg\_drug\_seq} & String & Drug sequence number linking to \texttt{drug\_seq} in DRUG & 0.0000\% \\
-\texttt{INDI.indi\_pt} & String & MedDRA Preferred Term for the medical indication or diagnosis & 0.0000\% \\
+\texttt{INDI.indi\_drug\_seq} & String & Drug sequence number linking an indication to its DRUG record & 0.0000\% \\
 \texttt{RPSR.rpsr\_cod} & String & Report source code (e.g., study, literature, or health professional) & 0.0000\% \\
 \bottomrule
 \end{tabular}
@@ -2352,7 +2352,7 @@ categorical columns with a small value set, list all valid values.
 \texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
 \texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
 \texttt{indi\_drug\_seq} & String & Drug sequence number linking to drug\_seq in DRUG table & 0.0000\% \\
-\texttt{indi\_pt} & String & MedDRA Preferred Term for medical indication / diagnosis & 0.0000\% \\
+\texttt{indi\_pt} & String & MedDRA Preferred Term for medical indication / diagnosis & 39.2887\% \\
 \midrule
 \multicolumn{4}{l}{\textbf{RPSR Table (43,852 rows)}} \\*
 \midrule
@@ -2360,7 +2360,7 @@ categorical columns with a small value set, list all valid values.
 \texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
 \texttt{rpsr\_cod} & String & Report source code: FGN=Foreign, SDY=Study, LIT=Literature, CSM=Consumer, HP=Health Professional, UF=User Facility, etc. & 0.0000\% \\
 \end{longtable}
-\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Column-specific unknown codes are also normalized to missing for \texttt{lot\_num} (e.g., \texttt{Asked But Unknown}, \texttt{ASKU}, \texttt{Not Available}, \texttt{Not Reported}), \texttt{dose\_vbm} and \texttt{dose\_form} (e.g., \texttt{Unknown}, \texttt{UNK}, \texttt{Not Specified}, \texttt{ASKU}), \texttt{mfr\_sndr} (\texttt{Unknown}), and \texttt{reporter\_country}/\texttt{occr\_country} (\texttt{NI}); whole-value matching keeps partially informative free text such as \texttt{2.5 mg, unknown}. Percentages are shown to four decimal places.
+\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Column-specific unknown codes are also normalized to missing for \texttt{lot\_num} (e.g., \texttt{Asked But Unknown}, \texttt{ASKU}, \texttt{Not Available}, \texttt{Not Reported}), \texttt{dose\_vbm} and \texttt{dose\_form} (e.g., \texttt{Unknown}, \texttt{UNK}, \texttt{Not Specified}, \texttt{ASKU}), \texttt{mfr\_sndr} (\texttt{Unknown}), and \texttt{reporter\_country}/\texttt{occr\_country} (\texttt{NI}); whole-value matching keeps partially informative free text such as \texttt{2.5 mg, unknown}. For \texttt{indi\_pt}, the MedDRA placeholder \texttt{Product used for unknown indication} is normalized to missing, while specific diagnoses that merely contain \texttt{unspecified} or \texttt{unknown} (e.g., \texttt{Peripheral T-cell lymphoma unspecified}) are retained. Percentages are shown to four decimal places.
 }
 
 
