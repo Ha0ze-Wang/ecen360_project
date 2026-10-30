@@ -2286,7 +2286,7 @@ categorical columns with a small value set, list all valid values.
 \texttt{rept\_cod} & String & Report submission type (EXP=Expedited, PER=Periodic, DIR=Direct, etc.) & 0.0000\% \\
 \texttt{auth\_num} & String & Regulatory authority's case report number & 90.9166\% \\
 \texttt{mfr\_num} & String & Manufacturer's unique report identifier & 3.4869\% \\
-\texttt{mfr\_sndr} & String & Coded or verbatim name of manufacturer/sender organization & 0.0000\% \\
+\texttt{mfr\_sndr} & String & Coded or verbatim name of manufacturer/sender organization & 0.0061\% \\
 \texttt{lit\_ref} & String & Literature reference information for literature-sourced cases & 90.8629\% \\
 \texttt{age} & String & Patient age at event (numeric value) & 39.7627\% \\
 \texttt{age\_cod} & String & Unit of patient age (YR=Year, MON=Month, WK=Week, DY=Day, etc.) & 39.7585\% \\
@@ -2298,8 +2298,8 @@ categorical columns with a small value set, list all valid values.
 \texttt{rept\_dt} & String & Date report was sent by sender (YYYYMMDD) & 0.0000\% \\
 \texttt{to\_mfr} & String & Indicator if voluntary reporter notified manufacturer (Y/N) & 96.6613\% \\
 \texttt{occp\_cod} & String & Reporter occupation code (MD=Physician, PH=Pharmacist, CN=Consumer, etc.) & 6.5111\% \\
-\texttt{reporter\_country} & String & Reporter country of origin (ISO two-letter code) & 0.0002\% \\
-\texttt{occr\_country} & String & Country where the adverse event occurred (ISO two-letter code) & 4.9265\% \\
+\texttt{reporter\_country} & String & Reporter country of origin (ISO two-letter code) & 0.0052\% \\
+\texttt{occr\_country} & String & Country where the adverse event occurred (ISO two-letter code) & 4.9314\% \\
 \midrule
 \multicolumn{4}{l}{\textbf{DRUG Table (7,775,449 rows)}} \\*
 \midrule
@@ -2311,17 +2311,17 @@ categorical columns with a small value set, list all valid values.
 \texttt{prod\_ai} & String & Active substance / ingredient name of the drug product & 1.5917\% \\
 \texttt{val\_vbm} & String & Validation source flag: 1=validated trade name, 2=verbatim name & 0.0000\% \\
 \texttt{route} & String & Route of drug administration (e.g., Oral, Intravenous) & 61.8202\% \\
-\texttt{dose\_vbm} & String & Verbatim text for dose, frequency, and route as reported & 29.3029\% \\
+\texttt{dose\_vbm} & String & Verbatim text for dose, frequency, and route as reported & 53.5450\% \\
 \texttt{cum\_dose\_chr} & String & Cumulative dose administered up to onset of reaction (numeric) & 98.1613\% \\
 \texttt{cum\_dose\_unit} & String & Unit of cumulative dose (e.g., MG, GM, ML) & 98.1613\% \\
 \texttt{dechal} & String & Dechallenge code: reaction abated upon stopping drug (Y/N/U/D) & 78.4723\% \\
 \texttt{rechal} & String & Rechallenge code: reaction recurred upon restarting drug (Y/N/U/D) & 99.1488\% \\
-\texttt{lot\_num} & String & Drug lot / batch number as reported & 75.8652\% \\
+\texttt{lot\_num} & String & Drug lot / batch number as reported & 89.4771\% \\
 \texttt{exp\_dt} & String & Drug product expiration date (YYYYMMDD) & 99.9081\% \\
 \texttt{nda\_num} & String & FDA NDA, ANDA, or BLA drug application number & 66.7514\% \\
 \texttt{dose\_amt} & String & Numeric dose amount administered per intake & 58.9432\% \\
 \texttt{dose\_unit} & String & Unit of administered dose (e.g., MG, ML, TAB) & 58.9432\% \\
-\texttt{dose\_form} & String & Pharmaceutical dosage form (e.g., Tablet, Capsule, Solution) & 49.9367\% \\
+\texttt{dose\_form} & String & Pharmaceutical dosage form (e.g., Tablet, Capsule, Solution) & 57.0549\% \\
 \texttt{dose\_freq} & String & Frequency of dose administration (e.g., QD=Daily, BID=Twice daily, PRN=As needed) & 78.9196\% \\
 \midrule
 \multicolumn{4}{l}{\textbf{REAC Table (5,678,060 rows)}} \\*
@@ -2360,7 +2360,7 @@ categorical columns with a small value set, list all valid values.
 \texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
 \texttt{rpsr\_cod} & String & Report source code: FGN=Foreign, SDY=Study, LIT=Literature, CSM=Consumer, HP=Health Professional, UF=User Facility, etc. & 0.0000\% \\
 \end{longtable}
-\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Percentages are shown to four decimal places.
+\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Column-specific unknown codes are also normalized to missing for \texttt{lot\_num} (e.g., \texttt{Asked But Unknown}, \texttt{ASKU}, \texttt{Not Available}, \texttt{Not Reported}), \texttt{dose\_vbm} and \texttt{dose\_form} (e.g., \texttt{Unknown}, \texttt{UNK}, \texttt{Not Specified}, \texttt{ASKU}), \texttt{mfr\_sndr} (\texttt{Unknown}), and \texttt{reporter\_country}/\texttt{occr\_country} (\texttt{NI}); whole-value matching keeps partially informative free text such as \texttt{2.5 mg, unknown}. Percentages are shown to four decimal places.
 }
 
 

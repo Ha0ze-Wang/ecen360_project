@@ -211,6 +211,35 @@ class NormalizeDatesTests(unittest.TestCase):
         self.assertEqual(parsed.loc[0, "event_dt"], pd.Timestamp("2025-03-03"))
         self.assert_audit_balances(audit)
 
+    def test_expanded_unknown_codes_clear_whole_values_only(self):
+        source = pd.DataFrame({
+            "lot_num": ["Asked But Unknown", "ASKU", "Not Available", "AB123", "unknown"],
+            "dose_vbm": ["UNK", "2.5 mg, unknown", "UNK UNK, unknown", "300 milligram", "Unknown"],
+            "dose_form": ["Unknown", "NOT SPECIFIED", "TABLET", "ASKU", "Unk"],
+            "mfr_sndr": ["UNKNOWN", "PFIZER", pd.NA, "Unknown", "NOVARTIS"],
+            "occr_country": ["NI", "US", "NI", "JP", "ni"],
+            "pt": ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
+        })
+        before = source.copy(deep=True)
+        normalized = normalize(source)
+
+        def observed(series):
+            return {i: v for i, v in series.items() if not pd.isna(v)}
+
+        self.assertEqual(observed(normalized["lot_num"]), {3: "AB123"})
+        self.assertEqual(
+            observed(normalized["dose_vbm"]),
+            {1: "2.5 mg, unknown", 2: "UNK UNK, unknown", 3: "300 milligram"},
+        )
+        self.assertEqual(observed(normalized["dose_form"]), {2: "TABLET"})
+        self.assertEqual(observed(normalized["mfr_sndr"]), {1: "PFIZER", 4: "NOVARTIS"})
+        self.assertEqual(observed(normalized["occr_country"]), {1: "US", 3: "JP"})
+        self.assertEqual(
+            normalized["pt"].tolist(),
+            ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
+        )
+        assert_frame_equal(source, before)
+
 
 if __name__ == "__main__":
     unittest.main()

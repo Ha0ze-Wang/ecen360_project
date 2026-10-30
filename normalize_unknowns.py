@@ -20,6 +20,15 @@ SENTINELS = {
     "drugname": {"UNKNOWN", "UNSPECIFIED", "NOT SPECIFIED", "NAN", ""},
     "prod_ai": {"UNKNOWN", ""},
     "nda_num": {"0", ""},
+    "mfr_sndr": {"UNKNOWN", ""},
+    "reporter_country": {"NI", ""},
+    "occr_country": {"NI", ""},
+    "dose_vbm": {"UNK", "UNKNOWN", ""},
+    "lot_num": {
+        "UNKNOWN", "UNK", "ASKED BUT UNKNOWN", "ASKU",
+        "NOT AVAILABLE", "NOT REPORTED", "NOT SPECIFIED", "NONE", "",
+    },
+    "dose_form": {"UNKNOWN", "UNK", "NOT SPECIFIED", "ASKU", ""},
 }
 
 GLOBAL_BLANKS = {"", ".", "-", "NULL", "N/A"}
