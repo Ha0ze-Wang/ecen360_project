@@ -1,5 +1,7 @@
 """Reconcile integrated analysis views against their cleaned source tables."""
 
+import reprlib
+
 import pandas as pd
 
 from derive_doses import DOSE_DERIVED_COLUMNS
@@ -232,4 +234,7 @@ def assert_integration_valid(audit: pd.DataFrame) -> None:
     failures = audit.loc[audit["Status"].ne("PASS")]
     if not failures.empty:
         examples = failures[["Category", "Check", "Target Table"]].to_dict("records")
+        for example, (_, failure) in zip(examples, failures.iterrows()):
+            for field in ("Expected", "Observed"):
+                example[field] = reprlib.repr(failure[field])
         raise ValueError(f"Integration validation failed: {examples}")

@@ -1,10 +1,19 @@
 """Verify integrated-vs-source reconciliation checks and failure detection."""
 
+from contextlib import redirect_stdout
+import importlib
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 import pandas as pd
+from pandas.testing import assert_frame_equal
 
+from derive_doses import DOSE_DERIVED_COLUMNS, derive_doses, validate_dose_derivation
 from integrate_tables import integrate_tables
+import validate_integration as integration_validator
 from validate_integration import assert_integration_valid, validate_integration
 
 
@@ -141,6 +150,81 @@ class ValidateIntegrationTests(unittest.TestCase):
             validate_integration(
                 self.tables, {k: v for k, v in self.integrated.items() if k != "REAC"},
             )
+
+    def test_final_notebook_cell_refreshes_stale_validator_and_rejects_unknown_columns(self):
+        notebook = json.loads(
+            (Path(__file__).resolve().parents[1] / "setup.ipynb").read_text(encoding="utf-8")
+        )
+        heading = next(
+            i for i, cell in enumerate(notebook["cells"])
+            if cell["cell_type"] == "markdown"
+            and "".join(cell["source"]).strip().startswith("## Final Validation")
+        )
+        source = "".join(next(
+            cell["source"] for cell in notebook["cells"][heading + 1:]
+            if cell["cell_type"] == "code"
+        ))
+        for frame in (self.tables["DRUG"], self.integrated["DRUG_THER_INDI"]):
+            frame["dose_vbm"] = pd.array(["1 mg", "2 mg", "1 DF", "unknown"], dtype="string")
+            frame["dose_unit"] = pd.array(["MG", "MG", pd.NA, pd.NA], dtype="string")
+        before = self.integrated["DRUG_THER_INDI"]
+        enriched, _, _ = derive_doses(before)
+        self.integrated["DRUG_THER_INDI"] = enriched
+        dose_audit = validate_dose_derivation(before, enriched)
+        originals = {name: frame.copy(deep=True) for name, frame in self.tables.items()}
+        for unknown in (False, True):
+            with self.subTest(unknown_column=unknown):
+                self.integrated["DRUG_THER_INDI"] = enriched.copy(deep=True)
+                if unknown:
+                    self.integrated["DRUG_THER_INDI"]["unexpected_column"] = "test"
+                view_before = self.integrated["DRUG_THER_INDI"].copy(deep=True)
+                integration_validator.DERIVED_COLUMNS["DRUG_THER_INDI"] = [
+                    column for column in integration_validator.DERIVED_COLUMNS["DRUG_THER_INDI"]
+                    if column not in DOSE_DERIVED_COLUMNS
+                ]
+                stale = integration_validator.validate_integration(self.tables, self.integrated)
+                self.assertTrue(stale["Status"].eq("FAIL").any())
+                try:
+                    with tempfile.TemporaryDirectory(prefix=".test_validation_", dir=Path(__file__).parent) as directory:
+                        namespace = {
+                            "pd": pd, "analysis_tables": self.tables,
+                            "integrated_tables": self.integrated, "integration_joins": self.audit,
+                            "dose_derivation_validation": dose_audit,
+                            "audit_dir": Path(directory), "display": lambda value: None,
+                        }
+                        with redirect_stdout(StringIO()):
+                            if unknown:
+                                with self.assertRaisesRegex(ValueError, "unexpected_column"):
+                                    exec(compile(source, "setup.ipynb Final Validation", "exec"), namespace)
+                            else:
+                                exec(compile(source, "setup.ipynb Final Validation", "exec"), namespace)
+                        saved = pd.read_csv(Path(directory) / "integration_validation.csv")
+                        if unknown:
+                            failures = saved.loc[saved["Status"].eq("FAIL")]
+                            self.assertEqual(len(failures), 1)
+                            self.assertIn("unexpected_column", failures.iloc[0]["Observed"])
+                        else:
+                            self.assertTrue(saved["Status"].eq("PASS").all())
+                            self.assertIn("Dose Derivation", set(saved["Category"]))
+                finally:
+                    importlib.reload(integration_validator)
+                assert_frame_equal(self.integrated["DRUG_THER_INDI"], view_before)
+                for name, original in originals.items():
+                    assert_frame_equal(self.tables[name], original)
+
+    def test_failure_diagnostics_bound_large_expected_and_observed_values(self):
+        audit = pd.DataFrame([{
+            "Category": "Keys", "Check": "Identifier equality", "Target Table": "DRUG_THER_INDI",
+            "Expected": list(range(10000)), "Observed": list(range(9999)), "Status": "FAIL",
+        }])
+        with self.assertRaises(ValueError) as raised:
+            assert_integration_valid(audit)
+        message = str(raised.exception)
+        self.assertIn("Expected", message)
+        self.assertIn("Observed", message)
+        self.assertIn("Identifier equality", message)
+        self.assertLess(len(message), 1000)
+        self.assertEqual(len(audit.iloc[0]["Expected"]), 10000)
 
 
 if __name__ == "__main__":
