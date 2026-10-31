@@ -2,6 +2,7 @@
 
 import pandas as pd
 
+from derive_doses import DOSE_DERIVED_COLUMNS
 from integrate_tables import OUTCOME_CODES, SEQUENCE_COLUMNS, TABLES
 
 
@@ -11,7 +12,7 @@ DERIVED_COLUMNS = {
     "DRUG_THER_INDI": [
         "drug_row_id", "n_therapy_rows", "n_indication_rows",
         "n_indications", "indication_terms",
-    ],
+    ] + list(DOSE_DERIVED_COLUMNS),
     "REPORT_ANALYSIS": ["n_outcome_rows", "n_outcomes", "outcome_codes"]
     + [f"outc_{code}" for code in OUTCOME_CODES]
     + [
