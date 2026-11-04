@@ -240,7 +240,7 @@ class NormalizeDatesTests(unittest.TestCase):
         )
         self.assertEqual(observed(normalized["dose_form"]), {2: "TABLET"})
         self.assertEqual(observed(normalized["mfr_sndr"]), {1: "PFIZER", 4: "NOVARTIS"})
-        self.assertEqual(observed(normalized["occr_country"]), {1: "US", 3: "JP"})
+        self.assertEqual(observed(normalized["occr_country"]), {0: "NI", 1: "US", 2: "NI", 3: "JP", 4: "ni"})
         self.assertEqual(
             normalized["pt"].tolist(),
             ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
@@ -254,6 +254,16 @@ class NormalizeDatesTests(unittest.TestCase):
             },
         )
         assert_frame_equal(source, before)
+
+    def test_country_codes_preserve_nicaragua_and_namibia(self):
+        source = pd.DataFrame({
+            "reporter_country": ["NI", "NA", " ni ", "", "N/A", pd.NA],
+            "occr_country": ["NI", "NA", " ni ", "", "N/A", pd.NA],
+        })
+        result = normalize(source)
+        for column in source.columns:
+            self.assertEqual(result[column].iloc[:3].tolist(), ["NI", "NA", "ni"])
+            self.assertTrue(result[column].iloc[3:].isna().all())
 
 
 if __name__ == "__main__":

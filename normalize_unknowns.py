@@ -21,8 +21,8 @@ SENTINELS = {
     "prod_ai": {"UNKNOWN", ""},
     "nda_num": {"0", ""},
     "mfr_sndr": {"UNKNOWN", ""},
-    "reporter_country": {"NI", ""},
-    "occr_country": {"NI", ""},
+    "reporter_country": {""},
+    "occr_country": {""},
     "dose_vbm": {"UNK", "UNKNOWN", ""},
     "lot_num": {
         "UNKNOWN", "UNK", "ASKED BUT UNKNOWN", "ASKU",

@@ -45,10 +45,24 @@ the extracted data or normalized caches.
 
 Use [setup.ipynb](setup.ipynb) as the entrypoint. On the first run, set
 `normalize_now = True` in the normalization cell and execute the notebook
-from top to bottom. The checked-in value is `False`, which requires all
-seven normalized CSVs to exist already. On later runs, leave it `False`
-to load those caches and optionally skip the raw stacking cell. The extracted
+from top to bottom. The checked-in value is `False` after this cache migration;
+it requires compatible metadata and all seven normalized CSVs. After rebuilding,
+set it to `False` to load those caches and optionally skip raw stacking. The extracted
 DELETE files are still required for report assessment and cleaning.
+
+Normalized caches require `normalization_manifest.json` with the current
+normalization fingerprint and requested table names. Restart the ECEN360 kernel
+before migrating rules so imports use the updated normalization and cache modules.
+Missing, malformed, or outdated metadata stops loading before CSV data is read. Preserve legacy
+caches under `Datasets/` for source review and rebuild from the raw extracts;
+reapplying rules cannot restore previously cleared values. `NI` is Nicaragua
+and remains observed in both country columns; literal `NA` is also preserved.
+Cache saves invalidate old metadata before writing and publish a new manifest
+atomically only after every table succeeds. Callers must supply frames already
+normalized with current rules. Sentinel changes update the fingerprint
+automatically; algorithm changes must increment `NORMALIZATION_ALGORITHM_VERSION`
+in `normalized_datasets.py`. Cache API signatures remain unchanged.
+
 
 The stage summaries below follow execution order. Section numbers refer to
 the project guide, so section 3.3 integration runs after section 3.5 cleaning.
@@ -412,11 +426,22 @@ ISO dates, and missing values become empty CSV fields. Cleaned source tables
 retain their original partial-date strings. Each CSV is written through a
 temporary file and compressed into its own `.csv.zip` archive using Python's
 standard-library `zipfile` module. The function returns a mapping of artifact
-labels to output paths without modifying its inputs. The exported directory
+labels to output paths without modifying its inputs. ISO dates retain four-digit
+years, including early dates such as `0001-01-01`, so they survive view re-import.
+The exported directory
 is git-ignored; share its archives separately when reusing processed data.
 The saved notebook records execution of this final cell. Exports are local,
 git-ignored artifacts; rerun the export or obtain the archives when working
 from a fresh checkout.
+
+If atomic replacement is denied, the error identifies the destination and
+completed temporary file. Close consumers holding the destination open and
+check write access before retrying. Existing destinations are retained when
+replacement fails. An interrupted export may leave outputs from different
+runs; use them only after the entire export completes and CSV/ZIP readback
+passes. The enriched DRUG_THER_INDI view has 30 columns; cleaned DRUG retains
+its 20 original columns. Never remove a destination to work around a lock.
+
 
 ## Reload processed data
 
