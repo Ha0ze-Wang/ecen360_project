@@ -53,8 +53,97 @@ DELETE files are still required for report assessment and cleaning.
 The stage summaries below follow execution order. Section numbers refer to
 the project guide, so section 3.3 integration runs after section 3.5 cleaning.
 The notebook implements the workflow through export; its saved export cell
-does not record a completed execution. Modeling, database construction, and
+records a completed execution. Modeling, database construction, and
 the unfinished report-template sections are outside this notebook's workflow.
+
+## Drug distribution: report question 4.1.2
+
+After integration, generate the analysis, report tables, and figures with:
+
+```python
+from drug_distribution import analyze_drug_distribution, save_drug_distribution
+
+results = analyze_drug_distribution(
+    integrated_tables["DRUG_THER_INDI"], integrated_tables["REPORT_ANALYSIS"]
+)
+artifacts = save_drug_distribution(results, top_n=20)
+```
+
+To reuse existing exports without rerunning preparation:
+
+```python
+from import_views import load_view_tables
+from drug_distribution import analyze_drug_distribution, save_drug_distribution
+
+views = load_view_tables(table_names=("DRUG_THER_INDI", "REPORT_ANALYSIS"))
+results = analyze_drug_distribution(
+    views["DRUG_THER_INDI"], views["REPORT_ANALYSIS"], checkpoints=(10, 20, 50)
+)
+artifacts = save_drug_distribution(results)
+```
+
+The drug input needs `primaryid`, `drug_seq`, `drugname`, `prod_ai`, and
+`role_cod`. The report input can also be cleaned DEMO or DEMO_OUTC and must
+contain unique, nonmissing string `primaryid` values covering every drug row.
+Inputs are unchanged. Analysis returns `summary`, `ingredient_frequency`,
+`report_coverage`, `coverage_checkpoints`, and `drug_roles` DataFrames.
+
+Combinations split on backslashes only; forward slashes remain part of names.
+Individual ingredients are uppercased and trimmed. Reordered combinations
+match after splitting, and an ingredient counts once per report even when
+several drug records mention it. Complete ingredient-string cardinality still
+distinguishes different orderings. No synonyms, salts, or missing ingredients
+are inferred. Literal `NA` strings are preserved.
+
+Rankings use distinct report counts with alphabetical ties. Coverage counts
+the union of reports containing at least one of the top-ranked ingredients.
+Report percentages use all retained reports, including reports without usable
+ingredients. Role counts use distinct `(primaryid, drug_seq, role_cod)`
+assignments before ingredient splitting, with assignment totals as their
+percentage denominator. PS, SS, C, I, and DN (Drug Not Administered) are
+recognized; missing and unexpected codes remain visible. All roles enter the
+ingredient rankings. These are mentions, not proof of administration or causation.
+
+The default saver returns paths to 16 artifacts:
+
+- Five analysis CSVs under `exports/eda/drug_distribution/`.
+- Three PNGs under `Images/`, named `drug_distribution_top_ingredients.png`,
+  `drug_distribution_report_coverage.png`, and `drug_distribution_drug_roles.png`.
+- Four presentation tables, each as CSV and LaTeX, under
+  `exports/eda/drug_distribution/report_tables/`:
+
+| Table | Report question |
+|---|---|
+| `drug_diversity` | How many unique drugs and ingredients appear? |
+| `top_ingredients` | Which ingredients appear in the most distinct reports? |
+| `report_concentration` | What share of reports mention a top-10, top-20, or top-50 ingredient? |
+| `drug_roles` | How are distinct drug-role assignments distributed? |
+
+Presentation CSVs retain numeric counts and percentages. LaTeX fragments have
+captions, stable labels, denominator notes, escaped names, and wrapped ingredient
+columns. Counts use thousands separators; percentages use two decimals, with
+tiny positive values shown as `<0.01%` and unavailable values as `--`.
+No additional Python packages are needed. A TeX installation is required to
+compile the report; the fragments use `booktabs`, included by `ecen360report.sty`.
+From the report directory, include a generated table with:
+
+```latex
+\input{../exports/eda/drug_distribution/report_tables/top_ingredients.tex}
+```
+
+Other fragments use the corresponding table names. The top-ingredient table's
+label is `tab:drug-distribution:top-ingredients`. No document preamble is generated.
+Artifacts are git-ignored and must be generated or shared separately.
+
+Use `include_report_tables=False` in `save_drug_distribution` for the original
+eight artifacts only. Matching filenames are overwritten; existing presentation
+files are left in place when this option is disabled. Returned presentation
+paths use keys such as `report_tables/drug_roles.tex` to distinguish them from
+analysis outputs. For tables alone, use `build_report_tables(results, top_n=20)`
+and `save_report_tables(tables)` from `drug_distribution_report`. For plots alone,
+use `plot_drug_distribution(results)` and close returned figures after use.
+The coverage plot uses a logarithmic x-axis above one ingredient, retaining zero.
+Empty inputs retain table schemas and produce labeled empty plots.
 
 ## Notebook stages
 
@@ -293,9 +382,9 @@ temporary file and compressed into its own `.csv.zip` archive using Python's
 standard-library `zipfile` module. The function returns a mapping of artifact
 labels to output paths without modifying its inputs. The exported directory
 is git-ignored; share its archives separately when reusing processed data.
-The saved notebook does not record completed execution of this final cell, so the
-presence of the implementation alone should not be treated as confirmation
-that every export artifact has been produced.
+The saved notebook records execution of this final cell. Exports are local,
+git-ignored artifacts; rerun the export or obtain the archives when working
+from a fresh checkout.
 
 ## Reload processed data
 
@@ -324,7 +413,7 @@ With the conda environment activated, run the existing synthetic-data tests:
 python -m unittest discover -s tests -t .
 ```
 
-All nine test modules live in the `tests/` package. Run discovery from the
+All test modules live in the `tests/` package. Run discovery from the
 repository root; `-t .` keeps the project modules importable. To run an
 individual module, use its package name, for example
 `python -m unittest tests.test_import_views`. The tests use temporary or

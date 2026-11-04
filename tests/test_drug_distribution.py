@@ -55,7 +55,7 @@ class DrugDistributionTests(unittest.TestCase):
     def test_roles_count_assignments_before_splitting_combinations(self):
         roles = analyze_drug_distribution(self.drug, self.reports)["drug_roles"]
         self.assertEqual(roles["role"].tolist(), [
-            "Primary suspect", "Secondary suspect", "Concomitant", "Interacting", "Unrecognized (DN)", "Missing",
+            "Primary suspect", "Secondary suspect", "Concomitant", "Interacting", "Drug Not Administered", "Missing",
         ])
         self.assertEqual(roles["assignment_count"].tolist(), [1] * 6)
         self.assertAlmostEqual(roles["assignment_pct"].sum(), 100)
@@ -140,7 +140,7 @@ class DrugDistributionTests(unittest.TestCase):
         for name in results:
             assert_frame_equal(results[name], originals[name])
 
-    def test_saves_eight_artifacts_and_closes_internal_figures(self):
+    def test_saves_report_artifacts_and_closes_internal_figures(self):
         results = analyze_drug_distribution(self.drug, self.reports)
         originals = {name: frame.copy(deep=True) for name, frame in results.items()}
         before = plt.get_fignums()
@@ -148,15 +148,27 @@ class DrugDistributionTests(unittest.TestCase):
             csv_dir, image_dir = Path(directory) / "csv", Path(directory) / "images"
             for _ in range(2):
                 artifacts = save_drug_distribution(results, csv_dir, image_dir)
-                self.assertEqual(len(artifacts), 8)
+                self.assertEqual(len(artifacts), 16)
                 for path in artifacts.values():
                     self.assertGreater(path.stat().st_size, 0)
                     if path.suffix == ".png":
                         self.assertEqual(path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
             self.assertEqual(pd.read_csv(artifacts["summary.csv"])["total_reports"].iloc[0], 6)
+            self.assertIn("report_tables/drug_roles.tex", artifacts)
+            legacy = save_drug_distribution(results, csv_dir, image_dir, include_report_tables=False)
+            self.assertEqual(len(legacy), 8)
+            self.assertTrue(all(not name.startswith("report_tables/") for name in legacy))
         self.assertEqual(plt.get_fignums(), before)
         for name in results:
             assert_frame_equal(results[name], originals[name])
+
+    def test_unexpected_role_remains_separate_from_dn(self):
+        extra = self.drug.iloc[[0]].copy()
+        extra["role_cod"] = "ZZ"
+        roles = analyze_drug_distribution(pd.concat([self.drug, extra]), self.reports)["drug_roles"]
+        self.assertIn("Drug Not Administered", roles["role"].tolist())
+        self.assertIn("Unrecognized (ZZ)", roles["role"].tolist())
+        self.assertEqual(roles["assignment_count"].sum(), 7)
 
 
 if __name__ == "__main__":

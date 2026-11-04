@@ -18,12 +18,17 @@
 %% --- Document class and style package -------------------------------------
 \documentclass[12pt, letterpaper]{article}
 \usepackage{ecen360report}          % TAMU branding, formatting, macros
+\usepackage {longtable}
+\usepackage {booktabs}
+\usepackage{hyperref}
+\usepackage{subcaption}
+\usepackage{float}
 
 %% --- Project title --------------------------------------------------------
 \projectname{FDA Adverse Drug Event Analysis}
 
 %% --- Team name ------------------------------------------------------------
-\teamname{Your Team Name}
+\teamname{skibbidi}
 
 %% --- Team members ---------------------------------------------------------
 %% Format: \addmember{Full Name}{Role}{UIN}
@@ -31,11 +36,11 @@
 %% one Data Engineer, and four or five Researchers.
 %% For 6-member teams: delete one Researcher line here.
 \addmember{Student Name 1}{Team Lead}{000000000}
-\addmember{Student Name 2}{Data Engineer}{000000000}
+\addmember{Kushal Bhattarai}{Data Engineer}{135007552}
 \addmember{Student Name 3}{Researcher 1}{000000000}
 \addmember{Student Name 4}{Researcher 2}{000000000}
 \addmember{Student Name 5}{Researcher 3}{000000000}
-\addmember{Student Name 6}{Researcher 4}{000000000}
+\addmember{Jainil Udani}{Researcher 4}{733006658}
 \addmember{Student Name 7}{Researcher 5}{000000000}
 
 %% --- Draft history --------------------------------------------------------
@@ -133,88 +138,74 @@ action worked.
 \section{Problem Statement}
 \label{sec:problem}
 
-\textit{Purpose: This section sets the stage for the entire report. It
-explains what the FDA adverse event reporting system is, why it matters,
-and what your team is trying to accomplish. A reader who has never seen
-this dataset should understand the full context after reading this
-section.}
-
-\textit{Deliverable: Approximately 2 pages of prose. Do not include any
-charts or figures in this section. Write this section before you begin
-your analysis. Then come back and revise it at the end, once you know
-what you actually found.}
-
 \subsection{The FDA Adverse Event Monitoring System}
 \label{sec:problem:system}
 
-Explain what an adverse drug event is and why tracking these events
-matters for public health.
+An adverse drug event (ADE) is harm caused by a medication, such as an allergic reaction, a harmful side effect, or an injury resulting from a medication error. However, an adverse event report records a suspected problem with the drug. An illness or symptom occurring during drug treatment does not, by itself, prove that the drug caused it. This distinction matters because AEMS accepts reports without requiring proof of causation \cite{fda_postmarket_surveillance}. 
 
-Describe the AEMS (FDA Adverse Event Monitoring System, formerly
-known as FAERS) database. Explain who submits reports (physicians,
-pharmacists, consumers, lawyers, manufacturers) and what information
-each report contains.
+Tracking these events helps protect public health by identifying safety problems that may become apparent only after a medicine is widely used, and was not detected in clinical trials. Studies conducted during testing involve limited populations and may miss uncommon problems. Reports collected afterward help the FDA recognize potential safety signals and investigate them using clinical review and additional evidence~\cite{fda_postmarketing_reporting}. Findings can support updated prescribing information, safety warnings, restrictions on use, or, occasionally, removal of a product from the market~\cite{aems_dashboard_faq}.
 
-Describe the reporting process. A patient experiences a bad reaction
-to a drug. Someone files a report with the FDA. The FDA records it
-in AEMS. Explain that the system combines two types of reports:
-mandatory reports from drug manufacturers (required by law for serious
-and unexpected events) and voluntary reports from healthcare
-professionals and consumers. Describe what each type means for the
-data.
+The FDA Adverse Event Monitoring System (AEMS) supports this monitoring. Its drug-safety database contains reports of suspected ADEs. Reports come from physicians, pharmacists, nurses, consumers, lawyers, and manufacturers. Reports may be submitted directly to the FDA or to the drug's manufacturer~\cite{aems_dashboard_faq}.
+
+A report can include the patient's age, sex, and weight; the suspected drug's name, dose, route of administration, treatment dates, and reason for use; other medications taken; and a description of the event, its timing, relevant medical history, and outcome. Outcomes can include hospitalization, disability, or death. Reports also collect information about the reporter so that additional details can be requested. These fields are not always complete, and identifying information is protected from public disclosure~\cite{medwatch_instructions}.
+
+AEMS combines mandatory manufacturer reports and voluntary reports from healthcare professionals and consumers. Manufacturers have legal reporting obligations to report both serious and unexpected events, but manufacturers can only report events they learn about. Mandatory reporting therefore does not make the database a complete record of all medication-related harm
+
+Voluntary reports depend on a healthcare professional, consumer, or another individual recognizing a possible problem and choosing to report it~\cite{medwatch_instructions}. These reports provide valuable firsthand observations, but many events remain unreported. Reporting can also be influenced by publicity and awareness, and the amount of detail provided varies. Consequently, voluntary reports represent a selected collection of experiences rather than a representative sample of everyone taking a medicine~\cite{openfda_drug_events}. 
+
+Together, these reporting pathways help identify concerns for further investigation. However, under reporting, duplicate submissions, incomplete information, and the absence of reliable counts of everyone exposed mean that AEMS report counts alone cannot establish causation or calculate the probability that a drug will cause an event~\cite{openfda_drug_events}.
 
 \subsection{Business Problem}
 \label{sec:problem:business}
 
-Explain the two questions that drug safety regulators want to answer.
-First, which reports describe a serious adverse event (one that led to
-death, hospitalization, or another serious outcome)? Second, how many
-adverse reactions should we expect in a given report based on the
-patient and drug profile?
+By utilizing the data found in the AEMs, drug regulators want to answer the following question. First, which reports describe a serious adverse event? Serious events include death, hospitalization, and significant disability. Second, how many adverse reactions should be expected in a report based on its patient and drug profile? 
 
-Explain why these questions matter. Think about how the FDA prioritizes
-reports for review, how pharmaceutical companies monitor their products
-after launch, and how physicians evaluate the risk of prescribing
-multiple drugs to the same patient.
+These questions matter to several stakeholders. For the FDA, the proposed analyzes could support the prioritization of reports and the investigation of potential safety signals. For pharmaceutical manufacturers, they could help organize post-marketing safety information and identify patterns requiring further evaluation. For physicians, understanding patterns involving multiple medications provides context for medication review. Drug interactions can alter drug concentrations, reduce effectiveness, or increase side effects, making interaction assessment relevant to prescribing and monitoring. The project’s findings could suggest combinations or patient groups for further study.
 
 \subsection{Data Science Objectives}
 \label{sec:problem:objectives}
 
-Define your team's two prediction tasks: one classification task and
-one regression task. For each task, state the target variable, the
-evaluation metric, and why that metric is appropriate.
-
-Your team may use the following example tasks or propose your own:
+The following describe the prediction tasks for the project.
 
 \begin{itemize}
-  \item \textbf{Example classification task:} Given the patient
+  \item  Given the patient
         demographics and drug information in a report, predict whether
         the outcome will be serious (death or hospitalization) or
         not serious. Choose a metric that is appropriate for your task
         and justify your choice.
-  \item \textbf{Example regression task:} Given the patient demographics
-        and drug information, predict the number of adverse reactions
-        reported. Choose a metric that is appropriate for your task
-        and justify your choice.
+  \item  Given the patient demographics and drug information, predict the number of adverse reactions reported. Choose a metric that is appropriate for your task and justify your choice.
 \end{itemize}
 
-If your team proposes different tasks, justify why they are relevant
-to drug safety monitoring and state the metric you will use to evaluate
-each one.
+
 
 \subsection{Scope and Anti-Goals}
 \label{sec:problem:scope}
 
-Describe what is inside the scope of this project. State the time
-period of the data (the quarters your team was given), the geographic
-scope (reports from all countries, with the majority from the United
-States), and any constraints on the features your models may use.
+Within scope, this project analyzes the four FDA AEMS quarterly extracts
+spanning 2024 Q3 through 2025 Q2. ADE reports originate from all reporting countries ~\cite{fda_genc}, with
+the majority submitted from the United States. Thhe project pursues two
+prediction tasks on these reports: a classification task that predicts
+whether a report describes a serious outcome (such as death or
+hospitalization), and a regression task that predicts the number of adverse
+reactions listed in a report. Models are restricted to leakage-free
+predictors; outcome-derived fields are excluded from the classification task
+and reaction-derived fields are excluded from the regression task, and
+because the data are ordered by the FDA receive date, a time-based train/test
+split is used. All analysis is performed on the cleaned and integrated views
+constructed in Section~\ref{sec:data}.
 
-Describe what is outside the scope. List the things this project does
-not attempt to do. For example, this project does not determine whether
-a drug caused an adverse event. AEMS reports describe associations,
-not proven causal links. This project also does not recommend whether
-any drug should be approved, recalled, or relabeled.
+Outside scope, this project does not attempt to determine whether a drug
+caused an adverse event. AEMS reports capture a reporter's observations and
+opinions, not medically verified causal links, and a reported event may be
+related to the underlying disease, a concurrently administered drug, or other
+factors \cite{faers_faq}. Consistent with the FDA data limitations, the
+reports are not medically confirmed, cannot be used to estimate the incidence
+or occurrence rate of the events they describe, and include duplicate and
+incomplete records \cite{faers_ascii_notes}. This project therefore does not
+recommend whether any drug should be approved, recalled, or relabeled; it does
+not provide clinical or medical advice; it does not rank or compare the true
+safety profiles of drugs; and it does not claim that its findings generalize
+beyond the 2024 Q3--2025 Q2, United States--weighted extract analyzed here.
 
 
 % ============================================================================
@@ -223,42 +214,20 @@ any drug should be approved, recalled, or relabeled.
 \section{Data Preparation}
 \label{sec:data}
 
-\textit{Purpose: This section documents everything that happened to the
-data before the analysis began. A reader who has only this section
-should be able to obtain the same raw data and external datasets,
-reproduce the joins across tables, and reproduce your clean combined
-dataset.}
-
-\textit{Deliverable: Approximately 4--7 pages, including tables and
-charts. Every cleaning decision must be documented and justified.}
-
 \subsection{Data Source and Collection}
 \label{sec:data:source}
 
-Describe where the data comes from. The AEMS dataset is published
-by the U.S. Food and Drug Administration (FDA) \cite{aems}, and the
-quarterly extract files are distributed separately \cite{aemsdata}. Both
-entries are already in the starter \texttt{references.bib}. State the download
-URL, the quarters you used, the date you obtained the data, and the
-data license. Because the FDA is a U.S. federal agency, the raw data
-is not copyrighted under U.S. law. State the license listed on the
-download page.
+The data for the project was obtained through the FDA's Adverse Event Monitoring System (AEMS)  \cite{openfda_drug_events}. The quarterly extract files are distributed separately through \href{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}{AEMS quarterly data extracts page} \cite{aemsdata}.  The data featured in the report starts in the third quarter of 2024 (July), and ends in the second quarter of 2025 (April). The project will feature all four quarters. The data is within the pubic domain and does not require a license to utilize.
+ 
+The data comes formatted as quarterly zip files. The zip files follow the convention \path{faers_ascii_yearQuarter.zip}. Each zip file contains numerous directories, and PDFs. There are two PDFs (FAQs, and Readme) that provide more information on the data. Under the ASCII folder, the data is available as text files with "\$" delimitated columns. The data is formatted as seven text files of data corresponding to seven keys: DEMO, DRUG, REAC, OUTC, THER, INDI and RPSR. Each table has a corresponding PDF with more information such as missing counts. For each quarter, there is also a folder called "Deleted" that contains a text file that records cases that the FDA has withdrawn.
 
-Explain that the raw data is distributed as quarterly ZIP archives.
-The data files use the legacy FAERS naming convention (for example,
-\texttt{faers\_ascii\_2024q3.zip}). Each archive contains multiple
-text files where fields are separated by the dollar sign (\texttt{\$})
-character, similar to how a CSV uses commas. There is one file per
-table. Describe how you assembled the final dataset from these files.
+The final data set was constructed in two ways. The first set, the \textbf{cleaned} tables, is a cleaned version of the original tables without data integration. Due to the nature of the data, many of the features have many-to-one relationships. If merges were performed naively, then fan-out would pose a serious threat to coherent analysis. Therefore, if it is necessary to use the raw data, it is better to utilize the cleaned DEMO table as a lookup table and then search through the other tables as needed. For a particular task, it may be easier to utilize the \textbf{views} tables. These tables are integrated summaries of the data and condense observations as needed to avoid fan-out. The resulting tables are DEMO-OUTC and DRUG-THER-INDI. The RPSR and REAC tables are kept separately.
 
 \subsection{Data Description}
 \label{sec:data:description}
 
-Describe the tables and how they relate to each other. The AEMS data
-is a multi-table system. All tables share a common key
-(\texttt{primaryid}) that uniquely identifies each report. A separate
-field (\texttt{caseid}) groups multiple report versions for the same
-real-world case.
+The data is spread across four different quarters, with seven identified tables for each quarter. This results in 28 unique files provided in the raw data. The seven category of tables include DEMO, DRUG, REAC, OUTC, THER, INDI and RPSR.  All tables share a common field (primaryid) that uniquely identifies each report. A
+separate field (caseid) groups multiple report versions for the same real-world case. A description of each table is as follows.
 
 The \textbf{DEMO} table is the main table. Each row represents one
 adverse event report. It contains the patient demographics (age, sex,
@@ -287,197 +256,1041 @@ table records the source of each report (for example, whether it
 came from a health professional, a consumer, or a published study).
 Not all reports have an entry in every detail table.
 
-Report the number of rows, the number of columns, and the time span
-for each table. Explain what each row represents and how many rows
-in the detail tables correspond to one row in the main table.
 
-\textit{Deliverable: A data dictionary table. Every column gets one row.
-Include: column name, data type, a short description, an example value,
-and the percentage of missing values. Put the full version of this table
-in Appendix~\ref{sec:appendix:dictionary}.}
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{@{}lrrl@{}}
+\caption{Dimensions and extract time spans of the FDA AEMS quarterly tables and their stacked totals.}
+\label{tab:table-dimensions-timespans} \\
+\toprule
+\textbf{Quarter / stack} & \textbf{Rows} & \textbf{Columns} & \textbf{Extract time span} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable\ (continued)} \\
+\toprule
+\textbf{Quarter / stack} & \textbf{Rows} & \textbf{Columns} & \textbf{Extract time span} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\footnotesize Continued on next page.} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{4}{l}{\textbf{DEMO}} \\*
+% PDF source: Datasets/Q3/ASCII/DEMO24Q3.pdf (page 1).
+2024 Q3 & 405,513 & 25 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/DEMO24Q4.pdf (page 1).
+2024 Q4 & 410,849 & 25 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/DEMO25Q1.pdf (page 1).
+2025 Q1 & 400,514 & 25 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/DEMO25Q2.pdf (page 1).
+2025 Q2 & 393,130 & 25 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{1,610,006} & \textbf{25} & 2024-07-01 -- 2025-06-30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{DRUG}} \\*
+% PDF source: Datasets/Q3/ASCII/DRUG24Q3.pdf (page 1).
+2024 Q3 & 1,907,293 & 20 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/DRUG24Q4.pdf (page 1).
+2024 Q4 & 2,030,938 & 20 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/DRUG25Q1.pdf (page 1).
+2025 Q1 & 2,008,162 & 20 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/DRUG25Q2.pdf (page 1).
+2025 Q2 & 1,829,056 & 20 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{7,775,449} & \textbf{20} & 2024-07-01 -- 2025-06-30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{REAC}} \\*
+% PDF source: Datasets/Q3/ASCII/REAC24Q3.pdf (page 1).
+2024 Q3 & 1,431,718 & 4 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/REAC24Q4.pdf (page 1).
+2024 Q4 & 1,472,750 & 4 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/REAC25Q1.pdf (page 1).
+2025 Q1 & 1,432,926 & 4 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/REAC25Q2.pdf (page 1).
+2025 Q2 & 1,340,666 & 4 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{5,678,060} & \textbf{4} & 2024-07-01 -- 2025-06-30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{OUTC}} \\*
+% PDF source: Datasets/Q3/ASCII/OUTC24Q3.pdf (page 1).
+2024 Q3 & 288,275 & 3 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/OUTC24Q4.pdf (page 1).
+2024 Q4 & 308,960 & 3 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/OUTC25Q1.pdf (page 1).
+2025 Q1 & 304,027 & 3 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/OUTC25Q2.pdf (page 1).
+2025 Q2 & 295,583 & 3 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{1,196,845} & \textbf{3} & 2024-07-01 -- 2025-06-30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{THER}} \\*
+% PDF source: Datasets/Q3/ASCII/THER24Q3.pdf (page 1).
+2024 Q3 & 532,854 & 7 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/THER24Q4.pdf (page 1).
+2024 Q4 & 561,889 & 7 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/THER25Q1.pdf (page 1).
+2025 Q1 & 520,395 & 7 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/THER25Q2.pdf (page 1).
+2025 Q2 & 512,759 & 7 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{2,127,897} & \textbf{7} & 2024-07-01 -- 2025-06-30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{INDI}} \\*
+% PDF source: Datasets/Q3/ASCII/INDI24Q3.pdf (page 1).
+2024 Q3 & 1,177,133 & 4 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/INDI24Q4.pdf (page 1).
+2024 Q4 & 1,219,759 & 4 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/INDI25Q1.pdf (page 1).
+2025 Q1 & 1,205,861 & 4 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/INDI25Q2.pdf (page 1).
+2025 Q2 & 1,136,665 & 4 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{4,739,418} & \textbf{4} & 2024-07-01 -- 2025-06-30 \\
+\midrule
+\multicolumn{4}{l}{\textbf{RPSR}} \\*
+% PDF source: Datasets/Q3/ASCII/RPSR24Q3.pdf (page 1).
+2024 Q3 & 10,087 & 3 & 2024-07-01 -- 2024-09-30 \\*
+% PDF source: Datasets/Q4/ASCII/RPSR24Q4.pdf (page 1).
+2024 Q4 & 11,627 & 3 & 2024-10-01 -- 2024-12-31 \\*
+% PDF source: Datasets/Q1/ASCII/RPSR25Q1.pdf (page 1).
+2025 Q1 & 11,033 & 3 & 2025-01-01 -- 2025-03-31 \\*
+% PDF source: Datasets/Q2/ASCII/RPSR25Q2.pdf (page 1).
+2025 Q2 & 11,105 & 3 & 2025-04-01 -- 2025-06-30 \\*
+\textbf{Stacked total} & \textbf{43,852} & \textbf{3} & 2024-07-01 -- 2025-06-30 \\
+\end{longtable}
+\noindent\footnotesize
+\textit{Sources:} Row and column counts are from the quarterly files loaded in
+\texttt{setup.ipynb}; time spans are the \textit{Search Criteria} start and end dates
+in the corresponding \texttt{Datasets/<Q>/ASCII/<TABLE><quarter>.pdf} files.
+Counts describe the raw tables before cleaning. Each stacked total sums the four
+quarterly row counts and retains the source table columns.
+\par
+\endgroup
+
+Table~\ref{tab:table-dimensions-timespans} shows that the detail tables contain different numbers of rows relative to DEMO, where each row represents an adverse event report version. DEMO has a one-to-many relationship with DRUG because a report may list several medications. Similarly, REAC may contain several reaction terms for one report; these reactions are linked to the report rather than to individual drugs. THER and INDI describe therapy periods and medical indications, respectively, and link to individual drugs through the report identifier and drug-sequence number. OUTC may contain zero, one, or several outcomes per report. Its smaller row count indicates that some reports have no recorded outcome. RPSR is also sparsely populated, so only a subset of reports has an entry in this table.
+
+Using the stacked totals, the average numbers of detail rows per DEMO row are approximately 4.83 for DRUG, 3.53 for REAC, 0.74 for OUTC, 1.32 for THER, 2.94 for INDI, and 0.027 for RPSR. These averages summarize the relative table sizes; the number of corresponding detail rows varies between reports.
+
 
 \begin{table}[H]
 \centering
-\caption{Data dictionary (show selected columns here; full table in Appendix~\ref{sec:appendix:dictionary}).}
-\label{tab:dictionary}
+\caption{Selected data dictionary: columns with the highest and lowest normalized missingness (full table in Appendix~\ref{sec:appendix:dictionary}).}
+\label{tab:dictionary:selected}
 \small
 \begin{tabular}{@{} l l p{5.5cm} r @{}}
 \toprule
 \textbf{Column} & \textbf{Type} & \textbf{Description} & \textbf{Missing \%} \\
 \midrule
- &  &  &  \\
- &  &  &  \\
- &  &  &  \\
+\multicolumn{4}{l}{\textbf{Highest missingness}} \\
+\midrule
+\texttt{DRUG.exp\_dt} & String & Drug product expiration date (YYYYMMDD) & 99.9081\% \\
+\texttt{REAC.drug\_rec\_act} & String & Drug recurrence action term when a reaction reappears upon rechallenge & 99.9013\% \\
+\texttt{DRUG.rechal} & String & Rechallenge code: whether a reaction recurred upon restarting the drug & 99.1488\% \\
+\texttt{DRUG.cum\_dose\_chr} & String & Cumulative dose administered up to onset of the reaction & 98.1613\% \\
+\texttt{DRUG.cum\_dose\_unit} & String & Unit of cumulative dose (e.g., MG, GM, ML) & 98.1613\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{Lowest missingness (representative columns tied at zero)}} \\
+\midrule
+\texttt{DEMO.primaryid} & String & Report identifier linking the AEMS tables & 0.0000\% \\
+\texttt{OUTC.outc\_cod} & String & Patient outcome code (e.g., death or hospitalization) & 0.0000\% \\
+\texttt{THER.dsg\_drug\_seq} & String & Drug sequence number linking to \texttt{drug\_seq} in DRUG & 0.0000\% \\
+\texttt{INDI.indi\_pt} & String & MedDRA Preferred Term for the medical indication or diagnosis & 0.0000\% \\
+\texttt{RPSR.rpsr\_cod} & String & Report source code (e.g., study, literature, or health professional) & 0.0000\% \\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}
+\footnotesize
+\textit{Notes:} Column names are prefixed with their source table. Types reflect pandas' nullable string dtype after normalization steps in \ref{sec:data:quality}. The five highest-missingness columns are ranked across all 66 columns; many columns share the minimum of 0\%, so the five shown at the low end are representatives from the remaining tables. For \texttt{rechal}, unknown \texttt{U} codes count as missing, while \texttt{D} (does not apply) is retained as known.
+\end{minipage}
 \end{table}
+
 
 \subsection{Data Integration}
 \label{sec:data:joins}
 
-\textit{Deliverable: A table documenting every join you performed to
-build your analysis table. Include the tables involved, the join key,
-the join type, and the number of rows before and after each join.}
+Integration follows report/version cleaning, invalid-field cleaning, and date parsing. The bundled FDA relationship notes allow multiple outcomes, report sources, indications, and therapy episodes for the same parent key \cite{faers_ascii_notes}. We aggregate each child table to its parent key
+before joining, using left joins and explicit \texttt{pandas} cardinality
+validation \cite{pandas}. This preserves reports with incomplete detail coverage and prevents multiplication of independent details. For example, directly joining two drug records to three reaction records
+on the report identifier would create six combinations. Those combinations
+would not establish which reaction belongs to which drug. We therefore retain separate report-level and drug-level views rather than flattening all seven tables into a single detail table. The following are descriptions of the tables created after integration.
 
-Document how you assembled the AEMS tables into your analysis dataset.
-The raw data is split across multiple tables (DEMO, DRUG, REAC, OUTC,
-THER, INDI, RPSR). Describe the order in which you joined them, the
-key you used for each join, and how many rows resulted.
+\textbf{DEMO\_OUTC: report demographics and recorded outcomes.}
+OUTC is grouped by \texttt{primaryid} and then left-joined one-to-one to
+DEMO. Each summary holds a sorted tuple of distinct valid outcome codes, the
+source-row count, the distinct-code count, and seven nullable outcome
+indicators. For example, \texttt{HO, DE, DE} becomes \texttt{("DE", "HO")}
+with \texttt{n\_outcome\_rows = 3} and \texttt{n\_outcomes = 2}, while the
+original OUTC records remain available separately. The join therefore leaves
+the row count unchanged, so that
+\(\operatorname{rows}(\mathrm{DEMO}) = \operatorname{rows}(\mathrm{DEMO\_OUTC})\),
+and adds only columns. Use cases include examining outcome combinations
+across demographic groups and preparing outcome targets for the planned
+classification task. Target labeling and the handling of unknown outcomes
+must be defined before modeling, since the integration itself does not assign
+a severity category or treat missing outcomes as non-serious.
 
-If your team also joined any external data (for example, a drug
-classification table that maps drug names to therapeutic categories),
-document each external source, its license, and the join key.
+\textbf{DRUG\_THER\_INDI: drug records with therapy and indication summaries.}
+The therapy and indication summaries join on \texttt{primaryid} together with
+the drug sequence, matching DRUG's \texttt{drug\_seq} to THER's
+\texttt{dsg\_drug\_seq} and INDI's \texttt{indi\_drug\_seq}. Both joins are
+validated as many-to-one, because the summary keys are unique while repeated
+DRUG keys may differ in dose or lot number. Every DRUG row is retained and
+distinguished by a run-local \texttt{drug\_row\_id}. THER contributes a
+source-row count, and INDI contributes source-row and distinct-term counts
+along with a sorted tuple of distinct terms. Use cases include inspecting
+drug records by role, dose, lot, and indication, assessing therapy-record
+coverage, and preparing drug-level summaries for later report-level modeling.
+Repeated drug keys must be accounted for before this view is aggregated. The
+individual therapy episodes and their partial-date strings remain in the
+cleaned source tables for date-specific inspection, as the merged view does
+not construct continuous treatment courses.
+
+\textbf{REPORT\_ANALYSIS: one observation per surviving report.}
+Starting from DEMO\_\allowbreak OUTC, five one-to-one left joins add drug, reaction,
+therapy, indication, and report-source summaries grouped by \texttt{primaryid},
+with the counts computed directly from the source tables. This approach
+avoids double-counting, because if two DRUG rows share a key with three
+therapy records, summing their per-row counts would wrongly give six, so the
+report summary instead records the three source THER rows. Distinct
+indication counts are likewise recomputed across the whole report, so that an
+indication shared by two drugs is counted only once. Use cases include
+exploring reported drug burden, reaction counts, and detail coverage, and
+supplying report-level records for the planned outcome classification and
+reaction-count regression. These views support feature and target
+preparation rather than completed modeling results. Outcome-derived columns
+must be excluded from the classification predictors, and reaction-derived
+columns from reaction-count prediction, whenever they would disclose the
+target (Sections~\ref{sec:classification} and~\ref{sec:regression}).
 
 \begin{table}[H]
 \centering
-\caption{Data integration joins.}
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Measured joins, all performed as left joins after child-table
+aggregation. P denotes \texttt{primaryid}; S denotes the drug sequence.
+Summary rows count aggregated right-hand records, not raw source rows.
+Cardinality is validated as one-to-one (1:1) or many-to-one (M:1).
+Report denotes the accumulating REPORT\_ANALYSIS view.}
 \label{tab:joins}
-\begin{tabular}{@{} l l l l p{2.5cm} @{}}
+\begin{tabular}{@{} l c c r r r @{}}
 \toprule
-\textbf{Join} & \textbf{Left Table} & \textbf{Right Table} & \textbf{Key} & \textbf{Purpose} \\
+\textbf{Join} & \textbf{Key} & \textbf{Check} & \textbf{Left rows} & \textbf{Summary rows} & \textbf{Result rows} \\
 \midrule
- &  &  &  &  \\
- &  &  &  &  \\
- &  &  &  &  \\
+DEMO + OUTC & P & 1:1 & 1{,}468{,}250 & 804{,}540 & 1{,}468{,}250 \\
+DRUG + THER & P,S & M:1 & 6{,}506{,}713 & 1{,}755{,}905 & 6{,}506{,}713 \\
+DRUG/THER + INDI & P,S & M:1 & 6{,}506{,}713 & 4{,}123{,}879 & 6{,}506{,}713 \\
+Report + DRUG & P & 1:1 & 1{,}468{,}250 & 1{,}468{,}250 & 1{,}468{,}250 \\
+Report + REAC & P & 1:1 & 1{,}468{,}250 & 1{,}468{,}248 & 1{,}468{,}250 \\
+Report + THER & P & 1:1 & 1{,}468{,}250 & 728{,}215 & 1{,}468{,}250 \\
+Report + INDI & P & 1:1 & 1{,}468{,}250 & 1{,}378{,}667 & 1{,}468{,}250 \\
+Report + RPSR & P & 1:1 & 1{,}468{,}250 & 43{,}348 & 1{,}468{,}250 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+Every join preserves its left-table row count. The final shapes
+(rows \(\times\) columns) are \(1{,}468{,}250 \times 35\) for DEMO\_OUTC,
+\(6{,}506{,}713 \times 25\) for DRUG\_THER\_INDI, and
+\(1{,}468{,}250 \times 46\) for REPORT\_ANALYSIS. REAC and RPSR remain unchanged detail views with
+4{,}835{,}149 and 43{,}851 rows, respectively, for reaction-term and
+report-source inspection. All seven cleaned source tables remain available
+for examining details omitted from the summaries.
+
 \subsection{Data Quality Assessment}
 \label{sec:data:quality}
 
-Investigate the quality of the data before cleaning it. Include all
-AEMS tables and any external data you joined. Organize your findings
-into the following categories.
+For the following items, the concept of unknown/missing was normalized by parsing the codes present in each column, and providing a Pandas' nullable type in its place. 
+
+Table~\ref{tab:unknown-codes} lists, for each affected table, the columns whose
+coded unknown values were mapped to \texttt{pandas} nullable \texttt{pd.NA}
+during normalization, together with the literal values each column-specific
+rule targeted. Matching is case-insensitive and applies to the whole trimmed
+cell value, so partially informative free text is retained.
+
+{\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{2.9cm}p{5.4cm}p{4.3cm}@{}}
+\caption{Columns whose unknown codes were normalized to \texttt{pd.NA}, with the values each rule targeted.}\label{tab:unknown-codes}\\
+\toprule
+\textbf{Column} & \textbf{Targeted unknown values} & \textbf{Note} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\tablename~\thetable{} (continued)} \\
+\toprule
+\textbf{Column} & \textbf{Targeted unknown values} & \textbf{Note} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{l}{\textbf{DEMO Table}} \\*
+\midrule
+\texttt{sex} & \texttt{UNK}, \texttt{NS}, \texttt{UN} & --- \\
+\texttt{mfr\_sndr} & \texttt{UNKNOWN} & --- \\
+\texttt{reporter\_country} & \texttt{NI} & \texttt{NI} denotes no information. \\
+\texttt{occr\_country} & \texttt{NI} & \texttt{NI} denotes no information. \\
+\midrule
+\multicolumn{3}{l}{\textbf{DRUG Table}} \\*
+\midrule
+\texttt{route} & \texttt{UNKNOWN}, \texttt{OTHER} & --- \\
+\texttt{dose\_freq} & \texttt{UNK} & --- \\
+\texttt{dechal} & \texttt{U} & \texttt{D} (does not apply) is retained as observed. \\
+\texttt{rechal} & \texttt{U} & \texttt{D} (does not apply) is retained as observed. \\
+\texttt{drugname} & \texttt{UNKNOWN}, \texttt{UNSPECIFIED}, \texttt{NOT SPECIFIED}, \texttt{NAN} & --- \\
+\texttt{prod\_ai} & \texttt{UNKNOWN} & --- \\
+\texttt{nda\_num} & \texttt{0} & Placeholder for a missing application number. \\
+\texttt{dose\_vbm} & \texttt{UNK}, \texttt{UNKNOWN} & Whole-value match keeps free text such as \texttt{2.5 mg, unknown}. \\
+\texttt{lot\_num} & \texttt{UNKNOWN}, \texttt{UNK}, \texttt{ASKED BUT UNKNOWN}, \texttt{ASKU}, \texttt{NOT AVAILABLE}, \texttt{NOT REPORTED}, \texttt{NOT SPECIFIED}, \texttt{NONE} & --- \\
+\texttt{dose\_form} & \texttt{UNKNOWN}, \texttt{UNK}, \texttt{NOT SPECIFIED}, \texttt{ASKU} & --- \\
+\midrule
+\multicolumn{3}{l}{\textbf{INDI Table}} \\*
+\midrule
+\texttt{indi\_pt} & \texttt{PRODUCT USED FOR UNKNOWN INDICATION} & Specific MedDRA diagnoses containing \texttt{unspecified} or \texttt{unknown} are retained. \\
+\end{longtable}
+\noindent\textit{Notes:}  In addition to the values shown, empty strings and the global blank markers \texttt{.}, \texttt{-}, \texttt{NULL}, and \texttt{N/A} are normalized to \texttt{pd.NA} in every column. Columns whose only sentinel is the empty strings are omitted.
+\par
+}
+
 
 \subsubsection{Missing Values}
 \label{sec:data:quality:missingvalues}
 
-Create a missingness map or summary for each table. Show the
-percentage of missing values for each column. Some columns in this
-dataset have very high missingness. For columns with high missingness,
-investigate why the values are missing. Are they missing at random,
-or is there a pattern? For example, are certain fields more likely to
-be missing when the reporter is a consumer rather than a physician?
+In the following figures, the height of the line indicates the completeness of the data. The highest possible completeness is 1.0 (100\% of the data is available). Shorter columns indicate that a large portion of the values are missing in the table. The numbers above the bars are the total counts present. The total number of rows is presented in the title.
+
+
+
+\begin{center}
+    \includegraphics[width=1\linewidth]{figs/DEMO_missing_values.png}
+    \captionof{figure}{DEMO Columns Missing Values}
+    \label{fig:placeholder}
+\end{center}
+
+\begin{center}
+    \includegraphics[width=1\linewidth]{figs/DRUG_missing_values.png}
+    \captionof{figure}{DRUG Columns Missing Values}
+    \label{fig:placeholder}
+\end{center}
+
+The DRUG table features a large number of cells that have codes mapping to "unknown". Therefore, when the table underwent normalization these columns suffered in completeness.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/INDI_missing_values.png}
+        \caption{INDI Columns Missing Values}
+        \label{fig:indi_missing}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/OUTC_missing_values.png}
+        \caption{OUTC Columns Missing Values}
+        \label{fig:outc_missing}
+    \end{subfigure}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/REAC_missing_values.png}
+        \caption{REAC Columns Missing Values}
+        \label{fig:reac_missing}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/RPSR_missing_values.png}
+        \caption{RPSR Columns Missing Values}
+        \label{fig:rpsr_missing}
+    \end{subfigure}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figs/THER_missing_values.png}
+        \caption{THER Columns Missing Values}
+        \label{fig:ther_missing}
+    \end{subfigure}
+    \hfill
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figs/DEMO_missingness_by_reporter_occupation.png}
+    \caption{Heat Map of Demo Columns Versus Missing Perctange}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+To determine if there was a potential relationship between missing values and the reporting source, a heat map was constructed by cross examining select column's missingness percentage and the reporting source codes. From the heap map, it appears that if the reporting source is a medical doctor or health professional, then the percentage missing in a given column is lower. The reporting source that has the highest percentage missing for a given column appears to fluctuate depending on the value being recorded, though consumers and lawyers appear to be among the worst. 
 
 \subsubsection{Duplicates and Report Versions}
 \label{sec:data:quality:duplicatesreport}
 
-The AEMS data may contain multiple versions of the same report. A
-follow-up report updates an earlier initial report for the same case.
-The \texttt{caseid} field groups all versions of a case, and
-\texttt{primaryid} uniquely identifies each version. Document how you
-identified duplicate or updated reports and how you resolved them.
-Describe how many reports are initial versus follow-up.
+To begin, 131 repeated \textbf{primaryid} groups were found.  All consisted of identical duplicate rows. No conflicting records shared the same \textbf{primaryid} (records with same id, but differing information).
 
-Each quarterly archive includes a \textbf{DELETE file} listing report
-identifiers that the FDA asks users to exclude (retracted or revised
-cases). Document how many reports this file affects and whether you
-applied the exclusions.
+We identified report updates as records sharing a \textbf{caseid} but having different \textbf{caseversion} values. 121,299 cases had multiple available versions. After removing duplicates and FDA-deleted cases, the highest numeric caseversion available was retained for each case. This resulted in the removal of 136,607 older report versions. 
+
+The four quarterly DELETE files contained 21,558 distinct caseid values. Of these, 4,744 cases matched our dataset, affecting 5,018 report versions.  These exclusions were applied to every version of each matching case and excluded their associated detail records.
+
+Detail tables were filtered to the surviving \textbf{primaryids} while preserving their legitimate multiple rows per report.
 
 \subsubsection{Invalid Values}
 \label{sec:data:quality:invalidvalues}
 
-Identify values that cannot be correct. A check here comes from the rules of
-the reporting system itself. For example, are there patients with implausible
-ages? Are there date fields with values far in the past or in the future?
+Values were assessed using the FDA field definitions and permitted code
+sets \cite{faers_ascii_notes,faers_faq}. Definite invalid values were distinguished
+from suspicious observations whose correct replacement cannot be
+established. Definite invalidity checks for codes outside the permitted domain for a given column; nonnumeric or nonfinite ages, weights, and therapy durations; negative
+ages or durations; nonpositive weights; malformed NDA identifiers; and
+impossible calendar dates. Zero ages and zero therapy durations are
+retained. For definite invalid non-key fields, only the affected cell is replaced
+with \texttt{pd.NA}; the report and its detail records remain. Identifiers and drug-sequence keys are handled separately by report cleaning and are never cleared by field validation. 
 
-State how many rows each check finds and whether you keep, fix, or remove
-them. Record every decision in the cleaning log.
+{\small
+\begin{longtable}{@{}p{7.5cm}rrp{1.6cm}@{}}
+\caption{Invalid-value checks, affected rows, and cleaning decisions.}
+\label{tab:invalid-value-decisions}\\
+\toprule
+\textbf{Check} & \textbf{Before} & \textbf{Surviving}
+& \textbf{Action} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Check} & \textbf{Before} & \textbf{Surviving}
+& \textbf{Action} \\
+\midrule
+\endhead
 
-Extreme values are a separate question. Do not apply statistical or
-model-based outlier detection techniques in this section. They belong in
-Section~\ref{sec:outliers}.
+\multicolumn{4}{l}{\textit{Definite invalidity checks}} \\
+Code outside a closed domain: all 16 configured fields
+& 0 & 0 & Clear \\
+\texttt{DEMO.age}: nonnumeric, nonfinite, or negative
+& 0 & 0 & Clear \\
+\texttt{DEMO.wt}: nonnumeric, nonfinite, or nonpositive
+& 70 & 69 & Clear \\
+\texttt{THER.dur}: nonnumeric, nonfinite, or negative
+& 0 & 0 & Clear \\
+\texttt{DRUG.nda\_num}: malformed numeric identifier,
+excluding scientific-notation review cases
+& 0 & 0 & Clear \\
+Impossible calendar date: all eight configured date fields,
+excluding possible leading-zero-loss artifacts
+& 0 & 0 & Clear \\
+
+\midrule
+\multicolumn{4}{l}{\textit{Retained observations requiring review}} \\
+\texttt{DEMO.age}: numeric age without a usable unit
+& 2 & 2 & Keep \\
+\texttt{DEMO.wt}: numeric weight without a usable unit
+& 1 & 1 & Keep \\
+\texttt{THER.dur}: numeric duration without a usable unit
+& 109 & 107 & Keep \\
+\texttt{DRUG.nda\_num}: scientific notation
+& 20 & 19 & Keep \\
+\texttt{DEMO.age}: above 120 years after unit conversion
+& 22 & 21 & Keep \\
+\texttt{DEMO.event\_dt}: possible leading-zero loss
+& 1 & 1 & Keep \\
+\texttt{DEMO.event\_dt}: definitely before 1900
+& 3 & 3 & Keep \\
+\texttt{THER.start\_dt}: definitely before 1900
+& 5 & 5 & Keep \\
+\texttt{DEMO.event\_dt}: definitely after dataset cutoff
+& 13 & 11 & Keep \\
+\texttt{DEMO.mfr\_dt}: definitely after dataset cutoff
+& 3 & 3 & Keep \\
+\texttt{DEMO.init\_fda\_dt}: definitely after dataset cutoff
+& 1 & 1 & Keep \\
+\texttt{DEMO.rept\_dt}: definitely after dataset cutoff
+& 137 & 137 & Keep \\
+\texttt{THER.start\_dt}: definitely after dataset cutoff
+& 33 & 29 & Keep \\
+\texttt{THER.end\_dt}: definitely after dataset cutoff
+& 33 & 32 & Keep \\
+\texttt{DEMO.init\_fda\_dt}: definitely after \texttt{fda\_dt}
+& 125 & 125 & Keep \\
+\texttt{DEMO.event\_dt}: definitely after \texttt{fda\_dt}
+& 26 & 23 & Keep \\
+\texttt{DEMO.mfr\_dt}: definitely after \texttt{fda\_dt}
+& 200 & 196 & Keep \\
+\texttt{DEMO.rept\_dt}: definitely after \texttt{fda\_dt}
+& 55{,}572 & 50{,}881 & Keep \\
+\texttt{THER.start\_dt}: definitely after \texttt{end\_dt}
+& 23 & 23 & Keep \\
+Other field-specific date review checks: 14 zero-hit rules
+& 0 & 0 & Keep \\
+\bottomrule
+\end{longtable}
+}
+
+The 14 remaining date review checks comprise possible leading-zero loss
+in the seven other date fields, dates before 1900 in the six other date
+fields, and \texttt{DEMO.fda\_dt} after the dataset cutoff. Each found
+zero rows at both assessment stages.
+All 69 surviving invalid weight observations were recorded as zero and
+set to missing. No rows were removed by invalid-field cleaning, and all
+1{,}468{,}250 surviving reports were retained. Implausible ages and
+conflicting dates were kept because the correct replacement could not be
+established. Scientific-notation NDA identifiers and the shortened event
+date were retained for raw-source verification; no identifiers or dates
+were reconstructed by guessing.
+Every applied clearing and keep-for-review decision is recorded in
+\texttt{cleaning\_audit/cleaning\_log.csv}, including the rule, affected
+row count, cells cleared, reason, and source. The complete 61-rule
+catalog and assessments, including zero-hit checks, are saved in
+\texttt{invalid\_value\_rules.csv} and
+\texttt{invalid\_value\_assessment.csv}; original flagged values are
+preserved in \texttt{invalid\_value\_findings.csv}.
+These checks assess reporting-system validity and logical consistency.
+No statistical or model-based outlier detection is applied here;
+those methods belong in Section~\ref{sec:outliers}.
+
 
 \subsubsection{Drug Name Standardization}
 \label{sec:data:quality:drugname}
 
 The drug names in this dataset are not standardized. The same drug
 may appear under its brand name, its generic name, or with
-inconsistent formatting. Document the extent of this problem. For
-example, how many unique drug name strings appear in the data, and
-how does that compare to the number of unique active ingredients?
-Describe how you handled this in your analysis.
+inconsistent formatting. The DRUG table stores both the reported name
+(\texttt{drugname}) and the FDA-assigned active ingredient
+(\texttt{prod\_ai}). Across the 7{,}775{,}449 drug rows there are
+\textbf{66{,}613} unique reported name strings but only
+\textbf{8{,}750} unique \texttt{prod\_ai} strings. Because combination
+products store several ingredients joined by a backslash, splitting
+\texttt{prod\_ai} on that separator yields \textbf{6{,}670} distinct
+single active ingredients. There are therefore roughly ten reported
+name strings for every underlying active ingredient, confirming the
+severity of the standardization problem.
 
-\subsubsection{Join Coverage}
-\label{sec:data:quality:joincoverage}
-
-Not all tables have the same coverage. Document what fraction of
-reports in the main table have corresponding rows in each detail
-table. For tables with low coverage, investigate whether the missing
-rows follow a pattern. Does the coverage vary by quarter, by
-reporter country, or by report type?
-
-\subsection{Data Cleaning Decisions}
-\label{sec:data:cleaning}
-
-\textit{Deliverable: A cleaning log table. One row per decision. Fill
-in every column. Do not leave the Decision or Reason columns empty.}
+Conservative text cleanup of \texttt{drugname} alone is not enough.
+Table~\ref{tab:drugstd} shows the unique-name count after each
+cumulative stage: casing and whitespace normalization remove only
+about 8.6\% of the variants, and even trimming trailing punctuation and
+optional salt suffixes recovers less than 12\%. The bulk of the
+redundancy comes from brand-versus-generic naming, which free-text
+cleaning cannot resolve.
 
 \begin{table}[H]
 \centering
-\caption{Data cleaning log.}
-\label{tab:cleaning}
-\small
-\begin{tabular}{@{} c p{3cm} r p{3cm} p{3cm} @{}}
+\caption{Unique \texttt{drugname} strings after each cumulative standardization stage.}
+\label{tab:drugstd}
+\begin{tabular}{@{} l r r @{}}
 \toprule
-\textbf{\#} & \textbf{Issue} & \textbf{Rows} & \textbf{Decision} & \textbf{Reason} \\
+\textbf{Stage} & \textbf{Unique names} & \textbf{Reduction vs.\ raw} \\
 \midrule
-1 &  &  &  &  \\
-2 &  &  &  &  \\
-3 &  &  &  &  \\
+Raw                     & 66{,}613 & 0.00\% \\
+Uppercase + strip       & 60{,}954 & 8.50\% \\
+Whitespace collapse     & 60{,}883 & 8.60\% \\
+Punctuation trim        & 59{,}754 & 10.30\% \\
+Salt strip (optional)   & 58{,}678 & 11.91\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Add as many rows as you need. Every cleaning step that removes, modifies,
-or flags rows must appear in this table.
+The FDA active ingredient (\texttt{prod\_ai}) is therefore adopted as
+the canonical key rather than the reported name, with combination
+products split on the backslash separator to obtain single ingredients.
+For the 1.59\% of rows where \texttt{prod\_ai} is missing, the
+conservatively cleaned \texttt{drugname} serves as a fallback.
+Salt-suffix stripping is documented but not applied, because salts such
+as metoprolol succinate and metoprolol tartrate can be clinically
+distinct. This work was done in \texttt{pandas} \cite{pandas}; the
+per-stage audit is saved to
+\texttt{cleaning\_audit/drug\_standardization.csv}.
 
-Cite the tools you used to do the cleaning. If you did this work in
-\texttt{pandas} \cite{pandas}, cite it here.
+\subsubsection{Join Coverage}
+\label{sec:data:quality:joincoverage}
+
+Report-level coverage is the percentage of distinct DEMO \texttt{primaryid}s having at least one corresponding row in a detail table. Repeated DEMO copies do not increase the denominator. Coverage measures the availability of detail records, rather than the completeness of individual fields within those records. Before cleaning, there were 1,609,875 distinct report IDs. After duplicate, DELETE, and report-version cleaning, 1,468,250 reports remained.
+Table~\ref{tab:joincoverage} compares coverage at both stages.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Report-level join coverage. Matched-report counts refer to
+the cleaned dataset. Percentages use the distinct DEMO report IDs
+available at each stage.}
+\label{tab:joincoverage}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Detail table} & \textbf{Matched reports}
+& \textbf{Before (\%)} & \textbf{After (\%)} \\
+\midrule
+DRUG & 1,468,250 & 100.0000 & 100.0000 \\
+REAC & 1,468,248 & 99.9998 & 99.9999 \\
+OUTC &   804,540 & 55.4319 & 54.7958 \\
+THER &   728,215 & 50.7323 & 49.5975 \\
+INDI & 1,378,667 & 93.9301 & 93.8987 \\
+RPSR &    43,348 &  2.6927 &  2.9524 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DRUG and REAC have nearly complete coverage, whereas OUTC, THER, and RPSR have substantial gaps. These gaps were investigated by source quarter, reporter country (\texttt{reporter\_country}), and report type (\texttt{rept\_cod}). The subgroup comparisons below use cleaned reports. Quarter was obtained from the original DEMO archive; IDs appearing in multiple archives were assigned to their first chronological occurrence.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Coverage of the three lowest-coverage detail tables among
+cleaned reports. Country comparisons show the six largest reporter-country
+groups. Each percentage uses the number of reports in its own group.}
+\label{tab:joincoveragegroups}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Group} & \textbf{Reports}
+& \textbf{OUTC (\%)} & \textbf{THER (\%)} & \textbf{RPSR (\%)} \\
+\midrule
+\multicolumn{5}{l}{\textit{Source quarter}} \\
+2024Q3 & 351,764 & 52.52 & 49.60 & 2.85 \\
+2024Q4 & 359,970 & 54.46 & 49.40 & 3.20 \\
+2025Q1 & 363,517 & 55.45 & 49.00 & 3.00 \\
+2025Q2 & 392,999 & 56.54 & 50.33 & 2.77 \\
+\midrule
+\multicolumn{5}{l}{\textit{Report type}} \\
+EXP   & 748,499 & 96.14 & 53.17 & 0.0003 \\
+PER   & 634,944 &  8.20 & 45.25 & 0.00 \\
+DIR   &  56,042 & 57.11 & 61.58 & 77.35 \\
+5DAY  &   1,524 & 15.75 & 57.28 & 0.00 \\
+30DAY &  27,241 &  2.28 & 27.60 & 0.00 \\
+\midrule
+\multicolumn{5}{l}{\textit{Reporter country}} \\
+US & 965,789 & 35.69 & 45.32 & 4.44 \\
+CA &  90,666 & 92.07 & 61.00 & 0.09 \\
+JP &  55,101 & 91.43 & 47.89 & 0.00 \\
+GB &  54,064 & 95.68 & 50.95 & 0.13 \\
+FR &  51,657 & 95.51 & 77.84 & 0.02 \\
+CN &  35,096 & 88.13 & 72.60 & 0.0028 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Quarter-to-quarter variation was relatively modest. OUTC coverage
+increased from 52.52\% in 2024Q3 to 56.54\% in 2025Q2. THER coverage
+remained between 49.00\% and 50.33\%, while RPSR coverage remained
+between 2.77\% and 3.20\%. These comparisons describe the retained report
+versions and can reflect changes in report composition and version
+selection.
+
+Report type showed much larger differences. OUTC covered 96.14\% of
+expedited reports but only 8.20\% of periodic reports. THER coverage
+ranged from 27.60\% for 30-day reports to 61.58\% for direct reports.
+Although INDI coverage was high overall, it was only 70.32\% for direct
+reports, compared with 95.32\% for expedited reports.
+
+RPSR availability was especially concentrated: 43,346 of the 43,348
+RPSR-covered reports were direct reports; the remaining two were
+expedited reports. All 1,412,204 reports marked \texttt{e\_sub=Y} lacked
+RPSR rows. This pattern is consistent with FDA FAQ~40, which explains
+that the electronic reporting standard does not capture the report-source
+information collected in Block G.3 of the paper 3500A form
+\cite{faers_faq}. RPSR missingness therefore has a substantial reporting-format
+component. Reporter occupation remains a separate DEMO attribute.
+
+Coverage also varied substantially by reporter country. OUTC coverage
+was 35.69\% for US reports, compared with 92.07\% for Canadian reports
+and 95.51\% for French reports. THER coverage was 45.32\% for US reports
+and 77.84\% for French reports. These geographic comparisons can partly
+reflect report-type composition: 62.38\% of US reports were periodic,
+whereas 91.57\% of Canadian reports were expedited. They should therefore
+be interpreted as descriptive associations.
+
+\subsection{Data Cleaning Decisions}
+\label{sec:data:cleaning}
+
+Cleaning was performed in \texttt{pandas} \cite{pandas}, using the bundled FDA specifications and deletion lists \cite{faers_ascii_notes,faers_faq}. 
+
+\subsubsection{Before Data Integration}
+
+Prior to integration, text and unknown-value representations were normalized. Duplicate reports and report versions were resolved, and  the detail tables was filtered to surviving report identifiers. Definite invalid fields were then
+cleared without removing their reports. Finally, complete dates were parsed into separate analysis copies.
+
+{\small
+\begin{longtable}{@{} c p{3cm} r p{3cm} p{3cm} @{}}
+\caption{Cleaning decisions before data integration.}
+\label{tab:cleaning}\\
+\toprule
+\textbf{\#} & \textbf{Issue} & \textbf{Rows}
+& \textbf{Decision} & \textbf{Reason} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Issue} & \textbf{Rows}
+& \textbf{Decision} & \textbf{Reason} \\
+\midrule
+\endhead
+
+1 & Inconsistent text and unknown codes
+& 23{,}171{,}527$^{a}$
+& Use nullable strings, trim whitespace, and map configured unknowns
+to \texttt{pd.NA}.
+& Make missing values consistent while preserving leading zeros and
+literal \texttt{NA}. \\
+
+2 & Identical DEMO copies
+& 131
+& Remove extra identical copies; keep the first.
+& These copies add no report information. \\
+
+3 & FDA-deleted reports
+& 5{,}018
+& Exclude every version of listed \texttt{caseid}s.
+& The four FDA DELETE files identify withdrawn cases. \\
+
+4 & Superseded report versions
+& 136{,}607
+& Keep the highest numeric \texttt{caseversion} per case.
+& Prevent repeated counting of updates to the same case. \\
+
+5 & Detail rows belonging to excluded reports
+& 3{,}163{,}431
+& Retain only details whose \texttt{primaryid} survives in DEMO.
+& Keep report membership consistent across all tables. \\
+
+6 & Conflicting DEMO report keys
+& 0
+& Halt for inspection if conflicting keys occur.
+& Avoid choosing arbitrarily between inconsistent records. \\
+
+7 & Invalid weight values
+& 69
+& Set the weight field to missing; retain the report.
+& All surviving invalid weights were zero; weight must be positive. \\
+
+8 & Numeric values without usable units
+& 110
+& Retain values and flag for review.
+& Age, weight, or duration cannot be interpreted reliably without
+its unit. \\
+
+9 & Ages above 120 years
+& 21
+& Retain and flag after unit-aware assessment.
+& The project review threshold indicates implausibility, not a
+verified replacement. \\
+
+10 & Dates before 1900
+& 8
+& Retain and flag for review.
+& These dates require verification; the threshold is a project
+review criterion. \\
+
+11 & Historical dates after June 30, 2025
+& 210
+& Retain and flag; allow future expiration dates.
+& Historical dates beyond the extract cutoff require verification. \\
+
+12 & DEMO date-order conflicts
+& 51{,}034
+& Retain the dates and flag definite contradictions.
+& The conflicting field cannot be identified automatically. \\
+
+13 & Therapy starts after it ends
+& 23
+& Retain both dates and flag for review.
+& Correct start or end dates cannot be inferred reliably. \\
+
+14 & Legacy ingestion artifacts
+& 20
+& Retain 19 scientific-notation NDA values and one shortened date
+for source review.
+& Padding dates or reconstructing rounded identifiers could
+introduce incorrect values. \\
+
+15 & Repeated DRUG report/sequence keys
+& 190{,}018
+& Preserve every source DRUG row.
+& The 65{,}487 repeated keys can contain different doses or
+lot numbers. \\
+
+16 & Complete date strings
+& 2{,}737{,}483$^{b}$
+& Parse complete dates in the analysis copies.
+& Consistent date types support ordering and interval calculations. \\
+
+17 & Valid partial therapy dates
+& 487{,}769
+& Preserve original strings; use \texttt{NaT} in parsed analysis
+columns.
+& A missing month or day must not be invented. \\
+
+18 & Unparseable cached event date
+& 1
+& Preserve its original string; use \texttt{NaT} in the analysis copy.
+& Possible leading-zero loss prevents a reliable complete-date parse. \\
+
+\bottomrule
+\end{longtable}
+}
+
+\noindent
+$^{a}$The normalization count denotes rows processed across all seven
+source tables, rather than the number whose values changed.
+Existing missing values were retained without imputation.
+
+\noindent
+$^{b}$This count denotes source rows with at least one complete date
+parsed. Across the eight date columns, 8{,}276{,}741 complete date
+values were converted to timezone-naive \texttt{datetime64[us]}
+values at midnight. The 487{,}769 partial-date rows contain 576{,}650
+year-only or year-month observations. Complete-date and partial-date
+row counts can overlap when different fields in one row have different
+precision.
+
+The detail-table exclusions comprise 1{,}268{,}736 DRUG rows,
+842{,}911 REAC rows, 122{,}013 OUTC rows, 335{,}106 THER rows,
+594{,}664 INDI rows, and one RPSR row.
+
+DEMO date-order checks compare \texttt{init\_fda\_dt},
+\texttt{event\_dt}, \texttt{mfr\_dt}, and \texttt{rept\_dt}
+with \texttt{fda\_dt}. Partial dates are compared through their
+earliest/latest possible bounds; overlapping ranges remain
+indeterminate rather than being treated as contradictions.
+
+These decisions reduce DEMO from 1{,}610{,}006 rows to
+1{,}468{,}250 reports, with one retained version per surviving
+\texttt{caseid}. Invalid-field cleaning clears 69 weight cells
+and removes no additional rows. A latest report with an invalid field
+is retained rather than replaced with an older version.
+
+Drug-name normalization variants were assessed on temporary copies.
+Those assessments did not rewrite drug names in the analysis tables,
+and salt-suffix stripping was not applied.
+
+\subsubsection{After Data Integration}
+
+All source-row cleaning was completed before integration. After each
+left join, the absent detail information was handled in the derived columns
+and checked that integration preserved the intended rows. A zero
+derived count means that no corresponding records were present in the
+supplied table; it does not establish clinical absence.
+
+{\small
+\begin{longtable}{@{} c p{3cm} r p{3cm} p{3cm} @{}}
+\caption{Decisions for missing joined information and final validation.}
+\label{tab:cleaning-after-integration}\\
+\toprule
+\textbf{\#} & \textbf{Issue} & \textbf{Rows}
+& \textbf{Decision} & \textbf{Reason} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{\#} & \textbf{Issue} & \textbf{Rows}
+& \textbf{Decision} & \textbf{Reason} \\
+\midrule
+\endhead
+
+19 & Reports without OUTC matches
+& 663{,}710
+& Keep outcome codes and indicators missing; set recorded-row
+counts to zero.
+& An unrecorded outcome must not become a non-serious label. \\
+
+20 & Reports without REAC matches
+& 2
+& Keep reports and set recorded reaction counts to zero.
+& Preserve reports without inventing reaction terms. \\
+
+21 & Reports without THER matches
+& 740{,}035
+& Set the report-level therapy-row count to zero.
+& No therapy rows were recorded; dates remain unavailable. \\
+
+22 & DRUG rows without THER matches
+& 4{,}695{,}429
+& Keep DRUG rows and set their therapy-row count to zero.
+& Missing therapy information does not justify removing a drug record. \\
+
+23 & Reports without INDI matches
+& 89{,}583
+& Set report-level indication counts to zero.
+& Count recorded indications without inventing diagnoses. \\
+
+24 & DRUG rows without INDI matches
+& 2{,}268{,}947
+& Set indication counts to zero and retain missing term collections.
+& Preserve drug records with unavailable indication information. \\
+
+25 & Reports without RPSR matches
+& 1{,}424{,}902
+& Set source counts to zero; retain missing source-code collections.
+& Unavailable report-source information is not inferred from
+reporter occupation. \\
+
+26 & Additional row removals after joining
+& 0
+& Perform no further deduplication or row deletion; validate
+join cardinality and row counts.
+& Legitimate detail multiplicity and incomplete coverage must
+not remove retained reports. \\
+
+\bottomrule
+\end{longtable}
+}
+
+Both report-level views retain all 1{,}468{,}250 surviving reports.
+The enriched drug view retains all 6{,}506{,}713 surviving source
+DRUG rows. Every integration join preserves its left-table row count;
+REAC and RPSR remain available as unchanged detail views.
+
+Report-removal and field-clearing decisions are recorded in
+\texttt{cleaning\_audit/cleaning\_log.csv}. Rule-level review findings,
+original values, and row identifiers are retained in
+\texttt{invalid\_value\_findings.csv}. Date conversion counts are
+recorded in \texttt{date\_parsing.csv}, while join dimensions and
+coverage are recorded in \texttt{integration\_joins.csv} and
+\texttt{join\_coverage.csv}.
+
+Statistical and model-based outlier decisions are separate from these
+cleaning rules and belong in Section~\ref{sec:outliers}.
 
 \subsection{Derived Features}
 \label{sec:data:features}
 
-\textit{Deliverable: A table listing every new column your team created,
-its formula or logic, and its purpose.}
+Table~\ref{tab:derived-view-features} lists the new columns created from
+cleaned data and the remaining proposed features required for modeling.
+Report summaries group by \texttt{primaryid}; drug summaries group by
+\texttt{primaryid} and drug sequence. Each detail table is aggregated
+before joining to prevent many-to-many fan-out. Counts come directly from
+source tables, rather than summing repeated enriched drug rows.
 
-Describe the new features you created from the cleaned data. Building
-features from this dataset requires joining multiple tables and
-aggregating the results. At a minimum, you need:
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{} p{0.9cm} p{4.2cm} p{5.1cm} p{4.5cm} @{}}
+\caption{New columns, their derivation, and purpose. D = DEMO\_OUTC;
+R = REPORT\_ANALYSIS; G = DRUG\_THER\_INDI.
+The last three entries are proposed and have not yet been created.}
+\label{tab:derived-view-features}\\
+\toprule
+\textbf{View} & \textbf{Feature} & \textbf{Formula or logic} & \textbf{Purpose} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{View} & \textbf{Feature} & \textbf{Formula or logic} & \textbf{Purpose} \\
+\midrule
+\endhead
+D, R & \texttt{n\_outcome\_rows}
+& Number of source OUTC rows per report.
+& Measure recorded outcome-row coverage. \\
+D, R & \texttt{n\_outcomes}
+& Number of distinct valid OUTC codes per report.
+& Describe outcome diversity without counting repetitions. \\
+D, R & \texttt{outcome\_codes}
+& Sorted tuple of distinct valid codes from OUTC.
+& Examine combinations such as death and hospitalization. \\
+D, R & \texttt{outc\_DE}, \texttt{outc\_LT}, \texttt{outc\_HO},
+\texttt{outc\_DS}, \texttt{outc\_CA}, \texttt{outc\_RI}, \texttt{outc\_OT}
+& One nullable Boolean per code: true if recorded, false if absent from
+a report with valid outcome codes, missing if no valid code is recorded.
+& Describe death, life-threatening events, hospitalization, disability,
+congenital anomaly, required intervention, and other outcomes. \\
+G & \texttt{drug\_row\_id}
+& Zero-based, run-local identifier assigned to each surviving DRUG row.
+& Distinguish repeated drug keys and trace derived doses; exclude from predictors. \\
+G, R & \texttt{n\_therapy\_rows}
+& Number of source THER rows per drug key (G) or report (R).
+& Measure therapy-record coverage, without inferring continuous courses. \\
+G, R & \texttt{n\_indication\_rows}
+& Number of source INDI rows per drug key (G) or report (R).
+& Measure indication-record coverage, including repeated terms. \\
+G, R & \texttt{n\_indications}
+& Number of distinct nonmissing \texttt{indi\_pt} terms within the view's key.
+& Describe indication diversity; a shared term counts once per report in R. \\
+G & \texttt{indication\_terms}
+& Sorted tuple of distinct nonmissing \texttt{indi\_pt} terms per drug key.
+& Retain reported reasons for use alongside each drug record. \\
+R & \texttt{n\_drug\_rows}
+& Number of source DRUG rows per report.
+& Measure recorded drug-row volume, including repeated sequences. \\
+R & \texttt{n\_drugs}
+& Number of distinct \texttt{drug\_seq} values per report, including DN roles.
+& Measure listed drugs, rather than confirmed exposures. \\
+R & \texttt{n\_suspect\_drugs}
+& Number of distinct drug sequences with a PS or SS role per report.
+& Measure the number of drugs identified as primary or secondary suspects. \\
+R & \texttt{n\_reaction\_rows}
+& Number of source REAC rows per report.
+& Measure recorded reaction-row volume, including repeated terms. \\
+R & \texttt{n\_reactions}
+& Number of distinct nonmissing REAC \texttt{pt} terms per report.
+& Target for regression of distinct recorded reaction counts. \\
+R & \texttt{n\_rpsr\_rows}
+& Number of source RPSR rows per report.
+& Measure report-source record coverage. \\
+R & \texttt{n\_rpsr\_codes}
+& Number of distinct nonmissing \texttt{rpsr\_cod} values per report.
+& Describe the diversity of recorded report-source categories. \\
+R & \texttt{rpsr\_codes}
+& Sorted tuple of distinct nonmissing \texttt{rpsr\_cod} values per report.
+& Retain source-category combinations separately from reporter occupation. \\
+G & \texttt{dose\_amt\_from\_vbm}
+& Extract one explicit positive decimal amount from a supported \texttt{dose\_vbm} description.
+& Recover a candidate dose amount for analysis. \\
+G & \texttt{dose\_unit\_from\_vbm}
+& Map the explicitly reported verbatim unit to a canonical supported code.
+& Identify comparable dose quantities and dosage-form counts. \\
+G & \texttt{dose\_basis\_from\_vbm}
+& Set \texttt{per\_administration} for a recognized comma-separated schedule;
+otherwise \texttt{unspecified} for a parsed quantity.
+& Retain the interpretation of the recovered quantity. \\
+G & \texttt{dose\_parse\_status}
+& Classify missing/unsupported text, recovery with missing structured fields,
+structured agreement, or differences needing review.
+& Select usable recovered doses and flag discrepancies. \\
+G & \texttt{dose\_parse\_rule}
+& Record \texttt{scalar\_unit\_v1} or \texttt{scalar\_unit\_frequency\_v1}
+for successful extraction.
+& Trace how a dose was extracted. \\
+\midrule
+\multicolumn{4}{l}{\textit{Proposed additions required before modeling; not yet created}} \\
+R & \texttt{target\_DE\_HO}
+& 1 if \texttt{DE} or \texttt{HO} is recorded; 0 if other valid outcomes
+are recorded but neither code appears; missing if no valid outcome exists.
+& Classification target for recorded death or hospitalization;
+zero does not establish clinical non-seriousness. \\
+R & \texttt{age\_years}
+& Multiply usable numeric \texttt{age} by the factor for \texttt{age\_cod}:
+DEC: 10; YR: 1; MON: $1/12$; WK: $7/365.25$; DY: $1/365.25$;
+HR: $1/8766$. Missing or unusable inputs remain missing.
+& Compare ages in a common unit without imputing missing ages. \\
+R & \texttt{route\_codes}
+& Sorted tuple of distinct nonmissing DRUG \texttt{route} values per report;
+missing if none are observed.
+& Represent all reported routes without selecting an arbitrary route. \\
+\bottomrule
+\end{longtable}
+}
 
-\begin{itemize}
-  \item A target variable for each prediction task.
-  \item Aggregated drug features for each report: for example, the
-        number of drugs listed, the number of suspect drugs, and
-        the route of administration.
-  \item Aggregated reaction features if your task uses them. Be
-        careful about which reaction-derived features are appropriate
-        as inputs for each task. See the leakage warnings in
-        Sections~\ref{sec:classification} and~\ref{sec:regression}.
-  \item Demographic features from the main table. The age field
-        requires special attention: ages are recorded in varying units
-        (years, months, weeks, days, decades, or hours) with a
-        separate unit code field. Convert all ages to a common unit
-        before using age as a feature.
-\end{itemize}
+Source-row counts include repeated records; distinct-value counts exclude
+missing values. For example, outcome records \texttt{HO, DE, DE} yield
+\texttt{outcome\_codes = ("DE", "HO")}, three outcome rows, and two distinct
+outcomes. No matching detail records gives zero counts; unavailable
+collections and outcome indicators remain missing. These values describe
+recorded information, not clinical absence.
 
-Beyond the minimum, create any additional features that you believe
-will help your analysis or models. Document each one in the table.
+Recovered dose fields remain separate from the original dose fields.
+They can supplement dose analysis after checking units, dose basis, and
+parse status; dosage-form counts (\texttt{DF}) must remain separate from
+physical quantities. This is extraction from another column, not
+statistical imputation.
 
-\notebox{The detail
-tables have multiple rows per report. The DRUG table has one row per
-drug, and the REAC table has one row per reaction. If you join these
-tables through the report key without aggregating first, you create a
-many-to-many relationship: a report with N~drugs and M~reactions
-produces N~$\times$~M rows. Design your joins and aggregations
-carefully to avoid this fan-out. Aggregate each detail table to one
-row per report \textbf{before} joining.}
-
-Drug names in this dataset are high-cardinality and not standardized.
-Using raw drug names as features will create a very large number of
-columns. Consider grouping drugs into broader categories or using
-only the most frequently reported drugs as features.
+Demographic predictors also include the existing \texttt{sex},
+\texttt{age\_grp}, and weight with its \texttt{wt\_cod}; these are inherited,
+not newly created features. The classification target, common-unit age,
+and report-level route summary above remain unimplemented. Exclude
+outcome-derived predictors from the classification task and reaction-derived
+predictors from reaction-count regression
+(Sections~\ref{sec:classification} and~\ref{sec:regression}). Because drug
+names are unstandardized and have high cardinality, their encoding should
+use documented groupings or frequent drugs rather than unrestricted raw
+name indicators.
 
 \subsection{Database}
 \label{sec:data:database}
@@ -1508,10 +2321,115 @@ unanswered?
 \subsection{Full Data Dictionary}
 \label{sec:appendix:dictionary}
 
-Complete version of the data dictionary from
-Section~\ref{sec:data:description}, with all columns from the DEMO,
-DRUG, REAC, OUTC, THER, INDI, and RPSR tables documented. For
-categorical columns with a small value set, list all valid values.
+{\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{@{}p{3.3cm}p{1.2cm}p{8.1cm}r@{}}
+\caption{FDA AEMS Data Dictionary with Normalized Stored Types and Missingness (2024Q3--2025Q2).}\label{tab:dictionary:full}\\
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Description} & \textbf{Missing \%} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\tablename~\thetable{} (continued)} \\
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Description} & \textbf{Missing \%} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{4}{l}{\textbf{DEMO Table (1,610,006 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique FAERS report identifier; primary key linking all tables & 0.0000\% \\
+\texttt{caseid} & String & Unique identifier for a FAERS case across versions & 0.0000\% \\
+\texttt{caseversion} & String & Safety report version number (1 for initial, 2+ for follow-ups) & 0.0000\% \\
+\texttt{i\_f\_code} & String & Report status code: Initial (I) or Follow-up (F) & 0.0000\% \\
+\texttt{event\_dt} & String & Date the adverse event occurred or began (YYYYMMDD) & 55.9371\% \\
+\texttt{mfr\_dt} & String & Date manufacturer first received initial case information (YYYYMMDD) & 0.0000\% \\
+\texttt{init\_fda\_dt} & String & Date FDA received initial version of case (YYYYMMDD) & 0.0000\% \\
+\texttt{fda\_dt} & String & Date FDA received this case version (YYYYMMDD) & 0.0000\% \\
+\texttt{rept\_cod} & String & Report submission type (EXP=Expedited, PER=Periodic, DIR=Direct, etc.) & 0.0000\% \\
+\texttt{auth\_num} & String & Regulatory authority's case report number & 90.9166\% \\
+\texttt{mfr\_num} & String & Manufacturer's unique report identifier & 3.4869\% \\
+\texttt{mfr\_sndr} & String & Coded or verbatim name of manufacturer/sender organization & 0.0061\% \\
+\texttt{lit\_ref} & String & Literature reference information for literature-sourced cases & 90.8629\% \\
+\texttt{age} & String & Patient age at event (numeric value) & 39.7627\% \\
+\texttt{age\_cod} & String & Unit of patient age (YR=Year, MON=Month, WK=Week, DY=Day, etc.) & 39.7585\% \\
+\texttt{age\_grp} & String & Patient age group code (E=Elderly, A=Adult, C=Child, T=Adolescent, etc.) & 64.4580\% \\
+\texttt{sex} & String & Patient sex code (M=Male, F=Female); unknown codes normalized to missing & 19.9860\% \\
+\texttt{e\_sub} & String & Electronic submission indicator (Y/N) & 0.0000\% \\
+\texttt{wt} & String & Patient weight (numeric value) & 82.8588\% \\
+\texttt{wt\_cod} & String & Unit of patient weight (KG=Kilograms, LBS=Pounds, GMS=Grams) & 82.8589\% \\
+\texttt{rept\_dt} & String & Date report was sent by sender (YYYYMMDD) & 0.0000\% \\
+\texttt{to\_mfr} & String & Indicator if voluntary reporter notified manufacturer (Y/N) & 96.6613\% \\
+\texttt{occp\_cod} & String & Reporter occupation code (MD=Physician, PH=Pharmacist, CN=Consumer, etc.) & 6.5111\% \\
+\texttt{reporter\_country} & String & Reporter country of origin (ISO two-letter code) & 0.0052\% \\
+\texttt{occr\_country} & String & Country where the adverse event occurred (ISO two-letter code) & 4.9314\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{DRUG Table (7,775,449 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
+\texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
+\texttt{drug\_seq} & String & Sequence number identifying a drug within a case report & 0.0000\% \\
+\texttt{role\_cod} & String & Drug role in event: PS=Primary Suspect, SS=Secondary Suspect, C=Concomitant, I=Interacting, DN=Not Administered & 0.0000\% \\
+\texttt{drugname} & String & Reported medicinal product name (trade name or verbatim) & 0.0001\% \\
+\texttt{prod\_ai} & String & Active substance / ingredient name of the drug product & 1.5917\% \\
+\texttt{val\_vbm} & String & Validation source flag: 1=validated trade name, 2=verbatim name & 0.0000\% \\
+\texttt{route} & String & Route of drug administration (e.g., Oral, Intravenous) & 61.8202\% \\
+\texttt{dose\_vbm} & String & Verbatim text for dose, frequency, and route as reported & 53.5450\% \\
+\texttt{cum\_dose\_chr} & String & Cumulative dose administered up to onset of reaction (numeric) & 98.1613\% \\
+\texttt{cum\_dose\_unit} & String & Unit of cumulative dose (e.g., MG, GM, ML) & 98.1613\% \\
+\texttt{dechal} & String & Dechallenge code: reaction abated upon stopping drug (Y/N/U/D) & 78.4723\% \\
+\texttt{rechal} & String & Rechallenge code: reaction recurred upon restarting drug (Y/N/U/D) & 99.1488\% \\
+\texttt{lot\_num} & String & Drug lot / batch number as reported & 89.4771\% \\
+\texttt{exp\_dt} & String & Drug product expiration date (YYYYMMDD) & 99.9081\% \\
+\texttt{nda\_num} & String & FDA NDA, ANDA, or BLA drug application number & 66.7514\% \\
+\texttt{dose\_amt} & String & Numeric dose amount administered per intake & 58.9432\% \\
+\texttt{dose\_unit} & String & Unit of administered dose (e.g., MG, ML, TAB) & 58.9432\% \\
+\texttt{dose\_form} & String & Pharmaceutical dosage form (e.g., Tablet, Capsule, Solution) & 57.0549\% \\
+\texttt{dose\_freq} & String & Frequency of dose administration (e.g., QD=Daily, BID=Twice daily, PRN=As needed) & 78.9196\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{REAC Table (5,678,060 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
+\texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
+\texttt{pt} & String & MedDRA Preferred Term describing the reported adverse event & 0.0000\% \\
+\texttt{drug\_rec\_act} & String & Drug recurrence action term (PT) when reaction reappears upon rechallenge & 99.9013\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{OUTC Table (1,196,845 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
+\texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
+\texttt{outc\_cod} & String & Patient outcome code: DE=Death, LT=Life-threatening, HO=Hospitalization, DS=Disability, CA=Congenital anomaly, RI=Required intervention, OT=Other & 0.0000\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{THER Table (2,127,897 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
+\texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
+\texttt{dsg\_drug\_seq} & String & Drug sequence number linking to drug\_seq in DRUG table & 0.0000\% \\
+\texttt{start\_dt} & String & Therapy start or re-start date (YYYYMMDD) & 8.3523\% \\
+\texttt{end\_dt} & String & Therapy stop date (YYYYMMDD) & 62.1236\% \\
+\texttt{dur} & String & Numeric duration of therapy & 69.2905\% \\
+\texttt{dur\_cod} & String & Unit of therapy duration (DAY=Days, MON=Months, YR=Years, etc.) & 69.2894\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{INDI Table (4,739,418 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
+\texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
+\texttt{indi\_drug\_seq} & String & Drug sequence number linking to drug\_seq in DRUG table & 0.0000\% \\
+\texttt{indi\_pt} & String & MedDRA Preferred Term for medical indication / diagnosis & 0.0000\% \\
+\midrule
+\multicolumn{4}{l}{\textbf{RPSR Table (43,852 rows)}} \\*
+\midrule
+\texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
+\texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
+\texttt{rpsr\_cod} & String & Report source code: FGN=Foreign, SDY=Study, LIT=Literature, CSM=Consumer, HP=Health Professional, UF=User Facility, etc. & 0.0000\% \\
+\end{longtable}
+\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Column-specific unknown codes are also normalized to missing for \texttt{lot\_num} (e.g., \texttt{Asked But Unknown}, \texttt{ASKU}, \texttt{Not Available}, \texttt{Not Reported}), \texttt{dose\_vbm} and \texttt{dose\_form} (e.g., \texttt{Unknown}, \texttt{UNK}, \texttt{Not Specified}, \texttt{ASKU}), \texttt{mfr\_sndr} (\texttt{Unknown}), and \texttt{reporter\_country}/\texttt{occr\_country} (\texttt{NI}); whole-value matching keeps partially informative free text such as \texttt{2.5 mg, unknown}. Percentages are shown to four decimal places.
+}
+
 
 \subsection{Code and Reproducibility}
 \label{sec:appendix:code}
@@ -1526,10 +2444,26 @@ categorical columns with a small value set, list all valid values.
 \subsection{AI Disclosure}
 \label{sec:appendix:ai}
 
-Describe how your team used AI tools (ChatGPT, Claude, Copilot, etc.)
-during this project. For each tool, state: what tasks it was used for,
-which team member used it, and how the output was verified. If no AI
-tools were used, state that explicitly.
+AI tools such as ChatGPT were utilized in this project to brainstorm
+responses and implement logic. Table~\ref{tab:ai-usage} summarizes the
+sections where such tools were used, who used them, and how the output
+was verified.
+
+\begin{table}[H]
+\centering
+\caption{Use of AI tools (e.g., ChatGPT) across the project.}
+\label{tab:ai-usage}
+\small
+\begin{tabular}{@{}p{3.5cm}p{2.5cm}p{6cm}@{}}
+\toprule
+\textbf{Section} & \textbf{User} & \textbf{Verification Method} \\
+\midrule
+Problem Statement & Data Engineer & The text output was read ,and modified for clarity and correctness. \\
+Data Preparation & Data Engineer & The output CSV's were checked against the raw data for column retention, and intended cleaning step. \\
+Section Name & Name & How the output was checked \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Team Contributions}
 \label{sec:appendix:contributions}
@@ -1566,7 +2500,7 @@ your team did.}
 
 \begin{contributions}
   \contrib{sec:summary}{Executive Summary, draft}{All members}
-  \contrib{sec:problem}{Problem Statement}{All members}
+  \contrib{sec:problem}{Problem Statement}{Data Engineer}
   \contrib{sec:data}{Data Preparation}{Data Engineer}
   \contrib{sec:eda:univariate:temporalpatterns}{Temporal Patterns}{Team Lead}
   \contrib{sec:eda:univariate:drugdistribution}{Drug Distribution}{Researcher 3}

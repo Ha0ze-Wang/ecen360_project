@@ -9,7 +9,7 @@ from matplotlib.figure import Figure
 
 ROLE_LABELS = {
     "PS": "Primary suspect", "SS": "Secondary suspect",
-    "C": "Concomitant", "I": "Interacting",
+    "C": "Concomitant", "I": "Interacting", "DN": "Drug Not Administered",
 }
 RESULT_NAMES = (
     "summary", "ingredient_frequency", "report_coverage",
@@ -180,10 +180,14 @@ def save_drug_distribution(
     output_dir: str | Path = "exports/eda/drug_distribution",
     images_dir: str | Path = "Images",
     top_n: int = 20,
+    *,
+    include_report_tables: bool = True,
 ) -> dict[str, Path]:
-    """Save five CSVs and three PNGs, overwriting matching artifact names.
+    """Save analysis CSVs, plots, and optional CSV/LaTeX report tables.
 
     Creates destination directories and closes every internally created figure.
+    By default returns 16 paths; include_report_tables=False returns the
+    original five analysis CSVs and three PNGs only.
     """
     import matplotlib.pyplot as plt
 
@@ -205,4 +209,10 @@ def save_drug_distribution(
     finally:
         for fig in figures.values():
             plt.close(fig)
+    if include_report_tables:
+        from drug_distribution_report import build_report_tables, save_report_tables
+
+        tables = build_report_tables(results, top_n=top_n)
+        paths = save_report_tables(tables, output_dir / "report_tables")
+        artifacts.update({f"report_tables/{name}": path for name, path in paths.items()})
     return artifacts
