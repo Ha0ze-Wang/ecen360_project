@@ -353,7 +353,39 @@ establishes the intended row counts and key uniqueness, but does not replace
 the broader reconciliation of values, columns, and aggregates performed in
 the next stage.
 
-### 14. Reconcile integrated views — Final Validation
+### 14. Derive explicit dose quantities — analysis view only
+
+`derive_doses()` parses distinct `dose_vbm` descriptions after integration and
+returns an enriched DRUG_THER_INDI view, grouped coverage, and review findings.
+Only a complete positive decimal amount and an explicit supported unit are
+accepted, optionally followed by a recognized frequency after a comma.
+Descriptions of strengths, concentrations, ranges, or multiple doses remain
+unresolved. Explicit schedules imply a per-administration interpretation;
+otherwise dose basis stays unspecified. Unknown-frequency text does not
+establish a basis, and frequency is never multiplied into a reported amount.
+
+The normalized and cleaned DRUG tables retain all 20 original columns and
+values. DRUG_THER_INDI expands from 25 to 30 columns by appending five nullable
+strings: `dose_amt_from_vbm`, `dose_unit_from_vbm`, `dose_basis_from_vbm`,
+`dose_parse_status`, and `dose_parse_rule`. Original dose fields are never
+filled or replaced. `DF` is a count of dosage forms, separate from mass or
+volume; it does not establish tablet/capsule type or strength. Equivalent
+units can agree numerically, while source time basis may still be unknown.
+Partial structured pairs and disagreements receive review findings, with
+both original and extracted quantities retained. Statuses distinguish absent
+or unsupported text, missing/partial structured pairs, agreement, and review.
+
+The notebook writes `dose_derivation_summary.csv`,
+`dose_derivation_findings.csv`, and `dose_derivation_rules.csv` under
+`cleaning_audit/`. Coverage distinguishes physical quantities from dosage-form
+counts and does not claim a decrease in source-field missingness.
+`validate_dose_derivation()` confirms row/index preservation, identical
+pre-existing columns and values, and coherent derivation fields. Its checks
+are included in final validation. Derivation can be rerun without duplicating
+columns; run-local `drug_row_id` identifies repeated drug keys. Export and
+re-import preserve the added fields as nullable strings.
+
+### 15. Reconcile integrated views — Final Validation
 
 `validate_integration()` independently compares the integrated views with
 their cleaned source `analysis_tables`. It checks that original DEMO and
@@ -370,7 +402,7 @@ if any check fails. This stage produces reviewable evidence of reconciliation
 without modifying the source tables or integrated views and must pass before
 the final export cell is run.
 
-### 15. Export validated tables — implemented final stage
+### 16. Export validated tables — implemented final stage
 
 `export_tables()` writes the five integrated views to `exports/views/` and
 the seven cleaned source tables to `exports/cleaned/`. Separate directories
