@@ -44,6 +44,12 @@ def _fixture_tables():
             ("0011", "001", "LIT"),
         ], columns=["primaryid", "caseid", "rpsr_cod"]).astype("string"),
     }
+    cleaned["DEMO"]["age"] = pd.array(["12", "30", pd.NA], dtype="string")
+    cleaned["DEMO"]["age_cod"] = pd.array(["MON", "YR", pd.NA], dtype="string")
+    cleaned["DRUG"]["route"] = pd.array(
+        (["ORAL", "IV", "ORAL", pd.NA] if len(cleaned["DRUG"]) == 4
+         else ["ORAL", "IV", pd.NA]), dtype="string",
+    )
     analysis = {name: frame.copy() for name, frame in cleaned.items()}
     for table, column in [("THER", "start_dt"), ("THER", "end_dt")]:
         analysis[table][column] = pd.to_datetime(

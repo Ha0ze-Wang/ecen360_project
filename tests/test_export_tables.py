@@ -55,6 +55,12 @@ class ExportTablesTests(unittest.TestCase):
                 ("0011", "001", "HP"),
             ], columns=["primaryid", "caseid", "rpsr_cod"]).astype("string"),
         }
+        self.cleaned["DEMO"]["age"] = pd.array(["12", "30", pd.NA], dtype="string")
+        self.cleaned["DEMO"]["age_cod"] = pd.array(["MON", "YR", pd.NA], dtype="string")
+        self.cleaned["DRUG"]["route"] = pd.array(
+            (["ORAL", "IV", "ORAL", pd.NA] if len(self.cleaned["DRUG"]) == 4
+             else ["ORAL", "IV", pd.NA]), dtype="string",
+        )
         self.analysis = {name: frame.copy() for name, frame in self.cleaned.items()}
         for table, column in [("THER", "start_dt"), ("THER", "end_dt")]:
             self.analysis[table][column] = pd.to_datetime(

@@ -52,6 +52,12 @@ class IntegrationTests(unittest.TestCase):
                 ("0011", "001", "HP"),
             ], columns=["primaryid", "caseid", "rpsr_cod"]).astype("string"),
         }
+        self.tables["DEMO"]["age"] = pd.array(["12", "30", pd.NA], dtype="string")
+        self.tables["DEMO"]["age_cod"] = pd.array(["MON", "YR", pd.NA], dtype="string")
+        self.tables["DRUG"]["route"] = pd.array(
+            (["ORAL", "IV", "ORAL", pd.NA] if len(self.tables["DRUG"]) == 4
+             else ["ORAL", "IV", pd.NA]), dtype="string",
+        )
         for table, column in [("DEMO", "fda_dt"), ("THER", "start_dt"), ("THER", "end_dt")]:
             self.tables[table][column] = pd.to_datetime(self.tables[table][column], format="%Y%m%d").astype("datetime64[us]")
         for frame in self.tables.values():
@@ -141,7 +147,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(len(views["DRUG_THER_INDI"]), 0)
         self.assertTrue(views["REPORT_ANALYSIS"]["n_drugs"].eq(0).all())
         self.assertTrue(views["REPORT_ANALYSIS"]["outc_DE"].isna().all())
-        self.assertEqual(len(audit), 8)
+        self.assertEqual(len(audit), 9)
 
     def test_all_empty_inputs_keep_schemas(self):
         self.tables = {name: frame.iloc[:0] for name, frame in self.tables.items()}

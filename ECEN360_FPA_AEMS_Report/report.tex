@@ -158,25 +158,57 @@ Together, these reporting pathways help identify concerns for further investigat
 \subsection{Business Problem}
 \label{sec:problem:business}
 
-By utilizing the data found in the AEMs, drug regulators want to answer the following question. First, which reports describe a serious adverse event? Serious events include death, hospitalization, and significant disability. Second, how many adverse reactions should be expected in a report based on its patient and drug profile? 
+By utilizing the data found in the AEMs, drug regulators want to answer the following question. First, which reports record death or hospitalization? These are two specific serious outcomes; other serious outcomes remain possible when neither is recorded. Second, how many adverse reactions should be expected in a report based on its patient and drug profile?
 
 These questions matter to several stakeholders. For the FDA, the proposed analyzes could support the prioritization of reports and the investigation of potential safety signals. For pharmaceutical manufacturers, they could help organize post-marketing safety information and identify patterns requiring further evaluation. For physicians, understanding patterns involving multiple medications provides context for medication review. Drug interactions can alter drug concentrations, reduce effectiveness, or increase side effects, making interaction assessment relevant to prescribing and monitoring. The project’s findings could suggest combinations or patient groups for further study.
 
 \subsection{Data Science Objectives}
 \label{sec:problem:objectives}
 
-The following describe the prediction tasks for the project.
+The project uses patient demographics, drug summaries, and report metadata
+for two prediction tasks on surviving report versions.
 
 \begin{itemize}
-  \item  Given the patient
-        demographics and drug information in a report, predict whether
-        the outcome will be serious (death or hospitalization) or
-        not serious. Choose a metric that is appropriate for your task
-        and justify your choice.
-  \item  Given the patient demographics and drug information, predict the number of adverse reactions reported. Choose a metric that is appropriate for your task and justify your choice.
+  \item \textbf{Classification:} predict \texttt{target\_DE\_HO}, which is 1
+  when death or hospitalization is recorded and 0 when another valid outcome
+  is recorded without either code. Zero does not establish clinical
+  non-seriousness: life-threatening events, disability, and other outcomes
+  may also be serious~\cite{medwatch_instructions}. Reports without valid
+  outcomes retain a missing target and are excluded from supervised
+  classification; their number and the labeled class balance must be reported.
+  **TODO iterate on **
+ 
+  \item \textbf{Regression:} predict \texttt{n\_reactions}, the number of
+  distinct nonmissing reaction terms recorded per report. 
+  
+  **TODO iterate on metric **
+  
 \end{itemize}
 
+Candidate predictors are \texttt{age\_years}, \texttt{sex},
+\texttt{age\_grp}, weight together with \texttt{wt\_cod},
+\texttt{n\_drugs}, \texttt{n\_suspect\_drugs}, \texttt{n\_drug\_rows},
+\texttt{n\_route\_codes}, \texttt{route\_codes}, reporter occupation
+(\texttt{occp\_cod}), reporter country, and \texttt{rpsr\_codes}.
+The duplicate \texttt{n\_route\_rows} is retained for auditing and is not
+included alongside \texttt{n\_drug\_rows} as a predictor. Identifiers are
+excluded. Classification excludes all outcome-derived predictors, including
+\texttt{outc\_*}, \texttt{n\_outcome\_rows}, \texttt{n\_outcomes},
+\texttt{outcome\_codes}, and the target itself. Regression excludes all
+REAC-derived predictors, including \texttt{n\_reaction\_rows} and its target.
+The listed predictors provide demographic, drug-profile, and reporting
+context without directly restating either target; their contribution to the
+chosen metrics will be evaluated during modeling.
 
+Later modeling will train on older reports and test on newer reports using
+the surviving version's \texttt{fda\_dt}. Reports without a complete receive
+date are excluded from this split and counted separately. The cutoff and
+per-split class balance or count distribution will be documented with the
+models. Encoders, missing-value handling, and other learned preprocessing
+are fitted on training data only; route and source tuples require categorical
+encoding. Missing ages are not a reason to remove reports at this stage.
+The task predicts labels from recorded report information, rather than
+forecasting outcomes at initial submission or estimating patient risk.
 
 \subsection{Scope and Anti-Goals}
 \label{sec:problem:scope}
@@ -185,8 +217,7 @@ Within scope, this project analyzes the four FDA AEMS quarterly extracts
 spanning 2024 Q3 through 2025 Q2. ADE reports originate from all reporting countries ~\cite{fda_genc}, with
 the majority submitted from the United States. Thhe project pursues two
 prediction tasks on these reports: a classification task that predicts
-whether a report describes a serious outcome (such as death or
-hospitalization), and a regression task that predicts the number of adverse
+whether a report records death or hospitalization, and a regression task that predicts the number of adverse
 reactions listed in a report. Models are restricted to leakage-free
 predictors; outcome-derived fields are excluded from the classification task
 and reaction-derived fields are excluded from the regression task, and
@@ -1154,7 +1185,7 @@ cleaning rules and belong in Section~\ref{sec:outliers}.
 \label{sec:data:features}
 
 Table~\ref{tab:derived-view-features} lists the new columns created from
-cleaned data and the remaining proposed features required for modeling.
+cleaned data, including the targets and predictors required for modeling.
 Report summaries group by \texttt{primaryid}; drug summaries group by
 \texttt{primaryid} and drug sequence. Each detail table is aggregated
 before joining to prevent many-to-many fan-out. Counts come directly from
@@ -1166,7 +1197,7 @@ source tables, rather than summing repeated enriched drug rows.
 \begin{longtable}{@{} p{0.9cm} p{4.2cm} p{5.1cm} p{4.5cm} @{}}
 \caption{New columns, their derivation, and purpose. D = DEMO\_OUTC;
 R = REPORT\_ANALYSIS; G = DRUG\_THER\_INDI.
-The last three entries are proposed and have not yet been created.}
+All listed columns are implemented; target and common-unit age appear in both report views.}
 \label{tab:derived-view-features}\\
 \toprule
 \textbf{View} & \textbf{Feature} & \textbf{Formula or logic} & \textbf{Purpose} \\
@@ -1248,18 +1279,22 @@ G & \texttt{dose\_parse\_rule}
 & Record \texttt{scalar\_unit\_v1} or \texttt{scalar\_unit\_frequency\_v1}
 for successful extraction.
 & Trace how a dose was extracted. \\
-\midrule
-\multicolumn{4}{l}{\textit{Proposed additions required before modeling; not yet created}} \\
-R & \texttt{target\_DE\_HO}
+D, R & \texttt{target\_DE\_HO}
 & 1 if \texttt{DE} or \texttt{HO} is recorded; 0 if other valid outcomes
 are recorded but neither code appears; missing if no valid outcome exists.
 & Classification target for recorded death or hospitalization;
 zero does not establish clinical non-seriousness. \\
-R & \texttt{age\_years}
+D, R & \texttt{age\_years}
 & Multiply usable numeric \texttt{age} by the factor for \texttt{age\_cod}:
 DEC: 10; YR: 1; MON: $1/12$; WK: $7/365.25$; DY: $1/365.25$;
 HR: $1/8766$. Missing or unusable inputs remain missing.
 & Compare ages in a common unit without imputing missing ages. \\
+R & \texttt{n\_route\_rows}
+& Number of source DRUG rows per report, including rows with missing routes.
+& Audit source-row volume; equals \texttt{n\_drug\_rows} exactly. \\
+R & \texttt{n\_route\_codes}
+& Number of distinct nonmissing DRUG \texttt{route} values per report.
+& Describe observed route diversity without counting repetitions. \\
 R & \texttt{route\_codes}
 & Sorted tuple of distinct nonmissing DRUG \texttt{route} values per report;
 missing if none are observed.
@@ -1281,16 +1316,6 @@ parse status; dosage-form counts (\texttt{DF}) must remain separate from
 physical quantities. This is extraction from another column, not
 statistical imputation.
 
-Demographic predictors also include the existing \texttt{sex},
-\texttt{age\_grp}, and weight with its \texttt{wt\_cod}; these are inherited,
-not newly created features. The classification target, common-unit age,
-and report-level route summary above remain unimplemented. Exclude
-outcome-derived predictors from the classification task and reaction-derived
-predictors from reaction-count regression
-(Sections~\ref{sec:classification} and~\ref{sec:regression}). Because drug
-names are unstandardized and have high cardinality, their encoding should
-use documented groupings or frequent drugs rather than unrestricted raw
-name indicators.
 
 \subsection{Database}
 \label{sec:data:database}
