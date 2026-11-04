@@ -165,27 +165,18 @@ These questions matter to several stakeholders. For the FDA, the proposed analyz
 \subsection{Data Science Objectives}
 \label{sec:problem:objectives}
 
-Define your team's two prediction tasks: one classification task and
-one regression task. For each task, state the target variable, the
-evaluation metric, and why that metric is appropriate.
-
-Your team may use the following example tasks or propose your own:
+The following describe the prediction tasks for the project.
 
 \begin{itemize}
-  \item \textbf{Example classification task:} Given the patient
+  \item  Given the patient
         demographics and drug information in a report, predict whether
         the outcome will be serious (death or hospitalization) or
         not serious. Choose a metric that is appropriate for your task
         and justify your choice.
-  \item \textbf{Example regression task:} Given the patient demographics
-        and drug information, predict the number of adverse reactions
-        reported. Choose a metric that is appropriate for your task
-        and justify your choice.
+  \item  Given the patient demographics and drug information, predict the number of adverse reactions reported. Choose a metric that is appropriate for your task and justify your choice.
 \end{itemize}
 
-If your team proposes different tasks, justify why they are relevant
-to drug safety monitoring and state the metric you will use to evaluate
-each one.
+
 
 \subsection{Scope and Anti-Goals}
 \label{sec:problem:scope}
@@ -399,7 +390,7 @@ Using the stacked totals, the average numbers of detail rows per DEMO row are ap
 \texttt{DEMO.primaryid} & String & Report identifier linking the AEMS tables & 0.0000\% \\
 \texttt{OUTC.outc\_cod} & String & Patient outcome code (e.g., death or hospitalization) & 0.0000\% \\
 \texttt{THER.dsg\_drug\_seq} & String & Drug sequence number linking to \texttt{drug\_seq} in DRUG & 0.0000\% \\
-\texttt{INDI.indi\_pt} & String & MedDRA Preferred Term for the medical indication or diagnosis & 0.0000\% \\
+\texttt{INDI.indi\_pt} & String & MedDRA Preferred Term for the medical indication or diagnosis & 39.2887\% \\
 \texttt{RPSR.rpsr\_cod} & String & Report source code (e.g., study, literature, or health professional) & 0.0000\% \\
 \bottomrule
 \end{tabular}
@@ -536,8 +527,6 @@ cell value, so partially informative free text is retained.
 \midrule
 \texttt{sex} & \texttt{UNK}, \texttt{NS}, \texttt{UN} & --- \\
 \texttt{mfr\_sndr} & \texttt{UNKNOWN} & --- \\
-\texttt{reporter\_country} & \texttt{NI} & \texttt{NI} denotes no information. \\
-\texttt{occr\_country} & \texttt{NI} & \texttt{NI} denotes no information. \\
 \midrule
 \multicolumn{3}{l}{\textbf{DRUG Table}} \\*
 \midrule
@@ -556,7 +545,7 @@ cell value, so partially informative free text is retained.
 \midrule
 \texttt{indi\_pt} & \texttt{PRODUCT USED FOR UNKNOWN INDICATION} & Specific MedDRA diagnoses containing \texttt{unspecified} or \texttt{unknown} are retained. \\
 \end{longtable}
-\noindent\textit{Notes:}  In addition to the values shown, empty strings and the global blank markers \texttt{.}, \texttt{-}, \texttt{NULL}, and \texttt{N/A} are normalized to \texttt{pd.NA} in every column. Columns whose only sentinel is the empty strings are omitted.
+\noindent\textit{Notes:}  In addition to the values shown, empty strings and the global blank markers \texttt{.}, \texttt{-}, \texttt{NULL}, and \texttt{N/A} are normalized to \texttt{pd.NA} in every column. Columns whose only sentinel is the empty string are omitted. Country code \texttt{NI} means Nicaragua under GENC and remains observed in both country columns~\cite{fda_genc}.
 \par
 }
 
@@ -571,13 +560,13 @@ In the following figures, the height of the line indicates the completeness of t
 \begin{center}
     \includegraphics[width=1\linewidth]{figs/DEMO_missing_values.png}
     \captionof{figure}{DEMO Columns Missing Values}
-    \label{fig:placeholder}
+    \label{fig:missingness-demo}
 \end{center}
 
 \begin{center}
     \includegraphics[width=1\linewidth]{figs/DRUG_missing_values.png}
     \captionof{figure}{DRUG Columns Missing Values}
-    \label{fig:placeholder}
+    \label{fig:missingness-drug}
 \end{center}
 
 The DRUG table features a large number of cells that have codes mapping to "unknown". Therefore, when the table underwent normalization these columns suffered in completeness.
@@ -631,7 +620,7 @@ The DRUG table features a large number of cells that have codes mapping to "unkn
     \centering
     \includegraphics[width=1\linewidth]{figs/DEMO_missingness_by_reporter_occupation.png}
     \caption{Heat Map of Demo Columns Versus Missing Perctange}
-    \label{fig:placeholder}
+    \label{fig:missingness-reporter-occupation}
 \end{figure}
 
 
@@ -701,15 +690,15 @@ excluding possible leading-zero-loss artifacts
 \texttt{THER.dur}: numeric duration without a usable unit
 & 109 & 107 & Keep \\
 \texttt{DRUG.nda\_num}: scientific notation
-& 20 & 19 & Keep \\
+& 0 & 0 & Keep \\
 \texttt{DEMO.age}: above 120 years after unit conversion
 & 22 & 21 & Keep \\
 \texttt{DEMO.event\_dt}: possible leading-zero loss
-& 1 & 1 & Keep \\
+& 0 & 0 & Keep \\
 \texttt{DEMO.event\_dt}: definitely before 1900
-& 3 & 3 & Keep \\
+& 4 & 4 & Keep \\
 \texttt{THER.start\_dt}: definitely before 1900
-& 5 & 5 & Keep \\
+& 6 & 6 & Keep \\
 \texttt{DEMO.event\_dt}: definitely after dataset cutoff
 & 13 & 11 & Keep \\
 \texttt{DEMO.mfr\_dt}: definitely after dataset cutoff
@@ -719,7 +708,7 @@ excluding possible leading-zero-loss artifacts
 \texttt{DEMO.rept\_dt}: definitely after dataset cutoff
 & 137 & 137 & Keep \\
 \texttt{THER.start\_dt}: definitely after dataset cutoff
-& 33 & 29 & Keep \\
+& 32 & 28 & Keep \\
 \texttt{THER.end\_dt}: definitely after dataset cutoff
 & 33 & 32 & Keep \\
 \texttt{DEMO.init\_fda\_dt}: definitely after \texttt{fda\_dt}
@@ -746,9 +735,11 @@ All 69 surviving invalid weight observations were recorded as zero and
 set to missing. No rows were removed by invalid-field cleaning, and all
 1{,}468{,}250 surviving reports were retained. Implausible ages and
 conflicting dates were kept because the correct replacement could not be
-established. Scientific-notation NDA identifiers and the shortened event
-date were retained for raw-source verification; no identifiers or dates
-were reconstructed by guessing.
+established. The current assessments found no scientific-notation NDA identifiers or
+event dates flagged for possible leading-zero loss. Legacy caches were
+archived for source review before the normalized tables were rebuilt from
+raw nullable-string extracts; no identifiers or dates were reconstructed
+by guessing.
 Every applied clearing and keep-for-review decision is recorded in
 \texttt{cleaning\_audit/cleaning\_log.csv}, including the rule, affected
 row count, cells cleared, reason, and source. The complete 61-rule
@@ -805,8 +796,8 @@ Salt strip (optional)   & 58{,}678 & 11.91\% \\
 The FDA active ingredient (\texttt{prod\_ai}) is therefore adopted as
 the canonical key rather than the reported name, with combination
 products split on the backslash separator to obtain single ingredients.
-For the 1.59\% of rows where \texttt{prod\_ai} is missing, the
-conservatively cleaned \texttt{drugname} serves as a fallback.
+Rows without recorded \texttt{prod\_ai} remain unassigned in the
+ingredient-level analysis; reported names are not substituted for ingredients.
 Salt-suffix stripping is documented but not applied, because salts such
 as metoprolol succinate and metoprolol tartrate can be clinically
 distinct. This work was done in \texttt{pandas} \cite{pandas}; the
@@ -985,13 +976,13 @@ its unit. \\
 verified replacement. \\
 
 10 & Dates before 1900
-& 8
+& 10
 & Retain and flag for review.
 & These dates require verification; the threshold is a project
 review criterion. \\
 
 11 & Historical dates after June 30, 2025
-& 210
+& 209
 & Retain and flag; allow future expiration dates.
 & Historical dates beyond the extract cutoff require verification. \\
 
@@ -1006,9 +997,8 @@ review criterion. \\
 & Correct start or end dates cannot be inferred reliably. \\
 
 14 & Legacy ingestion artifacts
-& 20
-& Retain 19 scientific-notation NDA values and one shortened date
-for source review.
+& 0
+& No current findings; preserve archived caches for source review.
 & Padding dates or reconstructing rounded identifiers could
 introduce incorrect values. \\
 
@@ -1019,20 +1009,21 @@ introduce incorrect values. \\
 lot numbers. \\
 
 16 & Complete date strings
-& 2{,}737{,}483$^{b}$
+& 2{,}737{,}484$^{b}$
 & Parse complete dates in the analysis copies.
 & Consistent date types support ordering and interval calculations. \\
 
 17 & Valid partial therapy dates
-& 487{,}769
+& 487{,}768
 & Preserve original strings; use \texttt{NaT} in parsed analysis
 columns.
 & A missing month or day must not be invented. \\
 
-18 & Unparseable cached event date
-& 1
-& Preserve its original string; use \texttt{NaT} in the analysis copy.
-& Possible leading-zero loss prevents a reliable complete-date parse. \\
+18 & Unparseable event dates
+& 0
+& No current findings; retain source strings and use \texttt{NaT}
+if a complete date cannot be parsed.
+& Missing date components must not be guessed. \\
 
 \bottomrule
 \end{longtable}
@@ -1045,9 +1036,9 @@ Existing missing values were retained without imputation.
 
 \noindent
 $^{b}$This count denotes source rows with at least one complete date
-parsed. Across the eight date columns, 8{,}276{,}741 complete date
+parsed. Across the eight date columns, 8{,}276{,}743 complete date
 values were converted to timezone-naive \texttt{datetime64[us]}
-values at midnight. The 487{,}769 partial-date rows contain 576{,}650
+values at midnight. The 487{,}768 partial-date rows contain 576{,}649
 year-only or year-month observations. Complete-date and partial-date
 row counts can overlap when different fields in one row have different
 precision.
@@ -1355,11 +1346,142 @@ caused it.
 \subsubsection{Drug Distribution}
 \label{sec:eda:univariate:drugdistribution}
 
-Explore the distribution of drugs in the dataset. How many unique
-drugs appear? Which drugs are reported most frequently? Do a small
-number of drugs account for most of the reports? Look at the
-distribution of drug roles (primary suspect, secondary suspect,
-concomitant).
+The cleaned dataset contained 1,468,250 retained reports and 6,506,713 drug records. There were 65,773 distinct reported drug-name strings, 8,722 distinct prod\_ai strings, and 6,659 distinct individual ingredient names.
+
+These measures represent different definitions of drug diversity. Reported names may vary between products, while a single combination product can list several ingredients.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Drug and ingredient diversity in the retained reports}
+\label{tab:drug-distribution:drug-diversity}
+\begin{tabular}{p{0.65\linewidth}r}
+\toprule
+Measure & Count \\
+\midrule
+Retained reports & 1,468,250 \\
+Drug records & 6,506,713 \\
+Distinct reported drug names & 65,773 \\
+Distinct complete ingredient strings & 8,722 \\
+Distinct individual ingredients & 6,659 \\
+Drug records missing ingredient strings & 107,339 \\
+Reports with usable ingredients & 1,468,247 \\
+Reports without usable ingredients & 3 \\
+Distinct drug-role assignments & 6,382,182 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize Ingredient names are upper cased and trimmed after splitting combinations on backslashes. Complete ingredient strings retain their reported ordering; synonyms and salt forms remain distinct. Percentages are rounded; -- denotes unavailable values.\end{minipage}
+\end{table}
+
+To determine the most frequently reported ingredients, ingredients were ranked by the number of distinct reports mentioning them. Each ingredient contributed at most one count per report, even when it appeared in multiple products or repeated drug records.
+
+Dupilumab was the most frequently mentioned ingredient, appearing in 118,573 reports (8.08\%). It was followed by acetaminophen, with 69,570 reports (4.74\%), and prednisone, with 51,747 reports (3.52\%). Percentages used all retained reports as the denominator.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figs/drug_distribution_top_ingredients.png}
+    \caption{ Distinct retained reports mentioning each of the 20 most frequently reported ingredients.}
+    \label{fig:drug-distribution:top-ingredients}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Most frequently reported individual ingredients (top 20)}
+\label{tab:drug-distribution:top-ingredients}
+\begin{tabular}{rp{0.42\linewidth}rr}
+\toprule
+Rank & Ingredient & Reports & Reports (\%) \\
+\midrule
+1 & DUPILUMAB & 118,573 & 8.08\% \\
+2 & ACETAMINOPHEN & 69,570 & 4.74\% \\
+3 & PREDNISONE & 51,747 & 3.52\% \\
+4 & TIRZEPATIDE & 46,004 & 3.13\% \\
+5 & ASPIRIN & 40,511 & 2.76\% \\
+6 & CHOLECALCIFEROL & 38,884 & 2.65\% \\
+7 & AMLODIPINE BESYLATE & 32,731 & 2.23\% \\
+8 & METFORMIN HYDROCHLORIDE & 30,685 & 2.09\% \\
+9 & ALBUTEROL SULFATE & 30,437 & 2.07\% \\
+10 & RITUXIMAB & 30,209 & 2.06\% \\
+11 & LENALIDOMIDE & 30,121 & 2.05\% \\
+12 & APIXABAN & 28,927 & 1.97\% \\
+13 & ADALIMUMAB & 26,848 & 1.83\% \\
+14 & ATORVASTATIN & 26,767 & 1.82\% \\
+15 & METHOTREXATE & 26,496 & 1.80\% \\
+16 & GABAPENTIN & 25,457 & 1.73\% \\
+17 & FUROSEMIDE & 25,009 & 1.70\% \\
+18 & DEXAMETHASONE & 25,007 & 1.70\% \\
+19 & LEVOTHYROXINE SODIUM & 23,608 & 1.61\% \\
+20 & BUDESONIDE & 23,091 & 1.57\% \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize Each ingredient counts once per report. Percentages use all retained reports, including reports without usable ingredients. All roles, including Drug Not Administered (DN), are included. Mentions do not establish administration or causation. Percentages are rounded; -- denotes unavailable values.\end{minipage}
+\end{table}
+
+The top 10 ingredients collectively appeared in 375,787 reports (25.59\%). Coverage increased to 496,946 reports (33.85\%) for the top 20 and 680,532 reports (46.35\%) for the top 50. Each report was counted once within a selected group, regardless of how many selected ingredients it mentioned.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Coverage of reports by the highest-ranked ingredients}
+\label{tab:drug-distribution:report-concentration}
+\begin{tabular}{rrr}
+\toprule
+top N & Reports covered & Reports (\%) \\
+\midrule
+10 & 375,787 & 25.59\% \\
+20 & 496,946 & 33.85\% \\
+50 & 680,532 & 46.35\% \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize Coverage counts the union of reports mentioning at least one selected ingredient; each report counts once. Percentages use all retained reports. top-N values are capped at the number of available ingredients. Percentages are rounded; -- denotes unavailable values.\end{minipage}
+\end{table}
+
+The top 50 represented only 0.75\% of the distinct ingredient names, yet appeared in almost half of all retained reports. The full coverage results showed that the top 61 ingredients covered 50.06\% of reports, while the top 327 covered 80.02\%. These results indicate substantial concentration of report coverage among a relatively small subset of ingredients.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figs/drug_distribution_report_coverage.png}
+    \caption{ Percentage of retained reports mentioning at least one of the highest-ranked ingredients. The horizontal axis uses a logarithmic scale above one ingredient.}
+    \label{fig:drug-distribution:report-coverage}
+\end{figure}
+
+Drug roles were obtained from role\_cod. Repeated records were consolidated into 6,382,182 distinct report/drug-sequence/role assignments, calculated before splitting combination ingredients.
+
+Secondary suspect was the largest category, accounting for 39.47\% of assignments, followed by concomitant at 36.99\% and primary suspect at 23.01\%. Interacting drugs accounted for 0.53\%. There were also 37 Drug Not Administered (DN) assignments, representing less than 0.01\%, and no missing role assignments.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{figs/drug_distribution_drug_roles.png}
+    \caption{Counts and percentages of distinct report/drug-sequence/role assignments.}
+    \label{fig:drug-distribution:drug-roles}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Distribution of reported drug roles}
+\label{tab:drug-distribution:drug-roles}
+\begin{tabular}{lp{0.36\linewidth}rr}
+\toprule
+Code & Role & Assignments & Assignments (\%) \\
+\midrule
+PS & Primary suspect & 1,468,249 & 23.01\% \\
+SS & Secondary suspect & 2,519,364 & 39.47\% \\
+C & Concomitant & 2,360,707 & 36.99\% \\
+I & Interacting & 33,825 & 0.53\% \\
+DN & Drug Not Administered & 37 & \textless{}0.01\% \\
+-- & Missing & 0 & 0.00\% \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize Counts are distinct report/drug-sequence/role assignments before splitting ingredients. Percentages use all such assignments, including missing and unexpected roles. DN means Drug Not Administered; a reported role does not establish causation. Percentages are rounded; -- denotes unavailable values.\end{minipage}
+\end{table}
+
+Ingredient rankings included mentions across all recorded roles, including DN. Consequently, these findings describe reporting frequency and coverage; they do not establish administration, causation, or comparative drug risk.
 
 \subsubsection{Reporter Profile}
 \label{sec:eda:univariate:reporterprofile}
@@ -2374,8 +2496,8 @@ unanswered?
 \texttt{rept\_dt} & String & Date report was sent by sender (YYYYMMDD) & 0.0000\% \\
 \texttt{to\_mfr} & String & Indicator if voluntary reporter notified manufacturer (Y/N) & 96.6613\% \\
 \texttt{occp\_cod} & String & Reporter occupation code (MD=Physician, PH=Pharmacist, CN=Consumer, etc.) & 6.5111\% \\
-\texttt{reporter\_country} & String & Reporter country of origin (ISO two-letter code) & 0.0052\% \\
-\texttt{occr\_country} & String & Country where the adverse event occurred (ISO two-letter code) & 4.9314\% \\
+\texttt{reporter\_country} & String & Reporter country of origin (ISO two-letter code) & 0.0000\% \\
+\texttt{occr\_country} & String & Country where the adverse event occurred (ISO two-letter code) & 4.9263\% \\
 \midrule
 \multicolumn{4}{l}{\textbf{DRUG Table (7,775,449 rows)}} \\*
 \midrule
@@ -2387,14 +2509,14 @@ unanswered?
 \texttt{prod\_ai} & String & Active substance / ingredient name of the drug product & 1.5917\% \\
 \texttt{val\_vbm} & String & Validation source flag: 1=validated trade name, 2=verbatim name & 0.0000\% \\
 \texttt{route} & String & Route of drug administration (e.g., Oral, Intravenous) & 61.8202\% \\
-\texttt{dose\_vbm} & String & Verbatim text for dose, frequency, and route as reported & 53.5450\% \\
+\texttt{dose\_vbm} & String & Verbatim text for dose, frequency, and route as reported & 53.5446\% \\
 \texttt{cum\_dose\_chr} & String & Cumulative dose administered up to onset of reaction (numeric) & 98.1613\% \\
 \texttt{cum\_dose\_unit} & String & Unit of cumulative dose (e.g., MG, GM, ML) & 98.1613\% \\
 \texttt{dechal} & String & Dechallenge code: reaction abated upon stopping drug (Y/N/U/D) & 78.4723\% \\
 \texttt{rechal} & String & Rechallenge code: reaction recurred upon restarting drug (Y/N/U/D) & 99.1488\% \\
-\texttt{lot\_num} & String & Drug lot / batch number as reported & 89.4771\% \\
+\texttt{lot\_num} & String & Drug lot / batch number as reported & 89.4676\% \\
 \texttt{exp\_dt} & String & Drug product expiration date (YYYYMMDD) & 99.9081\% \\
-\texttt{nda\_num} & String & FDA NDA, ANDA, or BLA drug application number & 66.7514\% \\
+\texttt{nda\_num} & String & FDA NDA, ANDA, or BLA drug application number & 66.7484\% \\
 \texttt{dose\_amt} & String & Numeric dose amount administered per intake & 58.9432\% \\
 \texttt{dose\_unit} & String & Unit of administered dose (e.g., MG, ML, TAB) & 58.9432\% \\
 \texttt{dose\_form} & String & Pharmaceutical dosage form (e.g., Tablet, Capsule, Solution) & 57.0549\% \\
@@ -2428,7 +2550,7 @@ unanswered?
 \texttt{primaryid} & String & Unique report identifier linking to DEMO table & 0.0000\% \\
 \texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
 \texttt{indi\_drug\_seq} & String & Drug sequence number linking to drug\_seq in DRUG table & 0.0000\% \\
-\texttt{indi\_pt} & String & MedDRA Preferred Term for medical indication / diagnosis & 0.0000\% \\
+\texttt{indi\_pt} & String & MedDRA Preferred Term for medical indication / diagnosis & 39.2887\% \\
 \midrule
 \multicolumn{4}{l}{\textbf{RPSR Table (43,852 rows)}} \\*
 \midrule
@@ -2436,7 +2558,7 @@ unanswered?
 \texttt{caseid} & String & FAERS case identifier & 0.0000\% \\
 \texttt{rpsr\_cod} & String & Report source code: FGN=Foreign, SDY=Study, LIT=Literature, CSM=Consumer, HP=Health Professional, UF=User Facility, etc. & 0.0000\% \\
 \end{longtable}
-\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Column-specific unknown codes are also normalized to missing for \texttt{lot\_num} (e.g., \texttt{Asked But Unknown}, \texttt{ASKU}, \texttt{Not Available}, \texttt{Not Reported}), \texttt{dose\_vbm} and \texttt{dose\_form} (e.g., \texttt{Unknown}, \texttt{UNK}, \texttt{Not Specified}, \texttt{ASKU}), \texttt{mfr\_sndr} (\texttt{Unknown}), and \texttt{reporter\_country}/\texttt{occr\_country} (\texttt{NI}); whole-value matching keeps partially informative free text such as \texttt{2.5 mg, unknown}. Percentages are shown to four decimal places.
+\noindent\textit{Notes:} Stored types reflect pandas' nullable string dtype after normalization; numeric and date meanings remain in the descriptions. Missingness includes existing nulls, global blank markers, and configured unknown codes. For \texttt{route}, \texttt{UNKNOWN} and \texttt{OTHER} are missing; for \texttt{dechal} and \texttt{rechal}, \texttt{U} is missing and \texttt{D} (does not apply) is retained. Column-specific unknown codes are also normalized to missing for \texttt{lot\_num} (e.g., \texttt{Asked But Unknown}, \texttt{ASKU}, \texttt{Not Available}, \texttt{Not Reported}), \texttt{dose\_vbm} and \texttt{dose\_form} (e.g., \texttt{Unknown}, \texttt{UNK}, \texttt{Not Specified}, \texttt{ASKU}), \texttt{mfr\_sndr} (\texttt{Unknown}); whole-value matching keeps partially informative free text such as \texttt{2.5 mg, unknown}. Percentages are shown to four decimal places.
 }
 
 
@@ -2453,10 +2575,26 @@ unanswered?
 \subsection{AI Disclosure}
 \label{sec:appendix:ai}
 
-Describe how your team used AI tools (ChatGPT, Claude, Copilot, etc.)
-during this project. For each tool, state: what tasks it was used for,
-which team member used it, and how the output was verified. If no AI
-tools were used, state that explicitly.
+AI tools such as ChatGPT were utilized in this project to brainstorm
+responses and implement logic. Table~\ref{tab:ai-usage} summarizes the
+sections where such tools were used, who used them, and how the output
+was verified.
+
+\begin{table}[H]
+\centering
+\caption{Use of AI tools (e.g., ChatGPT) across the project.}
+\label{tab:ai-usage}
+\small
+\begin{tabular}{@{}p{3.5cm}p{2.5cm}p{6cm}@{}}
+\toprule
+\textbf{Section} & \textbf{User} & \textbf{Verification Method} \\
+\midrule
+Problem Statement & Data Engineer & The text output was read ,and modified for clarity and correctness. \\
+Data Preparation & Data Engineer & The output CSV's were checked against the raw data for column retention, and intended cleaning step. \\
+Section Name & Name & How the output was checked \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Team Contributions}
 \label{sec:appendix:contributions}
@@ -2493,7 +2631,7 @@ your team did.}
 
 \begin{contributions}
   \contrib{sec:summary}{Executive Summary, draft}{All members}
-  \contrib{sec:problem}{Problem Statement}{All members}
+  \contrib{sec:problem}{Problem Statement}{Data Engineer}
   \contrib{sec:data}{Data Preparation}{Data Engineer}
   \contrib{sec:eda:univariate:temporalpatterns}{Temporal Patterns}{Team Lead}
   \contrib{sec:eda:univariate:drugdistribution}{Drug Distribution}{Researcher 3}
