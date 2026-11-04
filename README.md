@@ -45,6 +45,7 @@ the extracted data or normalized caches.
 
 Use [setup.ipynb](setup.ipynb) as the entrypoint. On the first run, set
 `normalize_now = True` in the normalization cell and execute the notebook
+<<<<<<< Updated upstream
 from top to bottom. The checked-in value is `False` after this cache migration;
 it requires compatible metadata and all seven normalized CSVs. After rebuilding,
 set it to `False` to load those caches and optionally skip raw stacking. The extracted
@@ -160,19 +161,37 @@ The coverage plot uses a logarithmic x-axis above one ingredient, retaining zero
 Empty inputs retain table schemas and produce labeled empty plots.
 
 ## Notebook stages
+=======
+from top to bottom. The checked-in value is `False`, which requires all
+seven normalized CSVs to exist already. On later runs, leave it `False`
+to load those caches and optionally skip the raw stacking cell. The extracted
+DELETE files are still required for report assessment and cleaning. The
+notebook is the source for the `Images/` figures and inline review; its saved
+export cell does not record a completed execution.
 
-### 1. Stack quarterly tables — 3.2 Data Description
+## Generate the cleaned views and analysis tables
 
-`stack_datasets.main()` reads the seven FDA tables, DEMO, DRUG, REAC, OUTC,
-THER, INDI, and RPSR, from all four quarter directories. Each table type is
-stacked chronologically into one dataframe and returned in
-`uncleaned_dataset`. The loader reads dollar-delimited ASCII files as nullable
-strings, preserving leading zeros, long identifiers, and observed strings such
-as literal `NA`. Printed row and column totals provide the initial dataset
-inventory. This stage does not alter the data.DEMO records describe
-reports; the detail tables can contain multiple rows for each report, so their
-row counts should not be interpreted as independent report counts.
+[`run_pipeline.py`](run_pipeline.py) is a headless driver that reproduces the
+same data-preparation stages as `setup.ipynb` and writes the same artifacts.
+Run it from the repository root so its flat module imports resolve as in the
+notebook:
+>>>>>>> Stashed changes
 
+```powershell
+python run_pipeline.py              # load cached normalized CSVs (default)
+python run_pipeline.py --normalize  # restack raw quarters and rewrite caches
+```
+
+Prepare the raw data first (see above). The default run loads the seven
+normalized CSVs under `Datasets/normalized/` and therefore requires that cache
+plus the extracted DELETE files; `--normalize` restacks the raw quarters and
+rewrites the cache before continuing. The driver groups the flat modules under
+report-section banners (Data Source, 3.4.1 Missing Values, 3.4.2 Report
+Versions, 3.4.3 Invalid Values, 3.4.4 Drug Names, 3.4.6 Join Coverage, 3.5 Data
+Cleaning, Date Parsing, 3.3 Data Integration, Export), mirroring the notebook's
+execution order. It does not render figures or inline tables.
+
+<<<<<<< Updated upstream
 ### 2. Normalize unknown values and manage caches
 
 `normalize_unknowns.normalize()` converts recognized global blanks and
@@ -442,6 +461,16 @@ runs; use them only after the entire export completes and CSV/ZIP readback
 passes. The enriched DRUG_THER_INDI view has 30 columns; cleaned DRUG retains
 its 20 original columns. Never remove a destination to work around a lock.
 
+=======
+The run writes the per-table missingness profiles under `missingness_profiles/`,
+the assessment and cleaning audits under `cleaning_audit/`, and the processed
+tables under `exports/`: the seven cleaned source tables in `exports/cleaned/`
+and the five integrated views in `exports/views/`, including `DRUG_THER_INDI`
+(with derived dose fields) and the report-level `REPORT_ANALYSIS` analysis
+table. Final integration validation must pass before the export stage runs. To
+reuse these outputs without rerunning the pipeline, see
+[Reload processed data](#reload-processed-data).
+>>>>>>> Stashed changes
 
 ## Reload processed data
 
@@ -475,5 +504,6 @@ repository root; `-t .` keeps the project modules importable. To run an
 individual module, use its package name, for example
 `python -m unittest tests.test_import_views`. The tests use temporary or
 fabricated data and do not require the raw quarterly extracts. End-to-end
-verification requires preparing the raw data and running `setup.ipynb` in
-execution order through validation and export.
+verification requires preparing the raw data and running either
+`python run_pipeline.py` or `setup.ipynb` in execution order through validation
+and export.
