@@ -61,6 +61,12 @@ class ValidateIntegrationTests(unittest.TestCase):
                 ("0011", "001", "HP"),
             ], columns=["primaryid", "caseid", "rpsr_cod"]).astype("string"),
         }
+        self.tables["DEMO"]["age"] = pd.array(["12", "30", pd.NA], dtype="string")
+        self.tables["DEMO"]["age_cod"] = pd.array(["MON", "YR", pd.NA], dtype="string")
+        self.tables["DRUG"]["route"] = pd.array(
+            (["ORAL", "IV", "ORAL", pd.NA] if len(self.tables["DRUG"]) == 4
+             else ["ORAL", "IV", pd.NA]), dtype="string",
+        )
         for table, column in [("DEMO", "fda_dt"), ("THER", "start_dt"), ("THER", "end_dt")]:
             self.tables[table][column] = pd.to_datetime(self.tables[table][column], format="%Y%m%d").astype("datetime64[us]")
         for frame in self.tables.values():

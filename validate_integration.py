@@ -3,6 +3,9 @@
 import reprlib
 
 import pandas as pd
+import numpy as np
+
+from validate_values import _AGE_FACTORS
 
 from derive_doses import DOSE_DERIVED_COLUMNS
 from integrate_tables import OUTCOME_CODES, SEQUENCE_COLUMNS, TABLES
@@ -24,16 +27,27 @@ DERIVED_COLUMNS = {
         "n_rpsr_codes", "rpsr_codes",
     ],
 }
+FEATURE_COLUMNS = {
+    "DEMO_OUTC": {"target_DE_HO": "Int64", "age_years": "Float64"},
+    "REPORT_ANALYSIS": {
+        "target_DE_HO": "Int64", "age_years": "Float64",
+        "n_route_rows": "Int64", "n_route_codes": "Int64", "route_codes": "object",
+    },
+}
+for _view, _features in FEATURE_COLUMNS.items():
+    DERIVED_COLUMNS[_view] += list(_features)
+
 ROW_COUNT_TOTALS = {
     "n_drug_rows": "DRUG", "n_reaction_rows": "REAC",
     "n_therapy_rows": "THER", "n_indication_rows": "INDI",
-    "n_rpsr_rows": "RPSR",
+    "n_rpsr_rows": "RPSR", "n_route_rows": "DRUG",
 }
 DISTINCT_SOURCES = {
     "n_drugs": ("DRUG", "drug_seq"),
     "n_reactions": ("REAC", "pt"),
     "n_indications": ("INDI", "indi_pt"),
     "n_rpsr_codes": ("RPSR", "rpsr_cod"),
+    "n_route_codes": ("DRUG", "route"),
 }
 
 
@@ -101,6 +115,12 @@ def _check_aggregates(records, source_tables, integrated_tables):
     """Confirm report-level count sums tie back to source-table row totals."""
     report = integrated_tables["REPORT_ANALYSIS"]
     for column, source in ROW_COUNT_TOTALS.items():
+        if column not in report.columns:
+            continue
+        if column in FEATURE_COLUMNS["REPORT_ANALYSIS"] and (
+            str(report[column].dtype) != "Int64" or report[column].isna().any()
+        ):
+            continue
         _record(
             records, "Aggregates", f"{column} sum ties to source", "REPORT_ANALYSIS", source,
             len(source_tables[source]), int(report[column].sum()),
@@ -137,6 +157,12 @@ def _check_distinct_values(records, source_tables, integrated_tables):
     """Recompute distinct-value counts independently and compare them per report."""
     report = integrated_tables["REPORT_ANALYSIS"].set_index("primaryid")
     for column, (source, term) in DISTINCT_SOURCES.items():
+        if column not in report.columns:
+            continue
+        if column in FEATURE_COLUMNS["REPORT_ANALYSIS"] and (
+            str(report[column].dtype) != "Int64" or report[column].isna().any()
+        ):
+            continue
         frame = source_tables[source]
         recomputed = (
             frame.dropna(subset=[term])
@@ -177,6 +203,59 @@ def _check_distinct_values(records, source_tables, integrated_tables):
         records, "Distinct Values", "n_outcomes matches source nunique",
         "REPORT_ANALYSIS", "OUTC", 0, int((outcomes != observed).sum()),
     )
+
+
+def _check_features(records, source_tables, integrated_tables):
+    """Reconcile new feature presence, types, values, and missingness by report."""
+    outc = source_tables["OUTC"]
+    valid = outc.loc[outc["outc_cod"].isin(OUTCOME_CODES)]
+    codes = valid.groupby("primaryid", sort=False)["outc_cod"].agg(set)
+    target = codes.map(lambda values: int(bool(values & {"DE", "HO"})))
+    demo = source_tables["DEMO"].set_index("primaryid")
+    age = pd.to_numeric(demo["age"], errors="coerce")
+    years = age * demo["age_cod"].str.upper().map(_AGE_FACTORS)
+    drug = source_tables["DRUG"]
+    row_counts = drug.groupby("primaryid", sort=False).size()
+    routes = drug.dropna(subset=["route"]).groupby("primaryid", sort=False)["route"]
+    collections = routes.agg(lambda values: tuple(sorted(set(values)))).astype(object)
+    distinct_counts = routes.nunique()
+    for view, columns in FEATURE_COLUMNS.items():
+        frame = integrated_tables[view]
+        missing = sorted(set(columns) - set(frame.columns))
+        _record(records, "Derived Features", "Required feature columns present", view,
+                "DEMO/OUTC/DRUG", [], missing)
+        expected = {
+            "target_DE_HO": target.reindex(frame["primaryid"]),
+            "age_years": years.reindex(frame["primaryid"]),
+            "n_route_rows": row_counts.reindex(frame["primaryid"], fill_value=0),
+            "n_route_codes": distinct_counts.reindex(frame["primaryid"], fill_value=0),
+            "route_codes": collections.reindex(frame["primaryid"]),
+        }
+        for column, dtype in columns.items():
+            if column not in frame.columns:
+                continue
+            observed = frame[column].reset_index(drop=True)
+            wanted = expected[column].reset_index(drop=True)
+            _record(records, "Derived Features", f"{column} dtype", view,
+                    "DEMO/OUTC/DRUG", dtype, str(observed.dtype))
+            same_nulls = observed.isna().eq(wanted.isna())
+            both = observed.notna() & wanted.notna()
+            equal = pd.Series(False, index=observed.index)
+            if column == "age_years":
+                numbers = pd.to_numeric(observed.loc[both], errors="coerce")
+                equal.loc[both] = np.isclose(numbers.to_numpy(dtype=float, na_value=np.nan),
+                                            wanted.loc[both].to_numpy(dtype=float),
+                                            rtol=1e-12, atol=1e-12)
+            else:
+                equal.loc[both] = observed.loc[both].eq(wanted.loc[both]).fillna(False)
+            matches = same_nulls & (observed.isna() | equal)
+            _record(records, "Derived Features", f"{column} matches source values and missingness",
+                    view, "DEMO/OUTC/DRUG", 0, int((~matches).sum()))
+        if {"route_codes", "n_route_codes"}.issubset(frame.columns):
+            lengths = frame["route_codes"].map(lambda value: len(value) if isinstance(value, tuple) else 0)
+            mismatches = ~lengths.eq(frame["n_route_codes"]).fillna(False)
+            _record(records, "Derived Features", "Route tuple lengths match counts", view,
+                    "DRUG", 0, int(mismatches.sum()))
 
 
 def _check_null_counts(records, source_tables, integrated_tables):
@@ -220,6 +299,7 @@ def validate_integration(
     _check_keys(records, source_tables, integrated_tables)
     _check_distinct_values(records, source_tables, integrated_tables)
     _check_null_counts(records, source_tables, integrated_tables)
+    _check_features(records, source_tables, integrated_tables)
     if join_audit is not None:
         unequal = int(join_audit["Left Rows"].ne(join_audit["Output Rows"]).sum())
         _record(

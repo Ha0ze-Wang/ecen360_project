@@ -34,6 +34,24 @@ def _rebuild_dates(df: pd.DataFrame, table_name: str) -> None:
             ).astype("datetime64[us]")
 
 
+def _rebuild_feature_numbers(df: pd.DataFrame, table_name: str) -> None:
+    """Restore new numeric report features while preserving all source strings."""
+    if table_name not in {"DEMO_OUTC", "REPORT_ANALYSIS"}:
+        return
+    types = {"target_DE_HO": "Int64", "age_years": "Float64"}
+    if table_name == "REPORT_ANALYSIS":
+        types.update(n_route_rows="Int64", n_route_codes="Int64")
+    for column, dtype in types.items():
+        if column in df.columns:
+            try:
+                numbers = pd.to_numeric(df[column], errors="raise")
+                if dtype == "Int64" and ((numbers % 1).ne(0) & numbers.notna()).any():
+                    raise ValueError("Expected integer feature values")
+                df[column] = numbers.astype(dtype)
+            except (ValueError, TypeError, OverflowError) as error:
+                raise ValueError(f"{table_name}.{column}: invalid numeric feature") from error
+
+
 def load_view_tables(
     input_dir: str | Path = VIEW_DIR,
     table_names: tuple[str, ...] = VIEW_TABLES,
@@ -43,6 +61,9 @@ def load_view_tables(
     Columns load as nullable strings, preserving identifiers and leading zeros.
     Collection columns joined by ';' on export become tuples again, and the
     original datetime columns parse back to datetime64[us] with NaT for blanks.
+    New target/route counts rebuild as Int64 and age_years as Float64 when
+    present. Older exports may omit them; malformed numeric features raise
+    ValueError with table and column context.
     Raises FileNotFoundError naming any absent CSV so the archive can be
     extracted with unzip_exports.extract_zips first.
     """
@@ -64,5 +85,6 @@ def load_view_tables(
         )
         _rebuild_tuples(df)
         _rebuild_dates(df, table_name)
+        _rebuild_feature_numbers(df, table_name)
         tables[table_name] = df
     return tables

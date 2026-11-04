@@ -11,7 +11,7 @@ from normalize_unknowns import DATE_COLUMNS
 
 VIEW_TABLES = ("DEMO_OUTC", "DRUG_THER_INDI", "REAC", "RPSR", "REPORT_ANALYSIS")
 CLEANED_TABLES = TABLES
-TUPLE_COLUMNS = ("outcome_codes", "indication_terms", "rpsr_codes")
+TUPLE_COLUMNS = ("outcome_codes", "indication_terms", "rpsr_codes", "route_codes")
 
 
 def _serialize(df: pd.DataFrame) -> pd.DataFrame:
