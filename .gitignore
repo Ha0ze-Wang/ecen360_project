@@ -10,3 +10,5 @@ __pycache__/
 .ipynb_checkpoints/
 /exports
 /cleaning_audit
+/cache
+/06_FDA_AEMS_Main/faers_ascii_*/
