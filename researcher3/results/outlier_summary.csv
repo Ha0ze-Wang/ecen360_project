@@ -1,0 +1,9 @@
+variable,multiplier,observed,missing,q1,median,q3,lower,upper,flagged,percent,max,decision
+age_years,1.5,880916,587334,40.0,59.0,71.0,-6.5,117.5,21,0.002383882231677027,8000.0,retain; review; no automatic removal
+age_years,3.0,880916,587334,40.0,59.0,71.0,-53.0,164.0,17,0.0019298094256433077,8000.0,retain; review; no automatic removal
+n_drugs,1.5,1468250,0,1.0,2.0,4.0,-3.5,8.5,160527,10.933219819513026,4113.0,retain; review; no automatic removal
+n_drugs,3.0,1468250,0,1.0,2.0,4.0,-8.0,13.0,80563,5.487008343265793,4113.0,retain; review; no automatic removal
+n_suspect_drugs,1.5,1468250,0,1.0,1.0,2.0,-0.5,3.5,193106,13.152119870594245,4062.0,retain; review; no automatic removal
+n_suspect_drugs,3.0,1468250,0,1.0,1.0,2.0,-2.0,5.0,92035,6.26834667120722,4062.0,retain; review; no automatic removal
+n_reactions,1.5,1468250,0,1.0,2.0,4.0,-3.5,8.5,88907,6.055303933253874,226.0,retain; review; no automatic removal
+n_reactions,3.0,1468250,0,1.0,2.0,4.0,-8.0,13.0,37196,2.533356036097395,226.0,retain; review; no automatic removal

@@ -1,0 +1,52 @@
+archive,table,primaryid,raw_rows,age,age_cod,distinct_sequences,distinct_raw_names,example_names,distinct_terms,example_terms
+faers_ascii_2024q3.zip,DEMO,233431792,1,78,DEC,,,,,
+faers_ascii_2024q3.zip,DEMO,237251572,1,947,YR,,,,,
+faers_ascii_2024q3.zip,DEMO,238409473,1,80,YR,,,,,
+faers_ascii_2024q3.zip,DRUG,233431792,5,,,5.0,5.0,WOMENS ROGAINE | SYNTHROID | CALCIUM | FISH OIL | GLUCOSAMINE,,
+faers_ascii_2024q3.zip,DRUG,237251572,2,,,2.0,1.0,OZEMPIC,,
+faers_ascii_2024q3.zip,DRUG,238409473,4113,,,4113.0,201.0,SODIUM FERRIC GLUCONATE COMPLEX | VILANTEROL TRIFENATATE | OTRIVIN | HERBALS | LANTHANUM CARBONATE | BISMUTH SUBGALLATE\BUFEXAMAC\LIDOCAINE HYDROCHLORIDE\TITANIUM DIOXIDE,,
+faers_ascii_2024q3.zip,REAC,233431792,1,,,,,,1.0,Hair growth abnormal
+faers_ascii_2024q3.zip,REAC,237251572,3,,,,,,3.0,Product use in unapproved indication | Vision blurred | Retinal vein occlusion
+faers_ascii_2024q3.zip,REAC,238409473,84,,,,,,70.0,Ulcer | Activated partial thromboplastin time prolonged | Nausea | Neuralgia | Condition aggravated | Chronic obstructive pulmonary disease
+faers_ascii_2024q4.zip,DEMO,1834332038,1,43,YR,,,,,
+faers_ascii_2024q4.zip,DEMO,2230218116,1,,,,,,,
+faers_ascii_2024q4.zip,DEMO,229007157,1,80,YR,,,,,
+faers_ascii_2024q4.zip,DEMO,2340716015,1,44,YR,,,,,
+faers_ascii_2024q4.zip,DEMO,245342291,1,967,YR,,,,,
+faers_ascii_2024q4.zip,DRUG,1834332038,304,,,304.0,182.0,HYDROXYCHLOROQUINE SULFATE | ALENDRONIC ACID | METHOTREXATE | MONTELUKAST | MYCOPHENOLATE MOFETIL | ONDANSETRON,,
+faers_ascii_2024q4.zip,DRUG,2230218116,876,,,876.0,133.0,APREMILAST | ACETAMINOPHEN | ACTEMRA | ADALIMUMAB | ALENDRONIC ACID | PREDNISONE,,
+faers_ascii_2024q4.zip,DRUG,229007157,1838,,,1838.0,181.0,ALLOPURINOL | AMIODARONE | ACETAMINOPHEN | HORSE CHESTNUT | ALLANTOIN | ALOE VERA LEAF,,
+faers_ascii_2024q4.zip,DRUG,2340716015,308,,,308.0,133.0,BUPIVACAINE | ACETAMINOPHEN | ACTEMRA | ADALIMUMAB | AMINOSALICYLIC ACID | PREDNISONE,,
+faers_ascii_2024q4.zip,DRUG,245342291,1,,,1.0,1.0,CYTARABINE,,
+faers_ascii_2024q4.zip,REAC,1834332038,204,,,,,,204.0,Hypoaesthesia | Infusion related reaction | Ear infection | Swollen joint count increased | General physical health deterioration | Swelling
+faers_ascii_2024q4.zip,REAC,2230218116,200,,,,,,200.0,Paraesthesia | Lip dry | Anxiety | Pericarditis | Weight decreased | Muscle spasms
+faers_ascii_2024q4.zip,REAC,229007157,31,,,,,,31.0,Drug ineffective | Death | Sepsis | Incorrect route of product administration | Drug therapy | Blood cholesterol increased
+faers_ascii_2024q4.zip,REAC,2340716015,200,,,,,,200.0,Synovitis | Hand deformity | Hypertension | Wheezing | Helicobacter infection | Seronegative arthritis
+faers_ascii_2024q4.zip,REAC,245342291,4,,,,,,4.0,Platelet transfusion | Bacterial infection | Transfusion reaction | Blood lactic acid decreased
+faers_ascii_2025q1.zip,DEMO,1197185016,1,,,,,,,
+faers_ascii_2025q1.zip,DEMO,1893357031,1,80,YR,,,,,
+faers_ascii_2025q1.zip,DEMO,1903558493,1,80,YR,,,,,
+faers_ascii_2025q1.zip,DEMO,246989092,1,800,DEC,,,,,
+faers_ascii_2025q1.zip,DEMO,249424301,1,,,,,,,
+faers_ascii_2025q1.zip,DRUG,1197185016,3,,,3.0,1.0,STELARA,,
+faers_ascii_2025q1.zip,DRUG,1893357031,1733,,,1733.0,144.0,GABAPENTIN | DEXTROSE | ACETAMINOPHEN | ALLOPURINOL | AMIODARONE | ANTICOAGULANT SODIUM CITRATE,,
+faers_ascii_2025q1.zip,DRUG,1903558493,1699,,,1699.0,80.0,ZOCOR | DIPROSONE | DEXTROSE | ACETAMINOPHEN | ALLOPURINOL | AMIODARONE HYDROCHLORIDE,,
+faers_ascii_2025q1.zip,DRUG,246989092,2,,,1.0,1.0,TAGRISSO,,
+faers_ascii_2025q1.zip,DRUG,249424301,2321,,,2321.0,5.0,INFLIXIMAB | ADALIMUMAB | METHOTREXATE | METHOTREXATE SODIUM | REMICADE,,
+faers_ascii_2025q1.zip,REAC,1197185016,234,,,,,,226.0,Colon neoplasm | Myocardial infarction | Peritonitis | Squamous cell carcinoma of lung | Pustular psoriasis | Ischaemic stroke
+faers_ascii_2025q1.zip,REAC,1893357031,70,,,,,,70.0,End stage renal disease | Iron deficiency | Gout | Multiple organ dysfunction syndrome | Blood calcium increased | Pleural effusion
+faers_ascii_2025q1.zip,REAC,1903558493,83,,,,,,69.0,Total lung capacity decreased | Multiple organ dysfunction syndrome | Sleep disorder therapy | Drug intolerance | Oedema peripheral | Blood test abnormal
+faers_ascii_2025q1.zip,REAC,246989092,1,,,,,,1.0,Malignant neoplasm progression
+faers_ascii_2025q1.zip,REAC,249424301,8,,,,,,8.0,Product use in unapproved indication | Arthralgia | Arthritis bacterial | Off label use | Streptococcal infection | Sepsis
+faers_ascii_2025q2.zip,DEMO,1830227858,1,44,YR,,,,,
+faers_ascii_2025q2.zip,DEMO,2363968244,1,,,,,,,
+faers_ascii_2025q2.zip,DEMO,2467874412,1,41,YR,,,,,
+faers_ascii_2025q2.zip,DEMO,254115001,1,913,YR,,,,,
+faers_ascii_2025q2.zip,DRUG,1830227858,572,,,572.0,174.0,HYDROXYCHLOROQUINE SULFATE | METHOTREXATE | ALENDRONIC ACID | QUETIAPINE | MYCOPHENOLATE MOFETIL | PREGABALIN,,
+faers_ascii_2025q2.zip,DRUG,2363968244,2504,,,2504.0,30.0,RITUXIMAB | BENDAMUSTINE | BENDAMUSTINE HYDROCHLORIDE | DOXORUBICIN HYDROCHLORIDE | CYCLOPHOSPHAMIDE | DOXORUBICIN,,
+faers_ascii_2025q2.zip,DRUG,2467874412,2071,,,2071.0,10.0,MYCOPHENOLATE MOFETIL | PREDNISOLONE | CYCLOSPORINE | AZATHIOPRINE | DAPSONE | OMALIZUMAB,,
+faers_ascii_2025q2.zip,DRUG,254115001,1,,,1.0,1.0,ENZALUTAMIDE,,
+faers_ascii_2025q2.zip,REAC,1830227858,213,,,,,,213.0,Myositis | Gait inability | Glossodynia | Arthralgia | Rectal haemorrhage | Musculoskeletal pain
+faers_ascii_2025q2.zip,REAC,2363968244,7,,,,,,7.0,Product use issue | Overdose | Off label use | Neutropenia | Death | Product use in unapproved indication
+faers_ascii_2025q2.zip,REAC,2467874412,7,,,,,,6.0,Chronic spontaneous urticaria | Emotional distress | Disease recurrence | Mental disorder | Angioedema | Treatment failure
+faers_ascii_2025q2.zip,REAC,254115001,1,,,,,,1.0,Rash pruritic

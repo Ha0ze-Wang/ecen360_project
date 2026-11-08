@@ -1,0 +1,4 @@
+results/cache/
+results/outlier_flags.csv.gz
+results/*.png
+__pycache__/

@@ -1,0 +1,16 @@
+{
+  "report_ids": {
+    "previous": 1468250,
+    "current": 1468250,
+    "previous_only": 0,
+    "current_only": 0
+  },
+  "analysis_columns_compared": 23,
+  "analysis_input_cells_different": 0,
+  "summary_metrics_different": 0,
+  "result_tables_compared": 13,
+  "result_tables_different": 0,
+  "outlier_flags_different": 0,
+  "tolerance": "rtol=1e-10, atol=1e-12 for computed results; rtol=atol=1e-12 for numeric report inputs",
+  "outcome_indicator_note": "Upstream OUTC indicators preserve missing values; prior indicators used False for missing outcomes. These indicators are not model covariates, and the primary target is compared separately."
+}

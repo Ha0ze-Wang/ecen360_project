@@ -1,5 +1,14 @@
 # FDA AEMS Data Quality and Integration
 
+## Researcher 3 analysis and report
+
+The [Researcher 3 workflow](researcher3/README.md) covers statistical outlier
+detection, outcome by drug role, reaction counts by demographics, and the
+polypharmacy research question. It consumes the validated exports produced by
+the preparation workflow below. See the [report source](ECEN360_FPA_AEMS_Report/report.tex),
+[compiled PDF](ECEN360_FPA_AEMS_Report/report.pdf), and
+[comparison with the earlier analysis](researcher3/Comparison.md).
+
 ## Set up the conda environment
 
 Open a conda-enabled terminal in the repository root, then run:

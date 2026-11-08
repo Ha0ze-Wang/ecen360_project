@@ -37,9 +37,9 @@
 %% For 6-member teams: delete one Researcher line here.
 \addmember{Student Name 1}{Team Lead}{000000000}
 \addmember{Kushal Bhattarai}{Data Engineer}{135007552}
-\addmember{Student Name 3}{Researcher 1}{000000000}
-\addmember{Student Name 4}{Researcher 2}{000000000}
-\addmember{Student Name 5}{Researcher 3}{000000000}
+\addmember{Aruf Maknojiya}{Researcher 1}{133000646}
+\addmember{Vu Le}{Researcher 2}{834002394}
+\addmember{Sina Saberi}{Researcher 3}{334007495}
 \addmember{Jainil Udani}{Researcher 4}{733006658}
 \addmember{Student Name 7}{Researcher 5}{000000000}
 
@@ -182,7 +182,6 @@ for two prediction tasks on surviving report versions.
   distinct nonmissing reaction terms recorded per report. 
   
   **TODO iterate on metric **
-  
 \end{itemize}
 
 Candidate predictors are \texttt{age\_years}, \texttt{sex},
@@ -934,6 +933,8 @@ be interpreted as descriptive associations.
 
 \subsection{Data Cleaning Decisions}
 \label{sec:data:cleaning}
+\paragraph{Researcher 3 statistical screening.} Statistical screens flag 317,585 reports for review without removing or capping primary-analysis values. The row-level flags and decision log are supplied with the Researcher 3 analysis. Exclusions are confined to explicitly labeled sensitivity fits; see Section~\ref{sec:outliers:statistical}.
+
 
 Cleaning was performed in \texttt{pandas} \cite{pandas}, using the bundled FDA specifications and deletion lists \cite{faers_ascii_notes,faers_faq}. 
 
@@ -1547,17 +1548,78 @@ and differences between groups.
 \subsubsection{Outcome by Reporter Type}
 \label{sec:eda:bivariate:outcomereporter}
 
-Compare outcome severity across reporter types. Do physicians report
-more serious events than consumers? Use an appropriate statistical
-test to check whether any observed difference is statistically
-significant.
+
+This analysis examines whether the severity of reported adverse
+drug events differs depending on the type of reporter. Reports
+were grouped by reporter occupation, including consumers,
+physicians, healthcare professionals, pharmacists, and lawyers.
+The percentage of reports involving death or hospitalization
+was calculated for each group using reports with at least one
+valid recorded outcome.
+
+Figure~\ref{fig:outcome_reporter_type} shows the percentage
+of reports involving death or hospitalization across different
+reporter types.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]
+    {figs/outcome_by_reporter_type.png}
+    \caption{Percentage of FDA adverse event reports involving
+    death or hospitalization by reporter type, July 2024--June
+    2025. Percentages are based on reports with a valid
+    recorded outcome.}
+    \label{fig:outcome_reporter_type}
+\end{figure}
+
+The results show differences in recorded outcomes across
+reporter types. Pharmacists had the highest percentage of
+reports involving death or hospitalization at 57.90\%.
+Physicians followed at 50.01\%, while healthcare professionals
+had a rate of 48.50\%. Consumers reported a lower percentage
+of 42.18\%, and lawyers had the lowest percentage at 17.13\%.
+Reports with missing reporter occupations had a rate of
+52.76\%.
+
+A chi-square test of independence was performed to determine
+whether reporter type was associated with recorded outcome.
+The results showed a statistically significant association
+($\chi^2(5) = 8599.74$, $p < 0.001$). Therefore, the null
+hypothesis that reporter type and recorded death-or-
+hospitalization status are independent was rejected.
+
+These findings suggest that the distribution of recorded
+outcomes differs by reporter type. However, the results do
+not establish that reporter occupation causes differences
+in adverse event severity. Different reporter groups may
+encounter different patient populations, medications, and
+medical conditions. In addition, voluntary reporting and
+missing information may introduce bias. Therefore, the
+percentages represent differences among submitted reports
+rather than actual patient risk.
+
+
 
 \subsubsection{Outcome by Drug Role}
 \label{sec:eda:bivariate:outcomedrug}
 
-Compare outcomes for reports where the drug is the primary suspect
-versus reports where it is concomitant. Does the drug's role
-correlate with the severity of the outcome?
+{\emergencystretch=1em
+Method. A report may contain both primary-suspect (PS) and concomitant (C) drugs. Therefore the main comparison uses mutually exclusive PS+C and PS-without-C report groups. Each report contributes once. SS, I and DN can coexist in those groups. Overlapping role-specific summaries are provided separately and must not be treated as independent samples. The role refers to reporter attribution, not established drug causation.
+
+Results. PS+C reports have 135,870 DE/HO outcomes among 267,490 labeled reports (50.79\%), versus 247,516 of 537,049 (46.09\%) for PS without C: a 4.71 percentage-point difference. Missing outcomes affect 117,200 of 384,690 PS+C reports and 546,510 of 1,083,559 PS-without-C reports. Differential outcome availability can bias the comparison.
+
+A two-group chi-square test with Yates correction gives chi-square=1585.23, df=1, p$<$0.001 and Cramer V=0.044. Expected counts exceed 127,000. One C-without-PS report has no DE/HO; it is shown descriptively but excluded from this test because it cannot support a meaningful group comparison. The error bars are 95\% Wilson intervals \cite{r3_wilson}.
+
+Conclusion. Reports listing concomitant drugs alongside a primary suspect have a higher observed DE/HO proportion, but the association is small by Cramer V and unadjusted. Almost every report contains PS, so an independent PS-versus-C comparison is not identifiable here. Severity, medication burden and reporting practices may explain the difference.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/researcher3/drug_role.png}
+\caption{Outcome by Drug Role. Error bars: 95\% Wilson intervals.}
+\end{figure}
+
+\par}
 
 \subsubsection{Outcome by Route of Administration}
 \label{sec:eda:bivariate:outcomeroute}
@@ -1569,9 +1631,23 @@ serious outcomes?
 \subsubsection{Reaction Count by Demographics}
 \label{sec:eda:bivariate:reactioncount}
 
-Explore how the number of reactions per report varies by patient age,
-sex, and reporter type. Are older patients associated with more
-reactions? Does the reporter type affect how many reactions are listed?
+{\emergencystretch=1em
+Method. Compare recorded reaction counts across age bands 0-17, 18-44, 45-64 and 65+, sex, and reporter occupation. Ages are converted using the repository unit factors. Missing groups are shown descriptively and omitted from their respective hypothesis tests. Kruskal-Wallis tests compare rank distributions, with tie correction and Holm adjustment across the three tests \cite{r3_kruskal}. Epsilon-squared is max(0, (H-k+1)/(N-k)); This effect size is reported alongside p-values. Spearman correlation evaluates the age-count trend without assuming linearity.
+
+Results. Mean reaction counts are 3.23, 4.07, 3.63 and 3.26 across the four ascending age bands. Female reports average 3.61 reactions versus 2.99 for male reports. The age, sex and reporter tests all have Holm-adjusted p$<$0.001, but epsilon-squared is only 0.00215, 0.00216 and 0.00303, respectively. Medians are 2 across all observed age and sex groups. These large-sample differences have small rank-based effect sizes.
+
+Age and reaction count have a weak negative Spearman association (rho=-0.0505, N=880,916, p$<$0.001). Thus older patients do not consistently have more listed reactions in this dataset. The 18-44 group has the largest mean. Lawyer reports average 4.73 reactions (N=6,500), pharmacists 2.39 (N=81,564), consumers 3.12 and physicians 3.20. HP is retained as the separate source occupation code; it is not merged into MD or PH.
+
+Conclusion. Reaction counts reflect reporting detail as well as patient experiences. Missing age affects 40.00\% of reports; sex and occupation are also incomplete. Counts include MedDRA terms that may describe circumstances or product-use issues, not just distinct clinical injuries. These are descriptive associations, not demographic effects on biological susceptibility. No pairwise causal claim follows from the omnibus tests.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/researcher3/reaction_demographics.png}
+\caption{Reaction Count by Demographics.}
+\end{figure}
+
+\par}
 
 \subsubsection{Volume Trend and Seasonality}
 \label{sec:eda:bivariate:volumetrend}
@@ -1648,39 +1724,44 @@ the analysis.}
 \subsection{Statistical Outlier Detection}
 \label{sec:outliers:statistical}
 
-\subsubsection{Method}
-\label{sec:outliers:statistical:method}
+{\emergencystretch=1em
+\subsubsection{Method}\label{sec:outliers:statistical:method}
+Method. Screen age in years, total drug entries, suspect drug entries and distinct reactions using values outside Q1 - 1.5 IQR or Q3 + 1.5 IQR; also tabulate 3 IQR flags \cite{r3_nist}. Quantiles use pandas linear interpolation and exclude missing values. These are descriptive screens, not normal-distribution tests. Counts are strongly skewed, so large-count flags need review rather than automatic deletion. Separate age $>$120 flags preserve the upstream review rule.
 
-Flag extreme values one variable at a time. Use statistical rules such as
-interquartile range fences or standardized scores. Describe each rule you
-applied and the threshold you chose. Explain why that rule suits the shape of
-the variable. A rule that assumes a symmetric distribution is a poor fit for a
-heavily skewed one.
+\subsubsection{Results}\label{sec:outliers:statistical:results}
+Results. At least one 1.5 IQR rule flags 317,585 reports (21.63\%). Age has 587,334 unavailable values, which are not classified as outliers. The age upper fence is 117.5 years; all 21 flagged ages also exceed 120. The total-drug and reaction upper fences are 8.5; the suspect-drug fence is 3.5. Per-variable denominators and both thresholds are in outlier\_summary.csv.
 
-State which variables you screened and why you chose those variables.
+Source investigation. Report 246989092 records age=800 and age\_cod=DEC in the original file, giving 8,000 years. This is biologically implausible and is evidence of a source value/unit error, not a conversion bug; the intended age cannot be recovered. Report 238409473 contains 4,113 distinct drug sequence numbers but only 201 distinct raw drug names, and 84 reaction rows representing 70 distinct terms. Its high count is present in the source and is not join inflation. It does not establish 4,113 concurrent medications. The raw\_extreme\_audit.csv file records checks for the top five records in each screened variable.
 
-\subsubsection{Results}
-\label{sec:outliers:statistical:results}
 
-Report how many rows each rule flags and what fraction of the data they
-represent. Show the flagged values in context, for example with a box plot or
-a histogram that marks the cut-off.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/researcher3/outliers.png}
+\caption{IQR screens; full ranges shown on symlog horizontal and log vertical scales.}
+\end{figure}
+\subsubsection{Decision}\label{sec:outliers:statistical:decision}
+Decision. Retain the original records and statistical flags, without capping or deleting the primary descriptive data. Do not invent corrected ages or classify unverified large counts as genuine clinical extremes. A secondary fit excludes all 1.5 IQR flags; a separate complete-demographics fit excludes ages over 120. statistical\_cleaning\_log.csv records zero rows removed and zero values capped in the main analysis. The sensitivity fit cannot estimate the 10+ drug contrast because all those reports exceed the total-drug fence.
 
-Investigate what you flagged. State whether each flagged value is a recording
-error or a genuine extreme case.
 
-\subsubsection{Decision}
-\label{sec:outliers:statistical:decision}
+\begin{table}[H]
+\centering\small
+\caption{Statistical flags. Percentages use observed values per variable; overlapping flags must not be summed.}
+\begin{tabular}{lrrrrr}\toprule
+Variable & IQR factor & Upper fence & Observed & Flagged & Percent \\
+\midrule
+age\_years & 1.5 & 117.5 & 880,916 & 21 & 0.002 \\
+age\_years & 3 & 164 & 880,916 & 17 & 0.002 \\
+n\_drugs & 1.5 & 8.5 & 1,468,250 & 160,527 & 10.933 \\
+n\_drugs & 3 & 13 & 1,468,250 & 80,563 & 5.487 \\
+n\_suspect\_drugs & 1.5 & 3.5 & 1,468,250 & 193,106 & 13.152 \\
+n\_suspect\_drugs & 3 & 5 & 1,468,250 & 92,035 & 6.268 \\
+n\_reactions & 1.5 & 8.5 & 1,468,250 & 88,907 & 6.055 \\
+n\_reactions & 3 & 13 & 1,468,250 & 37,196 & 2.533 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-State what you did with each group of flagged rows. You may keep them, remove
-them, cap them at a threshold, or analyze them separately. Either choice can be
-valid. What matters is that you justify it and record it in your cleaning log
-in Section~\ref{sec:data:cleaning}.
-
-\notebox{An extreme value is
-not automatically an error. An observation is sometimes extreme because it
-carries real information. Establish why a value is extreme before you decide
-what to do with it.}
+\par}
 
 \subsection{Model-Based Outlier Detection}
 \label{sec:outliers:detection}
@@ -1798,23 +1879,46 @@ events each group observes. State this limitation.
 \subsection{Polypharmacy and Risk}
 \label{sec:research:polypharmacy}
 
-\textbf{Research Question:} Are patients taking more drugs at higher
-risk of serious outcomes?
+{\emergencystretch=1em
+All four committed quarterly archives, 2024Q3 through 2025Q2, were analyzed without sampling. From 1,610,006 DEMO rows, the repository rules removed 131 duplicate copies, 5,018 FDA-deleted report versions and 136,607 superseded versions. The result is 1,468,250 unique case/report pairs. The latest version means the latest available in these four files, not necessarily the latest ever filed.
 
-Some reports list one drug. Others list dozens. Investigate whether
-the number of drugs in a report is associated with the severity of
-the outcome. Look at both the total number of drugs and the number
-of suspect drugs specifically.
+The endpoint is recorded death OR hospitalization (DE/HO), matching the draft report. It is observed for 804,540 reports; 383,386 have DE/HO. The remaining 663,710 reports (45.20\%) have no valid outcome and are excluded from outcome rates and models. A zero means other valid outcomes were recorded without DE/HO; it does not mean non-seriousness.
 
-An important consideration: patients taking many drugs may be sicker
-to begin with. A higher serious outcome rate among polypharmacy reports
-may reflect the underlying illness, not the drug interactions. Think
-about how to account for this.
+Drug count is the number of distinct drug\_seq values per surviving report. Suspect count includes PS or SS sequences. It is not a count of unique ingredients, verified concurrent medicines, or all medicines a patient takes. Reaction count is the number of distinct nonmissing MedDRA preferred terms per report. Detail tables are aggregated before joining to DEMO, preventing multiplicative joins.
 
-\notebox{This analysis measures correlation, not causation. A
-higher serious outcome rate among multi-drug reports does not prove
-that the drugs caused the outcome. State this limitation explicitly
-in your conclusion.}
+Question. Are patients taking more drugs at higher risk of serious outcomes? Operationally, this study asks whether reports listing more distinct drug sequence entries have higher recorded DE/HO proportions among outcome-labeled reports. It cannot estimate a patient risk or all-serious-outcome incidence.
+
+Method. Compare total and suspect entry counts in prespecified bands 1, 2-4, 5-9 and 10+. Fit separate binomial logistic models for each count, with 1 as reference, adjusted for age band, sex, reporter occupation, receipt quarter and US versus other/missing reporter country. Missing demographic groups remain explicit categories. Grouped success/failure counts yield the same likelihood as report-level Bernoulli observations sharing those covariates \cite{r3_glm}. Wald confidence intervals assume independent reports and a correctly specified additive logit; they do not incorporate reporting bias.
+
+Three outcome-labeled reports have receipt quarters outside 2024Q3-2025Q2 and are excluded only from adjusted fits. A single zero-suspect report is also excluded from the suspect fit to avoid a separated sparse category. Total-model N=804,537; suspect-model N=804,536. All fits converged, have full-rank design matrices, and finite coefficients and interval endpoints.
+
+Results. DE/HO proportions rise from 44.77\% (1 entry) to 46.15\% (2-4), 49.53\% (5-9) and 57.82\% (10+). For suspect entries the corresponding values are 45.65\%, 48.80\%, 51.60\% and 56.67\%. The 10+ versus 1 total-entry contrast is 13.05 percentage points before adjustment.
+
+Adjusted total-entry odds ratios are 1.038 (95\% CI 1.027-1.049) for 2-4, 1.167 (95\% CI 1.151-1.183) for 5-9 and 1.625 (95\% CI 1.602-1.649) for 10+, each versus 1. For 10+ suspect entries the adjusted odds ratio is 1.705 (95\% CI 1.667-1.745). Odds ratios are not risk ratios, particularly with a common endpoint.
+
+Sensitivity. Excluding all IQR-flagged reports leaves 573,903 eligible labeled reports; the 5-9 versus 1 odds ratio remains 1.125 (95\% CI 1.104-1.147). This band now contains only 5-8 total entries, and the 10+ band is absent. It supports the direction at moderate counts, not robustness of the extreme contrast.
+
+Restricting to observed age, sex and reporter occupation, with age at most 120, leaves 476,752 eligible reports. The 10+ odds ratio is 1.687 (95\% CI 1.656-1.718). Counting only sequence numbers with PS, SS, C or I (excluding DN-only entries) gives a 10+ odds ratio of 1.625 (95\% CI 1.602-1.649). Missing-category adjustment does not repair nonrandom missingness; complete-case results also concern a selected subset.
+
+Answer. Yes, more listed drug entries are associated with higher odds of recorded death/hospitalization within these submitted reports, including after the measured adjustments. This does not show that taking more medicines causes serious outcomes. Underlying illness and indications are not controlled; medication timing and exposure denominators are unavailable. Follow-up case selection, reporting incentives, unresolved cross-case duplicates and selective outcome availability remain limitations. Use this as a signal for further case review, not prescribing advice.
+
+Practical follow-up. Review the high-entry reports and implausible age units with the data engineer. For future work, harmonize product names and active ingredients, distinguish concurrent therapy from historical listings, and obtain clinical severity/indication information. Revisit missing-outcome selection before interpreting any clinical association.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/researcher3/drug_band.png}
+\caption{Polypharmacy and Risk. Error bars: 95\% Wilson intervals.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/researcher3/suspect_band.png}
+\caption{Polypharmacy and Risk. Error bars: 95\% Wilson intervals.}
+\end{figure}
+\noindent Computation uses pandas, NumPy, SciPy, Matplotlib and statsmodels~\cite{pandas,numpy,scipy,matplotlib,statsmodels}; source data are the four quarterly archives~\cite{aemsdata}.
+
+\par}
 
 \subsection{Top Drugs Under Scrutiny}
 \label{sec:research:topdrugs}
@@ -2616,7 +2720,7 @@ was verified.
 \midrule
 Problem Statement & Data Engineer & The text output was read ,and modified for clarity and correctness. \\
 Data Preparation & Data Engineer & The output CSV's were checked against the raw data for column retention, and intended cleaning step. \\
-Section Name & Name & How the output was checked \\
+Researcher 3 midterm sections & Sina Saberi (Codex assistance) & Code and prose generated with Codex; full-data run, raw-source extreme checks, 142 upstream tests and five analysis tests passed. Student review remains required. \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2659,7 +2763,7 @@ your team did.}
   \contrib{sec:problem}{Problem Statement}{Data Engineer}
   \contrib{sec:data}{Data Preparation}{Data Engineer}
   \contrib{sec:eda:univariate:temporalpatterns}{Temporal Patterns}{Team Lead}
-  \contrib{sec:eda:univariate:drugdistribution}{Drug Distribution}{Researcher 3}
+  \contrib{sec:eda:univariate:drugdistribution}{Drug Distribution}{Researcher 2}
   \contrib{sec:eda:univariate:reporterprofile}{Reporter Profile}{Researcher 4}
   \contrib{sec:eda:univariate:reactiondistribution}{Reaction Distribution}{Researcher 2}
   \contrib{sec:eda:univariate:outcomedistribution}{Outcome Distribution}{Researcher 5}
@@ -2667,15 +2771,14 @@ your team did.}
   \contrib{sec:eda:bivariate:outcomereporter}{Outcome by Reporter Type}{Team Lead (charts) and Researcher 2 (tests)}
   \contrib{sec:eda:bivariate:outcomedrug}{Outcome by Drug Role}{Researcher 3}
   \contrib{sec:eda:bivariate:outcomeroute}{Outcome by Route of Administration}{Researcher 4}
-  \contrib{sec:eda:bivariate:reactioncount}{Reaction Count by Demographics}{Researcher 5}
+  \contrib{sec:eda:bivariate:reactioncount}{Reaction Count by Demographics}{Researcher 3}
   \contrib{sec:eda:bivariate:volumetrend}{Volume Trend and Seasonality}{Researcher 1}
   \contrib{sec:eda:bivariate:drugfrequency}{Drug Frequency by Reporter Country}{Researcher 4}
   \contrib{sec:eda:bivariate:missingdata}{Missing Data Patterns}{Data Engineer}
   \contrib{sec:eda:multivariate:correlationmatrix}{Correlation Matrix}{Researcher 1}
   \contrib{sec:eda:multivariate:reporterdrug}{Reporter, Drug, and Outcome Interaction}{Team Lead}
-  \contrib{sec:eda:multivariate:seriousoutcome}{Serious Outcome Drivers}{Researcher 3}
   \contrib{sec:eda:summary}{EDA Summary}{All members}
-  \contrib{sec:outliers:statistical}{Statistical Outlier Detection}{Researcher 2}
+  \contrib{sec:outliers:statistical}{Statistical Outlier Detection}{Researcher 3}
   \contrib{sec:outliers:detection}{Model-Based Outlier Detection}{Researcher 1}
   \contrib{sec:outliers:impact}{Interpretation and Impact}{Researcher 1 and Researcher 2}
   \contrib{sec:research:reporter}{Research question: Reporter Bias}{Team Lead}
