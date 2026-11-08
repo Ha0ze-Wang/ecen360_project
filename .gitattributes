@@ -1,0 +1,2 @@
+# Preserve the exact report.tex bytes supplied in ECEN360_Updated_Report.zip.
+/ECEN360_FPA_AEMS_Report/report.tex -text
