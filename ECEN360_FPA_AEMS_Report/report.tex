@@ -41,7 +41,7 @@
 \addmember{Student Name 4}{Researcher 2}{000000000}
 \addmember{Student Name 5}{Researcher 3}{000000000}
 \addmember{Jainil Udani}{Researcher 4}{733006658}
-\addmember{Student Name 7}{Researcher 5}{000000000}
+\addmember{Harrison Huynh}{Researcher 5}{332006548}
 
 %% --- Draft history --------------------------------------------------------
 %% There are two submissions for this project:
@@ -1538,6 +1538,36 @@ Explore how many drugs are listed per report. What is the typical
 number? How does the distribution look? Are there reports with
 unusually many drugs?
 
+% >>> Harrison Huynh (Researcher 5): midterm EDA, 2 TM
+\subsubsection{Distribution of Indications for Use}
+\label{sec:eda:univariate:indications}
+
+The cleaned \texttt{INDI} table contains 4,144,754 indication records. Of
+these, 1,610,764, 38.86\%, lack an indication term. After excluding
+missing terms and counting each distinct \texttt{primaryid} \texttt{indi\_pt}
+combination only once, 1,082,198 of the 1,468,250 surviving reports, 73.71\%, contain at least one recorded indication. A report may list more
+than one different indication, so category counts need not sum to the total
+number of reports. The procedure uses the cleaned indication table and
+\texttt{pandas} \cite{pandas}. Figures were prepared with Matplotlib.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figs/researcher5_indications_distribution.png}
+  \caption{Top 15 recorded indications for medication use, July 2024 to June
+  2025. Bars count distinct cleaned reports mentioning each indication;
+  they do not count unique patients or drug exposures.}
+  \label{fig:harrison:indications}
+\end{figure}
+
+As shown in Figure~\ref{fig:harrison:indications}, the most commonly recorded
+term is atopic dermatitis (recorded as ``Dermatitis atopic'' with 62,161 reports),
+followed by rheumatoid arthritis (48,580), asthma (41,366), plasma cell
+myeloma (34,913), and Crohn's disease (30,600). Missing indication terms and
+different labels for related diagnoses limit interpretation. These frequencies
+reflect the indications mentioned in spontaneous adverse event reports, not
+disease prevalence or comparative drug safety.
+% <<< End Harrison EDA indication analysis
+
 \subsection{Bivariate Analysis}
 \label{sec:eda:bivariate}
 
@@ -1618,9 +1648,32 @@ can help show these patterns.
 \subsubsection{Serious Outcome Drivers}
 \label{sec:eda:multivariate:seriousoutcome}
 
-Explore which combinations of variables are associated with serious
-outcomes. For example, do certain drug and demographic combinations
-show higher rates of death or hospitalization than others?
+% >>> Harrison Huynh (Researcher 5): midterm multivariate EDA, 2 TM
+This analysis explores how drug type, age, sex, and reporter occupation relate to serious outcomes, such as death or hospitalization.  The report-level field \texttt{target\_DE\_HO} equals 1 when death, DE, or hospitalization, HO, is recorded, 0 when another valid outcome is recorded without either code, and missing when no valid outcome is recorded. It does not classify all other serious outcomes. We divided ages into 0 - 17, 18 - 39, 40 - 64, and 65+ years, and grouped reports by age, sex, and occupation. Percentages use only reports with a known target and usable demographic/occupation data; groups below 100 reports are suppressed in the heatmap.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figs/researcher5_serious_outcome_drivers.png}
+  \caption{Percentage of  reports containing a recorded death
+  or hospitalization, stratified by age group, recorded sex, and reporter
+  occupation. Each cell displays its sample size. Cells with fewer than 100
+  reports are suppressed.}
+  \label{fig:harrison:seriousdrivers}
+\end{figure}
+
+Of 1,468,250 cleaned reports, 476,753, 32.47\%, had the fields required
+for this complete-case analysis. Figure~\ref{fig:harrison:seriousdrivers}
+shows higher DE/HO percentages in many older age groups and across several
+health-professional reporter categories. The largest displayed proportion
+was 66.86\%, 6,967/10,420, among male patients aged 65+ reported by
+pharmacists, compared with 59.74\%, 5,709/9,556, for similarly aged
+female patients reported by pharmacists. Among consumer reports concerning
+females, the proportion rose from 30.11\% at ages 18 - 39 to 47.60\% at
+ages 65+. These are reporting associations, not causal  or
+estimates of a patient's risk. Exclusion of 67.53\% of cleaned reports
+because of incomplete fields may affect representativeness.
+% <<< End Harrison multivariate EDA
+
 
 \subsection{EDA Summary}
 \label{sec:eda:summary}
@@ -1855,40 +1908,267 @@ reach the FDA?
 
 \textbf{Research Question:} How much can we trust this dataset?
 
-What are the systematic data quality problems in this dataset, and how
-much do they change your team's answers? Go back to the quality issues
-you identified in Section~\ref{sec:data:quality} and measure their
-impact.
+% >>> Harrison Huynh (Researcher 5): midterm research question, 5 TM
+Of 804,540 reports with an outcome code, 274,931 (34.17\%) lacked
+usable age; among the 663,710 reports without an outcome code,
+312,403 (47.07\%) lacked age. The difference was 12.90 percentage
+points (Figure~\ref{fig:harrison:missingnesstest}). The 999-shuffle
+permutation test returned $p=0.001$, the smallest value resolvable
+with this many shuffles. The missing-age status and outcome-code
+availability are associated in this dataset. The test does not
+identify the cause of missingness.
 
-For each major quality issue, compute your team's key metrics with and
-without the affected rows. Present the differences in a sensitivity
-table. Pay special attention to the reports with no recorded outcome.
-Do your findings change if you include or exclude them?
+Table~\ref{tab:harrison:sensitivity}
+shows how data selection changes the two team measures. The reference
+DE/HO percentage is 47.653\% among the 804,540 reports with a
+recorded outcome. If all 663,710 unknown outcomes are incorrectly
+assumed to be zero, the reported percentage falls to 26.112\%, a
+21.541\%  change. Restricting
+the data to reports with known age and sex, an event date, or weight
+also changes the estimates. For example, among reports with weight,
+the average reaction count rises from 3.254 to 4.659.
 
-Also check whether data quality has changed across the quarters in
-your dataset. For example, has the rate of missing values or the
-distribution of reporter types shifted?
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Sensitivity of the team's report level summaries to
+missing or questionable data. Changes are against the first row.
+DE/HO percentages exclude unknown outcomes except in the explicitly
+hypothetical second row.}
+\label{tab:harrison:sensitivity}
+\begin{tabular}{@{}p{5.0cm}r r r r@{}}
+\toprule
+\textbf{Included reports} & \textbf{Reports} & \textbf{Known outcomes} & \textbf{DE/HO (\%)} & \textbf{Mean reactions} \\
+\midrule
+All cleaned reports (reference) & 1,468,250 & 804,540 & 47.653 & 3.254 \\
+All. Unknown outcomes assumed zero (hypothetical)& 1,468,250 & 804,540 & 26.112 & 3.254 \\
+Valid age and sex & 843,305 & 506,856 & 50.330 & 3.585 \\
+Event date recorded & 634,316 & 387,625 & 50.413 & 3.835 \\
+Weight recorded & 249,048 & 168,658 & 51.556 & 4.659 \\
+Exclude valid late report dates & 1,417,370 & & $\approx47.71$ & $\approx3.27$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}\footnotesize
+\emph{Notes:} Compared with the reference, DE/HO percentages shift by
+$-21.541$, $+2.677$, $+2.761$, and $+3.903$ percentage points for
+rows 2 - 5. The date exclusion row is approximate. The earlier
+sensitivity run excluded 50,881 flagged dates, then one implausible
+reporting year, 2925, was cleared from the date comparison. There are
+50,880 comparable late dates and 1,417,370 retained reports.
+\end{minipage}
+\end{table}
 
-Write a clear verdict: do the data quality issues change your main
-findings, or are your findings robust to them?
+The original report date audit found 50,881 late date flags. After
+setting the implausible year 2925 to missing for date comparisons
+only, 1,468,249 reports had comparable valid dates and 50,880 had a
+reporting date later than FDA receipt. No report was removed solely
+because of that invalid date. Excluding these late date reports had a
+much smaller effect on the two measures than changing the treatment
+of unknown outcomes. The pipeline had already cleared invalid weight
+cells and removed superseded and FDA deleted reports, so the current
+cleaned view cannot by itself quantify what the discarded versions
+would have contributed before cleaning.
+
+I used each report's \texttt{fda\_dt}, receive date, which may not equal the quarter of the extract file
+that contained a later case version. Table~\ref{tab:harrison:quarterquality}
+shows the trends. Missing outcome codes decreased from 47.48\% in
+2024 Q3 to 43.46\% in 2025 Q2, while missing sex increased from
+17.32\% to 21.46\%. The share of consumer reported cases decreased
+from 46.49\% to 38.94\%. These measures do not all move in the
+same direction.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Report completeness and reporter mix by FDA receive date
+quarter, percent of reports within each quarter.}
+\label{tab:harrison:quarterquality}
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+\textbf{Quarter} & \textbf{Reports} & \textbf{Age NA} & \textbf{Outcome NA} & \textbf{Sex NA} & \textbf{Consumer} & \textbf{Physician} \\
+\midrule
+2024 Q3 & 351,760 & 41.49 & 47.48 & 17.32 & 46.49 & 22.75 \\
+2024 Q4 & 359,970 & 39.58 & 45.54 & 20.45 & 40.19 & 24.32 \\
+2025 Q1 & 363,614 & 39.32 & 44.55 & 20.65 & 41.78 & 21.76 \\
+2025 Q2 & 392,899 & 39.69 & 43.46 & 21.46 & 38.94 & 20.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.80\linewidth]{figs/researcher5_quarterly_quality.png}
+    \caption{Missing age, outcome codes, and sex across the four
+    FDA receive-date quarters.}
+    \label{fig:harrison:quarterquality}
+\end{figure}
+
+The four receive date quarters include 1,468,243 reports. Seven
+surviving reports have valid FDA receipt dates before July 2024, September 2023 - June 2024, and are excluded only from the
+quarterly comparison. They remain part of the full cleaned view.
+This does not by itself make their dates incorrect.
+
+The data pass technical join
+validation, but our findings are not fully robust to data quality
+choices. The treatment of unknown outcomes changes the apparent
+DE/HO percentage substantially, and complete case selection also
+changes reaction count summaries. In contrast, excluding records with
+late report dates changes the overall measures only slightly. The
+quarterly analysis shows better outcome-code coverage but worse sex
+coverage over time. These are submitted, potentially incomplete
+reports, so neither report percentages nor associations estimate
+population adverse event risk or establish drug causation
+\cite{faers_ascii_notes,faers_faq}. The sensitivity scenarios are
+selection comparisons rather than causal corrections, and the
+pre-cleaning outcome distribution was not reconstructed.
+% <<< End Harrison Data Trust
 
 \subsection{Demographic Patterns}
 \label{sec:research:demographics}
 
 \textbf{Research Question:} Do adverse event patterns differ by patient
 age and sex?
+% >>> Harrison Huynh (Researcher 5): Task 1 research question, 5 TM
+I expected different age groups to have different
+recorded reactions and outcomes. I also expected some differences
+between female and male reports, partly because their medication
+use and reporting patterns may differ.
 
-Investigate how the types and severity of adverse events vary across
-age groups and between sexes. Do older patients report different
-reactions than younger patients? Are certain outcomes more common
-in one sex?
+I used 843,305 reports with valid age, 0 - 120 years,
+and recorded sex F or M. Patients were divided into six age groups:
+0 - 17, 18 - 29, 30 - 44, 45 - 59, 60 - 74, and 75+ years. I first compared
+the age composition of male and female reports. I then used the
+cleaned \texttt{REAC} table to count each reaction term once per
+distinct report and calculated percentages within each age sex group.
+A report could contain several different reactions. Finally, I
+compared the share with recorded death or hospitalization among
+reports with a known outcome code. A coded zero means another valid
+outcome was recorded without DE or HO, not that the report was
+clinically non-serious. Missing outcome codes were excluded from that
+percentage, rather than counted as negative outcomes.
 
-Compute age-group-specific rates rather than raw counts, because
-different age groups may have different reporting volumes.
+For testing, I shuffled sex labels 999 times to compare age group
+composition. The statistic was the largest absolute difference in
+age group share between female and male reports. To test the
+outcome comparison more directly, I shuffled the DE/HO labels within each age group 499 times. Its statistic was the largest
+absolute female - male percentage difference in DE/HO across the six
+age groups. This second test keeps the age group sizes and the
+number of female and male reports fixed.
 
-An important consideration: age and sex may affect which drugs patients
-take. Differences in adverse event patterns by demographics may
-reflect differences in prescribing, not differences in drug response.
+Both sexes had the largest share of reports
+in the 60 - 74 group, 30.10\% of female reports and 31.88\% of male
+reports. The largest female - male composition difference was 4.38
+percentage points at ages 0 - 17, 6.13\% among female reports versus
+10.51\% among male reports. The 999 shuffle permutation test
+returned $p=0.001$, its minimum possible value at this simulation
+resolution. These are percentages of reports within each sex, not
+rates of adverse events among medication users.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.76\linewidth]{figs/researcher5_age_sex_distribution.png}
+    \caption{Age composition of the 843,305 reports with valid age and
+    sex, shown as percentages within female and male reports.}
+    \label{fig:harrison:agesex}
+\end{figure}
+
+Of the 843,305 reports with valid
+age and sex, 506,856 also had a known DE/HO indicator. The percentage
+with a DE or HO code varies by both age and sex, as shown in
+Table~\ref{tab:harrison:dehoage} and
+Figure~\ref{fig:harrison:dehoage}. Male reports had the higher
+percentage in each adult age group; female reports had a higher
+percentage in the 0 - 17 group. Among patients aged 75+, the
+percentages were 58.01\% for female reports and 63.58\% for male
+reports. These percentages are conditional on an outcome code
+being recorded; they are not incidence rates.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Reports with recorded death or hospitalization among reports
+with known outcomes, by patient age and sex.}
+\label{tab:harrison:dehoage}
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+\textbf{Age} & \textbf{Female n} & \textbf{Female DE/HO (\%)} & \textbf{Male n} & \textbf{Male DE/HO (\%)} \\
+\midrule
+0 - 17& 14,456 & 52.10 & 16,476 & 48.41 \\
+18 - 29& 20,410 & 40.15 & 14,565 & 47.46 \\
+30 - 44& 46,356 & 41.48 & 26,979 & 47.69 \\
+45 - 59& 62,981 & 43.86 & 43,766 & 50.19 \\
+60--74 & 85,229 & 47.82 & 75,505 & 54.64 \\
+75+ & 51,612 & 58.01 & 48,521 & 63.58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.83\linewidth]{figs/researcher5_deho_by_age_sex.png}
+    \caption{Share of outcome-coded reports with death or hospitalization,
+    by age group and recorded sex.}
+    \label{fig:harrison:dehoage}
+\end{figure}
+
+The largest female - male DE/HO difference was 7.31 percentage points
+at ages 18 - 29: 40.15\% of female outcome-coded reports compared
+with 47.46\% of male reports. The 499 shuffle, within age group
+permutation test returned $p=0.002$, its minimum resolvable value.
+This gives evidence of a relationship between sex and recorded DE/HO
+percentages after preserving the age groups, but it does not account
+for medication choice, underlying health conditions, or reporting
+practices.
+
+In the cleaned \texttt{REAC} data, the ten most
+frequent terms for reports with known age and sex included ``Off
+label use'' (75,845 distinct reports), ``Drug ineffective'' (46,042),
+``Fatigue'' (36,387), ``Nausea'' (33,585), ``Diarrhoea'' (32,811),
+``Pruritus'' (29,033), ``Death'' (28,218), ``Product dose omission
+issue'' (27,371), ``Headache'' (25,412), and ``Dyspnoea'' (24,440).
+Each term was counted only once per report; a report may list
+multiple terms. The corresponding heatmap compares percentages
+within each age--sex group, not raw counts.
+
+% This is generated by the Task 1 Jupyter notebook. Copy the actual image
+% from Images/ to ECEN360_FPA_AEMS_Report/figs/ before submission.
+\IfFileExists{figs/researcher5_reactions_by_age_sex.png}{%
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figs/researcher5_reactions_by_age_sex.png}
+    \caption{Within group percentages of the ten most common recorded
+    reaction terms, shown separately for female and male reports.}
+    \label{fig:harrison:reactionage}
+\end{figure}
+}{%
+\par\noindent\emph{Figure to add: copy
+\texttt{researcher5\_reactions\_by\_age\_sex.png} from the notebook's
+\texttt{Images} folder into this report's \texttt{figs} folder.}\par
+}
+
+The list includes both clinical symptoms and terms about medication use or reporting. These should
+not all be interpreted as symptoms, and a reaction term such as
+``Death'' is not the same variable as the OUTC DE/HO indicator.
+The summary counts alone do not quantify every pairwise age sex
+reaction difference. The heatmap shows these contrasts.
+
+The age sex groups differ in
+their composition, reaction term profiles, and recorded DE/HO
+percentages. The association in recorded outcomes remains visible
+when comparing sexes within age groups. However, 336,449 of the
+843,305 age and sex eligible reports had no usable DE/HO indicator,
+so outcome percentages represent only the subset with recorded
+outcomes. Different age and sex groups may also receive different
+drugs, which could explain some of the observed patterns. FDA
+spontaneous reports do not provide denominators for all exposed
+patients and do not establish causation or individual risk
+\cite{faers_ascii_notes,faers_faq}.
+% <<< End Harrison Demographic Patterns
+
+
 
 \subsection{Geographic Reporting Patterns}
 \label{sec:research:geography}
@@ -2662,27 +2942,29 @@ your team did.}
   \contrib{sec:eda:univariate:drugdistribution}{Drug Distribution}{Researcher 3}
   \contrib{sec:eda:univariate:reporterprofile}{Reporter Profile}{Researcher 4}
   \contrib{sec:eda:univariate:reactiondistribution}{Reaction Distribution}{Researcher 2}
-  \contrib{sec:eda:univariate:outcomedistribution}{Outcome Distribution}{Researcher 5}
+  \contrib{sec:eda:univariate:outcomedistribution}{Outcome Distribution}{Owner to confirm}
   \contrib{sec:eda:univariate:polypharmacyoverview}{Polypharmacy Overview}{Data Engineer}
   \contrib{sec:eda:bivariate:outcomereporter}{Outcome by Reporter Type}{Team Lead (charts) and Researcher 2 (tests)}
   \contrib{sec:eda:bivariate:outcomedrug}{Outcome by Drug Role}{Researcher 3}
   \contrib{sec:eda:bivariate:outcomeroute}{Outcome by Route of Administration}{Researcher 4}
-  \contrib{sec:eda:bivariate:reactioncount}{Reaction Count by Demographics}{Researcher 5}
+  \contrib{sec:eda:bivariate:reactioncount}{Reaction Count by Demographics}{Owner to confirm}
   \contrib{sec:eda:bivariate:volumetrend}{Volume Trend and Seasonality}{Researcher 1}
   \contrib{sec:eda:bivariate:drugfrequency}{Drug Frequency by Reporter Country}{Researcher 4}
   \contrib{sec:eda:bivariate:missingdata}{Missing Data Patterns}{Data Engineer}
   \contrib{sec:eda:multivariate:correlationmatrix}{Correlation Matrix}{Researcher 1}
   \contrib{sec:eda:multivariate:reporterdrug}{Reporter, Drug, and Outcome Interaction}{Team Lead}
-  \contrib{sec:eda:multivariate:seriousoutcome}{Serious Outcome Drivers}{Researcher 3}
+  \contrib{sec:eda:multivariate:seriousoutcome}{Serious Outcome Drivers}{Harrison Huynh (Researcher 5) (Was Original Researcher 3)}
   \contrib{sec:eda:summary}{EDA Summary}{All members}
   \contrib{sec:outliers:statistical}{Statistical Outlier Detection}{Researcher 2}
   \contrib{sec:outliers:detection}{Model-Based Outlier Detection}{Researcher 1}
   \contrib{sec:outliers:impact}{Interpretation and Impact}{Researcher 1 and Researcher 2}
   \contrib{sec:research:reporter}{Research question: Reporter Bias}{Team Lead}
   \contrib{sec:research:polypharmacy}{Research question: Polypharmacy and Risk}{Researcher 3}
-  \contrib{sec:research:topdrugs}{Research question: Top Drugs Under Scrutiny}{Researcher 5}
+  \contrib{sec:research:topdrugs}{Research question: Top Drugs Under Scrutiny}{Owner to confirm}
   \contrib{sec:research:delay}{Research question: Reporting Delay}{Researcher 4}
-  \contrib{sec:research:demographics}{Research question: Demographic Patterns}{Researcher 5}
+  \contrib{sec:eda:univariate:indications}{Distribution of Indications for Use}{Harrison Huynh (Researcher 5)}
+  \contrib{sec:research:trust}{Research question: Data Trust}{Harrison Huynh (Researcher 5)}
+  \contrib{sec:research:demographics}{Research question: Demographic Patterns}{Harrison Huynh (Researcher 5)}
 \end{contributions}
 
 \subsubsection{Final}
