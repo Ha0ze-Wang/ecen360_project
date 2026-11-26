@@ -2149,189 +2149,412 @@ Section~\ref{sec:research}?
 \section{Classification}
 \label{sec:classification}
 
-\textit{Purpose: This section presents your classification models.
-Define your classification task, build and evaluate your models, and
-interpret the results. For example, you might predict whether a report
-describes a serious outcome (death or hospitalization) using patient
-demographics and drug information.}
-
-\textit{Deliverable: Approximately 4--6 pages per model, plus 2 pages of
-shared material. Include your task
-definition, feature selection, baseline model, trained models,
-evaluation metrics, feature importance, error analysis, and a
-discussion of the practical cost of errors.}
-
-\medskip
-Train at least two models. Start with a simpler, interpretable model
-(for example, logistic regression or a decision tree \cite{cart}). Then
-train a more complex model (for example, random forest
-\cite{randomforest}, gradient-boosted trees \cite{gradientboosting}, or a
-neural network).
-
-
-\notebox{The subsections up to Baseline Model describe the task and are written
-once. Add one subsection for each model your team builds, named with its number
-and its algorithm, for example \texttt{Model 2 - XGBoost}. Every model uses the same
-split, so the scores can be compared. A model may use a different set of
-features. State which features it used in its own subsection.
-
-If your team defines more than one classification task, copy this whole section and
-rename the labels in the copy.}
-\medskip
+This section defines a supervised classification task on the cleaned and
+integrated AEMS reports and evaluates a majority-class baseline alongside
+\textbf{Model 1 - K-Nearest Neighbors (KNN)}~\cite{knn,eslknn}. Additional
+team models (such as XGBoost or Random Forest) can be evaluated on the exact
+same chronological split and primary metric for direct comparison in
+Table~\ref{tab:classification:comparison}.
 
 \subsection{Task Definition}
 \label{sec:classification:task}
 
-Define your classification task. State the target variable and the
-evaluation metric you chose. Justify why this metric is appropriate
-for your task. Compute the base rate in your dataset and explain what
-score a naive model would achieve.
+The classification objective is to predict \texttt{target\_DE\_HO} for each
+surviving AEMS report using only leakage-free patient demographics, drug-regimen
+summaries, and report metadata:
+\begin{itemize}
+  \item \textbf{Positive class (\texttt{target\_DE\_HO = 1}):} Death
+        (\texttt{DE}) or Hospitalization (\texttt{HO}) is recorded in the
+        report's \texttt{OUTC} records.
+  \item \textbf{Negative class (\texttt{target\_DE\_HO = 0}):} At least one
+        other valid outcome code (\texttt{LT}, \texttt{DS}, \texttt{CA},
+        \texttt{RI}, or \texttt{OT}) is recorded without \texttt{DE} or
+        \texttt{HO}. Importantly, \texttt{0} does not guarantee clinical
+        non-seriousness, as life-threatening events, disability, and congenital
+        anomalies may still occur without recorded death or
+        hospitalization~\cite{medwatch_instructions}.
+  \item \textbf{Missing-outcome handling:} Of the 1,468,250 retained reports in
+        \texttt{REPORT\_ANALYSIS}, exactly 663,710 reports (45.20\%) have no
+        valid outcome entry and carry a missing \texttt{target\_DE\_HO}. We
+        exclude these unlabeled reports from supervised training and evaluation
+        rather than coding them as \texttt{0} (which would conflate missing
+        documentation with non-\texttt{DE/HO} outcomes) or inventing an
+        artificial third class for an administrative reporting gap. This leaves
+        \textbf{804,540} outcome-labeled reports.
+\end{itemize}
+
+\noindent\textbf{Base rate and evaluation metric:} Across the 804,540 modeled
+reports, 383,386 are positive (\textbf{47.65\%} base rate) and 421,154 are
+negative (\textbf{52.35\%}). We select \textbf{ROC-AUC}~\cite{roc} as the
+primary evaluation metric because the class distribution is nearly balanced and
+safety analysts use continuous predicted probabilities $P(\text{DE/HO})$ to
+prioritize reports across varying review-capacity thresholds. We also report
+\textbf{PR-AUC} (Average Precision), \textbf{Accuracy}, \textbf{F1},
+\textbf{Precision}, \textbf{Recall}, and \textbf{Brier score} at the standard
+0.50 probability cutoff. A naive majority-class model predicting \texttt{0} for
+every report achieves \textbf{ROC-AUC = 0.5000}, \textbf{F1 = 0.0000}, and
+test-set accuracy equal to the negative-class share (\textbf{53.47\%}).
 
 \subsection{Train/Test Split Strategy}
 \label{sec:classification:split}
 
-Describe how you split the data into training and test sets. Because
-this dataset is ordered by time (using the FDA receive date), you
-should use a time-based split. Train on older reports and test on
-newer reports. Explain why a random split would be a problem for
-time-ordered data.
+Because AEMS reports arrive sequentially by FDA receive date
+(\texttt{fda\_dt}), a random train/test split would mix reports from the same
+quarter across training and testing, leaking temporal reporting shifts, seasonal
+submission waves, and newly marketed drug profiles into evaluation. We therefore
+use a strict \textbf{chronological split} ordered by \texttt{fda\_dt} (all
+804,540 labeled reports have a complete \texttt{fda\_dt}; 0 rows were excluded
+for missing dates):
+\begin{itemize}
+  \item \textbf{Training set (\texttt{fda\_dt < 2025-01-01}):} 380,781 reports
+        (2024 Q3--Q4 plus three earlier-dated records; 47.33\% of labeled
+        reports; 48.01\% positive).
+  \item \textbf{Chronological validation set (\texttt{2025-01-01} to
+        \texttt{2025-03-31}):} 201,630 reports (2025 Q1; 25.06\% of labeled
+        reports; 48.21\% positive), used exclusively for hyperparameter tuning.
+  \item \textbf{Refit training set (\texttt{fda\_dt < 2025-04-01}):} 582,411
+        reports (72.39\% of labeled reports; 48.08\% positive), combining
+        Train and Validation once hyperparameters are locked.
+  \item \textbf{Held-out test set (\texttt{fda\_dt >= 2025-04-01}):} 222,129
+        reports (2025 Q2; 27.61\% of labeled reports; 46.53\% positive),
+        evaluated once after model selection.
+\end{itemize}
 
-Document the cutoff date you chose, the number of rows in each set,
-and the class balance in each set.
-
-\notebox{The AEMS
-tables contain information that describes the same event from
-different angles. Some fields are essentially the target variable
-expressed in a different form. For example, if your target involves
-the outcome severity, then using reaction terms that describe the
-same severity (such as a reaction term that means the patient died)
-creates a \textbf{circular feature}, not a predictive one. Similarly,
-the medical indication (INDI table) may capture the severity of the
-underlying disease rather than the drug's effect, making it a
-confound rather than a useful predictor. Your model should use only
-features that provide genuinely new information for the prediction,
-not features that restate the answer or capture the underlying
-condition. Document your reasoning for each feature you include or
-exclude.}
-
-\notebox{Not all
-reports have an outcome recorded. A large fraction of the main table
-has no entry in the outcome table. You must decide how to handle
-these reports: exclude them from the classification task, treat them
-as a separate class, or code them as non-serious. Each choice affects
-your results. Document and justify your decision.}
+\begin{table}[H]
+\centering\small
+\caption{Chronological train, validation, and held-out test split summary.}
+\label{tab:classification:split}
+\begin{tabular}{@{} l l l r r r r @{}}
+\toprule
+\textbf{Split} & \textbf{Min \texttt{fda\_dt}} & \textbf{Max \texttt{fda\_dt}} & \textbf{Reports} & \textbf{Share (\%)} & \textbf{DE/HO (1)} & \textbf{Pos. Rate (\%)} \\
+\midrule
+Train ($\le$2024Q4)     & 2023-09-21 & 2024-12-31 & 380,781 & 47.33 & 182,814 & 48.01 \\
+Validation (2025Q1)     & 2025-01-01 & 2025-03-31 & 201,630 & 25.06 &  97,209 & 48.21 \\
+Train+Val ($\le$2025Q1) & 2023-09-21 & 2025-03-31 & 582,411 & 72.39 & 280,023 & 48.08 \\
+Test (2025Q2)           & 2025-04-01 & 2025-06-30 & 222,129 & 27.61 & 103,363 & 46.53 \\
+\midrule
+All Labeled             & 2023-09-21 & 2025-06-30 & 804,540 & 100.00 & 383,386 & 47.65 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Feature Selection}
 \label{sec:classification:features}
 
-\textit{Deliverable: A feature table. Every feature gets one row with:
-feature name, category, data type, and a confirmation that it provides
-genuinely new information (not a restatement of the target).}
+Following Section~\ref{sec:problem:objectives}, predictors are restricted to the
+12 non-circular attributes spanning patient demographics, drug-regimen
+summaries, and report metadata (Table~\ref{tab:classification:features}). All
+outcome-derived fields (\texttt{outc\_*}, \texttt{n\_outcome\_rows},
+\texttt{n\_outcomes}, \texttt{outcome\_codes}, \texttt{target\_DE\_HO}),
+identifiers (\texttt{primaryid}, \texttt{caseid}), the duplicate audit count
+(\texttt{n\_route\_rows}), and \texttt{rept\_cod} (whose 15-day expedited rules
+explicitly depend on seriousness) are excluded. Reaction terms (\texttt{REAC.pt},
+which can restate fatal or inpatient events) and indications
+(\texttt{INDI.indi\_pt}, which confound underlying disease severity) are
+likewise excluded.
 
-List every feature your team uses for this task. Group them by category (for
-example, patient demographics, drug attributes, report metadata,
-engineered features). For each feature, confirm that it is not
-circular with the target.
-
-If a model uses only some of these features, say which ones in that
-model's own subsection.
+\begin{table}[H]
+\centering\footnotesize
+\caption{Leakage-free feature set used for KNN classification.}
+\label{tab:classification:features}
+\begin{tabular}{@{} p{2.9cm} p{2.4cm} p{3.8cm} p{5.4cm} @{}}
+\toprule
+\textbf{Feature} & \textbf{Category} & \textbf{Type \& Encoding} & \textbf{Non-Circularity Confirmation} \\
+\midrule
+\texttt{age\_years} & Demographics & Float; clipped $[0,120]$, median-imputed, missing flag & Patient age at event; does not record outcome. \\
+\texttt{age\_grp} & Demographics & Categorical; one-hot + Missing & FDA age stratum (\texttt{N, I, C, T, A, E}); baseline demographic. \\
+\texttt{sex} & Demographics & Categorical; one-hot (\texttt{F, M, Missing}) & Baseline patient sex; independent of outcome coding. \\
+\texttt{wt\_kg} (\texttt{wt}+\texttt{wt\_cod}) & Demographics & Float; converted to kg, clipped $[0.1\%,99.9\%]$, missing flag & Physical baseline weight; does not encode outcome. \\
+\texttt{n\_drugs} & Drug Profile & Int; $\log(1+x)$ + scaled & Distinct \texttt{drug\_seq} entries; regimen breadth, not outcome. \\
+\texttt{n\_suspect\_drugs} & Drug Profile & Int; $\log(1+x)$ + scaled & Distinct \texttt{PS}/\texttt{SS} entries; reporter attribution, not outcome. \\
+\texttt{n\_drug\_rows} & Drug Profile & Int; $\log(1+x)$ + scaled & Source \texttt{DRUG} row count; regimen detail, not outcome. \\
+\texttt{n\_route\_codes} & Drug Profile & Int; $\log(1+x)$ + scaled & Distinct administration routes; delivery complexity, not outcome. \\
+\texttt{route\_codes} & Drug Profile & Tuple; multi-hot (top 15 exact tokens + Other + Missing) & Administration pathways (e.g., Oral, IV); delivery route, not outcome. \\
+\texttt{occp\_cod} & Report Metadata & Categorical; one-hot (\texttt{CN, MD, HP, PH, LW, Missing}) & Reporter occupation; identifies submitter, not clinical outcome. \\
+\texttt{reporter\_country} & Report Metadata & Categorical; one-hot (top 15 + Other + Missing) & Country of reporter; geographic origin, not outcome. \\
+\texttt{rpsr\_codes} & Report Metadata & Tuple; multi-hot (\texttt{HP, CSM, FGN} + Other + Missing) & Report source channel from \texttt{RPSR}; administrative metadata. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Baseline Model}
 \label{sec:classification:baseline}
 
-Build the simplest possible model. For example, a model that always
-predicts the majority class. Report its score on your chosen metric.
-Compare every model you build after this against the
-baseline.
+The baseline model is a majority-class \texttt{DummyClassifier(strategy="most\_frequent")}
+implemented in \texttt{scikit-learn}~\cite{scikit-learn}, which predicts
+\texttt{0} (the 51.99\% training majority class) for every report. On the
+chronological 2025 Q1 validation set, it achieves \textbf{ROC-AUC = 0.5000},
+\textbf{PR-AUC = 0.4821}, \textbf{Accuracy = 51.79\%}, and \textbf{F1 = 0.0000}.
+On the held-out 2025 Q2 test set, it achieves \textbf{ROC-AUC = 0.5000},
+\textbf{PR-AUC = 0.4653}, \textbf{Accuracy = 53.47\%}, and \textbf{F1 = 0.0000}.
 
-\subsection{Model 1 - Logistic Regression}
+\subsection{Model 1 - K-Nearest Neighbors}
 \label{sec:classification:model1}
 
 \subsubsection{Model Training}
 \label{sec:classification:training}
 
-Describe this model. Document:
-\begin{itemize}
-  \item The type of model and why you chose it.
-  \item How you preprocessed the features.
-  \item Which hyperparameters you tuned and how. Because this data is
-        ordered by time, your validation strategy must respect the time
-        order.
-  \item The training score and the validation score.
-\end{itemize}
+\noindent\textbf{Algorithm choice and preprocessing:} We trained an exact
+Euclidean \textbf{K-Nearest Neighbors (KNN)} classifier
+(\texttt{NearestNeighbors(algorithm="brute", metric="euclidean")} in
+\texttt{scikit-learn}~\cite{knn,eslknn,scikit-learn}). KNN is non-parametric
+and classifies each report by the outcome rate among its $k$ most similar
+historical reports in standardized feature space, making it well suited to
+capture local interactions across country, reporter role, route of
+administration, age, and polypharmacy without assuming global linearity. All
+preprocessing statistics---age bounds $[0, 120]$, weight $[0.1\%, 99.9\%]$
+clipping quantiles, imputation medians, top-15 country and exact-token route
+vocabularies, \texttt{rpsr\_codes} tokens, and \texttt{StandardScaler}
+parameters---were fit strictly on training rows and applied without modification
+to validation and test rows. Skewed count columns received $\log(1+x)$
+transformation so extreme sequence counts (up to 4,113) do not distort
+Euclidean distances.
+
+\noindent\textbf{Time-respecting hyperparameter tuning:} Using the
+chronological 2025 Q1 validation split ($N = 201,630$), we evaluated a grid of
+$k \in \{5, 11, 21, 35, 51, 75, 101, 151\}$, neighbor weighting
+(\texttt{uniform} vs.\ inverse-distance $1/d$), and feature scaling
+(\texttt{continuous\_only} vs.\ \texttt{all\_features} standardization). As
+shown in Figure~\ref{fig:classification:tuning}, \texttt{uniform} weighting
+consistently outperforms \texttt{distance} weighting (e.g., 0.6652 vs.\ 0.6481
+ROC-AUC at $k=75$): because tabular AEMS reports contain many exact categorical
+and count ties, $1/d$ weighting places near-infinite weight on zero-distance
+exact matches, overfitting local label noise. Standardizing all encoded
+features with \textbf{$k = 75$ and \texttt{uniform} voting} achieved the
+highest validation \textbf{ROC-AUC = 0.6652} (PR-AUC = 0.6424, Accuracy =
+61.78\%, F1 = 0.5725).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/vu/knn_k_tuning_curve.png}
+\caption{Chronological validation ROC-AUC and Accuracy across $k$, neighbor weighting, and feature scaling on 2025 Q1 ($N = 201,630$).}
+\label{fig:classification:tuning}
+\end{figure}
+
+\noindent\textbf{Training vs.\ validation scores:} After refitting the
+$k=75$, \texttt{uniform} model on all pre-2025 Q2 reports ($N = 582,411$),
+in-sample evaluation on a deterministic 50,000-row training sample yielded
+\textbf{ROC-AUC = 0.6975} (Accuracy = 64.14\%) when including self-neighbors and
+\textbf{ROC-AUC = 0.6799} (Accuracy = 62.79\%) under exact leave-one-out (LOO)
+excluding self, compared to \textbf{0.6652} ROC-AUC on validation.
 
 \subsubsection{Evaluation}
 \label{sec:classification:evaluation}
 
-Evaluate this model on the held-out test set. Present at least
-the following:
-\begin{itemize}
-  \item Your chosen metric compared to the baseline.
-  \item A confusion matrix.
-  \item The difference between training and test scores. A large gap
-        suggests overfitting.
-\end{itemize}
+On the held-out 2025 Q2 test set ($N = 222,129$), KNN achieved
+\textbf{ROC-AUC = 0.6674} (+0.1674 over the 0.5000 majority-class baseline),
+\textbf{PR-AUC = 0.6258} (vs.\ 0.4653 base rate), \textbf{Accuracy = 62.33\%}
+(+8.86 percentage points over the 53.47\% baseline), \textbf{F1 = 0.5699},
+\textbf{Precision = 60.80\%}, \textbf{Recall = 53.63\%}, and
+\textbf{Brier score = 0.2275}. Comparing the LOO training ROC-AUC (0.6799) to
+test ROC-AUC (0.6674) shows a modest 0.0124 generalization gap, indicating that
+neighborhood smoothing at $k=75$ avoids severe overfitting across quarters.
 
-You may also include additional evaluation tools such as ROC curves
-\cite{roc},
-precision-recall curves, or calibration plots. Explain what each one
-tells you about your model's strengths and weaknesses.
-
-\subsubsection{Feature Importance}
-\label{sec:classification:importance}
-
-Report which features matter most to this model.
-Present the top features in a table or chart.  If
-your model supports it, consider using partial dependence plots or
-similar tools to show how individual features affect the predictions.
-
-\subsubsection{Error Analysis}
-\label{sec:classification:errors}
-
-Analyze where this model fails. Look at the false
-positives and false negatives separately. Are the errors concentrated
-in certain drugs, reporter types, or demographic groups? Understanding
-the pattern in the errors can suggest how to improve the model.
-
-\subsection{Model Comparison}
-\label{sec:classification:comparison}
-
-\noindent\textbf{Metric: [your metric]. Every model in this table is evaluated
-on the same test set, with the same metric.}
+Table~\ref{tab:classification:cm} and Figure~\ref{fig:classification:eval}
+summarize the held-out confusion matrix, ROC curve~\cite{roc},
+precision-recall curve, and probability calibration diagram. Predicted
+probabilities align closely with observed \texttt{DE/HO} frequencies across
+deciles (reliability curve near the diagonal; Brier = 0.2275), showing that
+neighborhood voting produces well-calibrated risk scores.
 
 \begin{table}[H]
-\centering
-\caption{Classification model comparison.}
-\label{tab:classification:comparison}
-\begin{tabular}{@{} l l r r @{}}
+\centering\small
+\caption{KNN held-out test confusion matrix on 2025 Q2 ($N = 222,129$, threshold = 0.50).}
+\label{tab:classification:cm}
+\begin{tabular}{@{} l r r r r @{}}
 \toprule
-\textbf{Model} & \textbf{Algorithm} & \textbf{Validation score} & \textbf{Test score} \\
+\textbf{Actual Class} & \textbf{Pred: 0 (Count)} & \textbf{Pred: 1 (Count)} & \textbf{Pred: 0 (\%)} & \textbf{Pred: 1 (\%)} \\
 \midrule
-Baseline & majority class & -- &  \\
-1 & logistic regression &  &  \\
-2 & XGBoost &  &  \\
+Other Valid Outcome (0) & 83,022 & 35,744 & 69.90\% & 30.10\% \\
+Death / Hospitalization (1) & 47,931 & 55,432 & 46.37\% & 53.63\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Explain which model performed best and why. State how much it improves on the
-baseline. If a model does not beat the baseline, say so and explain what
-limited it.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/vu/knn_evaluation_curves.png}
+\caption{KNN held-out test diagnostics on 2025 Q2 ($N = 222,129$): confusion matrix, ROC curve, precision-recall curve, and calibration plot.}
+\label{fig:classification:eval}
+\end{figure}
 
+\subsubsection{Feature Importance}
+\label{sec:classification:importance}
 
-If your team built more than one model, compare which features each model
-considers important.
+Because KNN has no parametric coefficients or tree split gains, we quantified
+feature importance via \textbf{permutation ROC-AUC drop} (3 repeats per source
+feature on a deterministic 25,000-row held-out test slice, base ROC-AUC =
+0.6658; Table~\ref{tab:classification:importance} and
+Figure~\ref{fig:classification:importance}). Three structural attributes dominate
+neighborhood separation:
+\begin{enumerate}
+  \item \textbf{Administration route (\texttt{route\_codes}, $\Delta$AUC = 0.0614):}
+        Distinguishes inpatient intravenous/bolus regimens from outpatient oral
+        and subcutaneous therapies.
+  \item \textbf{Reporter country (\texttt{reporter\_country}, 0.0605) and
+        occupation (\texttt{occp\_cod}, 0.0450):} Captures international and
+        submitter-specific reporting mix (e.g., clinician-dominated Japanese and
+        French submissions vs.\ consumer-heavy US and UK submissions).
+  \item \textbf{Patient demographics and regimen counts:} \texttt{age\_years}
+        (0.0230), \texttt{sex} (0.0187), \texttt{age\_grp} (0.0179), and
+        \texttt{wt\_kg} (0.0146) form a secondary tier, followed by
+        \texttt{n\_drug\_rows} (0.0085), \texttt{rpsr\_codes} (0.0078),
+        \texttt{n\_drugs} (0.0077), \texttt{n\_suspect\_drugs} (0.0039), and
+        \texttt{n\_route\_codes} (0.0003).
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\caption{Permutation feature importance on held-out test sample ($N = 25,000$, 3 repeats).}
+\label{tab:classification:importance}
+\begin{tabular}{@{} r l r r @{}}
+\toprule
+\textbf{Rank} & \textbf{Source Feature} & \textbf{Mean ROC-AUC Drop} & \textbf{SD} \\
+\midrule
+ 1 & \texttt{route\_codes} & 0.0614 & 0.0028 \\
+ 2 & \texttt{reporter\_country} & 0.0605 & 0.0028 \\
+ 3 & \texttt{occp\_cod} & 0.0450 & 0.0028 \\
+ 4 & \texttt{age\_years} & 0.0230 & 0.0013 \\
+ 5 & \texttt{sex} & 0.0187 & 0.0005 \\
+ 6 & \texttt{age\_grp} & 0.0179 & 0.0012 \\
+ 7 & \texttt{wt\_kg} & 0.0146 & 0.0007 \\
+ 8 & \texttt{n\_drug\_rows} & 0.0085 & 0.0009 \\
+ 9 & \texttt{rpsr\_codes} & 0.0078 & 0.0006 \\
+10 & \texttt{n\_drugs} & 0.0077 & 0.0004 \\
+11 & \texttt{n\_suspect\_drugs} & 0.0039 & 0.0009 \\
+12 & \texttt{n\_route\_codes} & 0.0003 & 0.0002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{figs/vu/knn_feature_importance.png}
+\caption{Permutation ROC-AUC decrease across the 12 source predictors on a 25,000-row 2025 Q2 test sample.}
+\label{fig:classification:importance}
+\end{figure}
+
+\subsubsection{Error Analysis}
+\label{sec:classification:errors}
+
+Separating the held-out test errors into \textbf{35,744 False Positives}
+(FPR = 30.10\%) and \textbf{47,931 False Negatives} (FNR = 46.37\%) reveals
+systematic subgroup asymmetries (Table~\ref{tab:classification:errors} and
+Figure~\ref{fig:classification:errors}):
+\begin{itemize}
+  \item \textbf{Where False Negatives concentrate:} FNR peaks in cohorts with
+        low baseline \texttt{DE/HO} prevalence where neighborhood averages stay
+        below 0.50: Great Britain (\textbf{76.92\%} FNR; 34.43\% actual
+        \texttt{DE/HO}), Lawyer reports (\textbf{70.03\%} FNR; 15.73\% actual
+        \texttt{DE/HO}), Missing Age (\textbf{60.39\%} FNR), Canada
+        (\textbf{59.08\%} FNR), and Consumers (\textbf{58.88\%} FNR).
+  \item \textbf{Where False Positives concentrate:} FPR peaks in high-severity
+        reporting channels whose $k=75$ neighborhood probability exceeds 0.50:
+        France (\textbf{55.37\%} FPR), Japan (\textbf{51.31\%} FPR),
+        Pharmacists (\textbf{51.24\%} FPR), patients aged 65+ (\textbf{49.47\%}
+        FPR), and 10+ drug reports (\textbf{46.51\%} FPR). Post-hoc inspection of
+        the 35,744 FPs shows that \textbf{95.70\%} still carry an
+        \texttt{outc\_OT} (Other Serious) code and \textbf{5.03\%} record
+        \texttt{outc\_LT} (Life-Threatening), confirming that most FPs represent
+        other clinically serious events rather than trivial complaints.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Selected test-set subgroup error rates (2025 Q2, $N = 222,129$).}
+\label{tab:classification:errors}
+\begin{tabular}{@{} l l r r r r r @{}}
+\toprule
+\textbf{Dimension} & \textbf{Subgroup} & \textbf{Reports} & \textbf{Actual DE/HO (\%)} & \textbf{Error (\%)} & \textbf{FPR (\%)} & \textbf{FNR (\%)} \\
+\midrule
+Occupation & Consumer (\texttt{CN}) & 66,016 & 41.26 & 35.76 & 19.52 & 58.88 \\
+Occupation & Health Prof.\ (\texttt{HP}) & 52,041 & 46.31 & 38.65 & 29.75 & 48.96 \\
+Occupation & Physician (\texttt{MD}) & 61,057 & 49.23 & 39.28 & 35.24 & 43.46 \\
+Occupation & Pharmacist (\texttt{PH}) & 14,024 & 55.79 & 39.24 & 51.24 & 29.73 \\
+Occupation & Lawyer (\texttt{LW}) & 2,270 & 15.73 & 13.30 & 2.72 & 70.03 \\
+\midrule
+Country & United States (\texttt{US}) & 95,345 & 45.87 & 37.17 & 30.74 & 44.76 \\
+Country & Great Britain (\texttt{GB}) & 14,135 & 34.43 & 31.14 & 7.11 & 76.92 \\
+Country & Japan (\texttt{JP}) & 14,562 & 54.55 & 40.59 & 51.31 & 31.66 \\
+Country & France (\texttt{FR}) & 13,094 & 54.38 & 38.91 & 55.37 & 25.11 \\
+\midrule
+Drug Count & 1 drug & 87,357 & 43.92 & 37.14 & 24.57 & 53.19 \\
+Drug Count & 10+ drugs & 29,656 & 58.19 & 36.69 & 46.51 & 29.64 \\
+Age Band & 65+ years & 60,586 & 55.47 & 38.57 & 49.47 & 29.81 \\
+Age Band & Missing age & 75,814 & 41.50 & 37.01 & 20.41 & 60.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figs/vu/knn_error_analysis.png}
+\caption{False Positive Rate and False Negative Rate across occupation, country, drug count, and age subgroups on 2025 Q2.}
+\label{fig:classification:errors}
+\end{figure}
+
+\subsection{Model Comparison}
+\label{sec:classification:comparison}
+
+\noindent\textbf{Metric: ROC-AUC (with Accuracy and F1 reported alongside).
+Every model in Table~\ref{tab:classification:comparison} is evaluated on the
+exact same 2025 Q1 validation and 2025 Q2 test splits.}
+
+\begin{table}[H]
+\centering
+\caption{Classification model comparison on the chronological 2025 Q1 validation and 2025 Q2 test splits.}
+\label{tab:classification:comparison}
+\begin{tabular}{@{} l l r r r r @{}}
+\toprule
+\textbf{Model} & \textbf{Algorithm} & \textbf{Val ROC-AUC} & \textbf{Test ROC-AUC} & \textbf{Test Acc.} & \textbf{Test F1} \\
+\midrule
+Baseline & Majority class (\texttt{0}) & 0.5000 & 0.5000 & 53.47\% & 0.0000 \\
+1 & K-Nearest Neighbors ($k=75$, uniform) & 0.6652 & 0.6674 & 62.33\% & 0.5699 \\
+2 & XGBoost & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+KNN improves held-out test ROC-AUC by \textbf{+0.1674} and accuracy by
+\textbf{+8.86 percentage points} over the majority-class baseline, while
+lifting positive-class F1 from 0.0000 to \textbf{0.5699}. When Model~2
+(XGBoost) and any additional models are completed on the same split, their
+validation/test metrics and feature-importance rankings will be compared directly
+against KNN here.
+
 \subsection{Cost of Errors and Limitations}
 \label{sec:classification:cost}
 
-Discuss what the errors mean in practice. Which kind of mistake is
-worse for a drug safety regulator: missing a serious event (false
-negative), or flagging a non-serious event as serious (false positive)?
+\noindent\textbf{Practical cost of errors:} For pharmacovigilance triage,
+\textbf{False Negatives} (missing a recorded Death or Hospitalization; 46.37\%
+FNR at threshold 0.50) are substantially more costly than \textbf{False
+Positives} (30.10\% FPR). Missing an acute fatal or inpatient signal delays
+clinical safety review and potential label updates, whereas a false positive
+merely routes an already-submitted adverse event report to secondary analyst
+review---especially since 95.70\% of KNN's false positives still carry an
+\texttt{Other Serious} outcome code. Because KNN's probability estimates are
+well calibrated (Brier = 0.2275), regulators can lower the classification
+threshold below 0.50 (e.g., to 0.35--0.40) to recover sensitivity in consumer
+and UK/Canadian cohorts at an acceptable review-workload cost.
 
-List the known limitations of your classification models. Consider
-limitations in the data (voluntary reporting, high missingness in some
-fields), in the features you used, in the modeling approach, and in
-how well patterns from past reports might generalize to future ones.
+\noindent\textbf{Known limitations:}
+\begin{enumerate}
+  \item \textbf{Missing-outcome selection and voluntary reporting:} Excluding
+        663,710 reports (45.20\%) without valid outcomes restricts the classifier
+        to outcome-documented reports, and negative labels (\texttt{0}) still
+        include other serious outcomes (\texttt{LT}, \texttt{DS}, \texttt{CA}).
+  \item \textbf{Feature scope:} Excluding specific drug ingredients
+        (\texttt{prod\_ai}) and indications (\texttt{INDI}) prevents
+        confounding and high-dimensional leakage, but leaves within-route
+        pharmacology unmodeled and caps discrimination near 0.67 ROC-AUC.
+  \item \textbf{KNN geometry and scalability:} Euclidean distance weights all
+        63 standardized dimensions equally without learned feature weights and
+        requires scanning the 582,411-row reference index at inference time.
+  \item \textbf{Temporal horizon:} Models trained on 2024 Q3--2025 Q1 and
+        tested on 2025 Q2 reflect one year of predominantly US/European/Japanese
+        reporting practices~\cite{faers_faq} and require periodic recalibration
+        as reporting rules or product markets evolve.
+\end{enumerate}
 
 
 % ============================================================================
@@ -2805,7 +3028,7 @@ List only the tasks your team did for the final report.
   \contrib{sec:research:followup}{Research question: Follow-Up Reports}{Researcher 4}
   \contrib{sec:patterns}{Model 1 - k-means}{Data Engineer}
   \contrib{sec:patterns}{Model 2 - DBSCAN}{Researcher 1}
-  \contrib{sec:classification}{Model 1 - Logistic Regression}{Researcher 2}
+  \contrib{sec:classification}{Model 1 - K-Nearest Neighbors}{Researcher 2}
   \contrib{sec:classification}{Model 2 - XGBoost}{Team Lead}
   \contrib{sec:classification}{Model 3 - Random Forest}{Researcher 5}
   \contrib{sec:regression}{Model 1 - Linear Regression}{Researcher 4}
