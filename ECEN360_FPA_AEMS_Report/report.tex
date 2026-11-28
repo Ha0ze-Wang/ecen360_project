@@ -1372,13 +1372,13 @@ statistical imputation.
 \label{sec:data:database}
 
 SQLite stores the cleaned AEMS records and the summaries described in
-Section~\ref{sec:data:joins} in one local file. Indexed keys let analysts
-retrieve a report and its details without loading all CSVs into memory.
+Section~\ref{sec:data:joins} in one local file. Indexed keys allow
+retrieval of a report and its details without loading all CSVs into memory.
 The loader enforces the report and drug-sequence foreign keys, and the
 report summaries support analysis without the row multiplication that
 would result from joining independent detail tables directly.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
 \caption{SQLite tables and relationships.}
@@ -3846,7 +3846,7 @@ the four quarterly archives~\cite{aemsdata}.
 \section{Clustering}
 \label{sec:patterns}
 
-We clustered the cleaned \texttt{DEMO\_OUTC} view to identify recurring
+The cleaned \texttt{DEMO\_OUTC} view was clustered to identify recurring
 combinations of patient demographics and reporter attributes. Each of its
 1,468,250 records represents a distinct retained case and report. Reports
 remain eligible when their outcomes are undocumented. Outcome codes and
@@ -3855,8 +3855,8 @@ counts are reserved for describing the final groups.
 \subsection{Features and Preprocessing}
 \label{sec:patterns:features}
 
-We used the FDA receive-date boundaries from
-Section~\ref{sec:classification:split}. Training used the 711,737 reports
+We used the FDA receive-date boundaries (also described in 
+Section~\ref{sec:classification:split}). Training used the 711,737 reports
 received before January 1, 2025. Validation used 363,614 reports from 2025 Q1,
 and the held-out test used 392,899 from 2025 Q2. Every report had a usable FDA
 receive date. After selecting both configurations on Q1, we refit them on the
@@ -4043,7 +4043,7 @@ Autoencoder + mini-batch k-means & 8 & 0.4024 & 0.3991 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{clustering_profiles.png}
+\includegraphics[width=\linewidth]{figs/clustering_profiles.png}
 \caption{Test-set cluster profiles for both models. Cluster names list the
 most frequent reporter country, occupation code, and recorded sex category
 or missing status. CN denotes consumer, MD physician, and HP other health
@@ -5004,6 +5004,7 @@ was verified.
 \midrule
 Problem Statement & Data Engineer & The text output was read ,and modified for clarity and correctness. \\
 Data Preparation & Data Engineer & The output CSV's were checked against the raw data for column retention, and intended cleaning step. \\
+Clustering & Data Engineer & The output code was read, and logic checked against plan. \\
 \midrule
 Researcher 3 midterm sections & Sina Saberi (Codex assistance) & Code and prose generated with Codex; full-data run, raw-source extreme checks, 142 upstream tests and five analysis tests passed. Student review remains required. \\
 \midrule
@@ -5092,24 +5093,25 @@ Researcher 4 midterm sections & Jainil Udani & ChatGPT assisted with model-based
 \subsubsection{Final}
 \label{sec:appendix:contributions:final}
 
-% List only the tasks your team did for the final report.
+List only the tasks your team did for the final report.
 
-% \begin{contributions}
-%   \contrib{sec:summary}{Executive Summary, final}{All members}
-%   \contrib{sec:data:database}{Database}{Data Engineer}
-%   \contrib{sec:research:trust}{Research question: Data Trust}{Researcher 2}
-%   \contrib{sec:research:geography}{Research question: Geographic Reporting Patterns}{Researcher 2}
-%   \contrib{sec:research:route}{Research question: Route of Administration Risk}{Researcher 4}
-%   \contrib{sec:research:followup}{Research question: Follow-Up Reports}{Researcher 4}
-%   \contrib{sec:patterns}{Model 1 - k-means}{Data Engineer}
-%   \contrib{sec:patterns}{Model 2 - DBSCAN}{Researcher 1}
-%   \contrib{sec:classification}{Model 1 - Logistic Regression}{Researcher 2}
-%   \contrib{sec:classification}{Model 2 - XGBoost}{Team Lead}
-%   \contrib{sec:classification}{Model 3 - Random Forest}{Researcher 5}
-%   \contrib{sec:regression}{Model 1 - Linear Regression}{Researcher 4}
-%   \contrib{sec:regression}{Model 2 - Gradient Boosting Regressor}{Researcher 3}
-%   \contrib{sec:conclusions}{Conclusion}{All members}
-%   \contrib{}{Appendix}{All members}
-% \end{contributions}
+%TODO
+\begin{contributions}
+  \contrib{sec:summary}{Executive Summary, final}{All members}
+  \contrib{sec:data:database}{Database}{Data Engineer}
+  \contrib{sec:research:trust}{Research question: Data Trust}{Researcher 2}
+  \contrib{sec:research:geography}{Research question: Geographic Reporting Patterns}{Researcher 2}
+  \contrib{sec:research:route}{Research question: Route of Administration Risk}{Researcher 4}
+  \contrib{sec:research:followup}{Research question: Follow-Up Reports}{Researcher 4}
+  \contrib{sec:patterns}{Model 1 - k-means Minibatch}{Data Engineer}
+\contrib{sec:patterns}{Model 2 - Autoencoder Clustering}{Data Engineer}
+  \contrib{sec:classification}{Model 1 - Logistic Regression}{Researcher 2}
+  \contrib{sec:classification}{Model 2 - XGBoost}{Team Lead}
+  \contrib{sec:classification}{Model 3 - Random Forest}{Researcher 5}
+  \contrib{sec:regression}{Model 1 - Linear Regression}{Researcher 4}
+  \contrib{sec:regression}{Model 2 - Gradient Boosting Regressor}{Researcher 3}
+  \contrib{sec:conclusions}{Conclusion}{All members}
+  \contrib{}{Appendix}{All members}
+\end{contributions}
 
 \end{document}
