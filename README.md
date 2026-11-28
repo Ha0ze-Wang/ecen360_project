@@ -133,6 +133,28 @@ the repository root so the local modules and relative paths resolve correctly.
 
 ## Verification
 
+### Build and query the SQLite database
+
+After exporting both groups of CSVs, run these commands from the repository root.
+
+```powershell
+python build_database.py
+python build_database.py --verify-only
+python -m sqlite3 exports/aems.sqlite "SELECT COUNT(*) FROM DEMO;"
+```
+
+The build reads the loose CSVs in `exports/cleaned/` and `exports/views/`.
+If you have only the ZIP archives, first run
+`python -c "from unzip_exports import extract_zips; extract_zips()"`.
+Use `--exports-dir` and `--output` to select other locations. Each successful
+build replaces the local database after checking all 12 exports cell by cell.
+The default database is git-ignored. CSV columns are stored as text except
+for the integer `drug_row_id`. Empty fields become SQL `NULL`.
+Section 3.7 of the [report](ECEN360_FPA_AEMS_Report/report.tex) describes the
+table relationships and includes queries and their results.
+
+### Run the tests
+
 With the conda environment activated, run the existing synthetic-data tests:
 
 ```powershell
