@@ -3846,98 +3846,239 @@ the four quarterly archives~\cite{aemsdata}.
 \section{Clustering}
 \label{sec:patterns}
 
-\textit{Purpose: This section groups similar records together. The goal is to
-find patterns that the individual variable distributions do not show.}
-
-\textit{Deliverable: Approximately 4--6 pages per model, plus 2 pages of
-shared material. Include method selection, results, evaluation, and a
-discussion of what the groups mean.}
-
-\medskip
-\notebox{Add one subsection for each clustering model your team builds, named
-with its number and its algorithm, for example \texttt{Model 2 - DBSCAN}.
-Each model states which features it used.}
-\medskip
-
+We clustered the cleaned \texttt{DEMO\_OUTC} view to identify recurring
+combinations of patient demographics and reporter attributes. Each of its
+1,468,250 records represents a distinct retained case and report. Reports
+remain eligible when their outcomes are undocumented. Outcome codes and
+counts are reserved for describing the final groups.
 
 \subsection{Features and Preprocessing}
 \label{sec:patterns:features}
 
-List every feature your team used for clustering, and explain why you chose
-them. Describe how you preprocessed them, including any scaling or encoding.
+We used the FDA receive-date boundaries from
+Section~\ref{sec:classification:split}. Training used the 711,737 reports
+received before January 1, 2025. Validation used 363,614 reports from 2025 Q1,
+and the held-out test used 392,899 from 2025 Q2. Every report had a usable FDA
+receive date. After selecting both configurations on Q1, we refit them on the
+1,075,351 pre-Q2 reports and evaluated on Q2.
 
-Models may use different subsets of these features. State which features a
-model used in that model's own subsection.
+The training missingness audit confirmed the gaps described in the data-quality
+section. At a 50\% exclusion threshold we removed event date (56.90\%), age
+group (64.00\%), weight and its unit (83.33\% each), authorization number
+(90.16\%), literature reference (90.48\%), and manufacturer notification
+(96.24\%). Identifiers, high-cardinality manufacturer fields, administrative
+codes, and outcome-derived fields were excluded by design. FDA receive date
+was used to assign splits. Reporter and occurrence country agreed in 99.63\%
+of training reports with both recorded, so we retained reporter country to
+avoid counting geography twice.
 
-\subsection{Model 1 - k-means}
+\begin{table}[H]
+\centering\small
+\caption{Shared clustering features and training missingness.}
+\label{tab:clustering:features}
+\begin{tabular}{@{} l r p{8.3cm} @{}}
+\toprule
+\textbf{Field} & \textbf{Missing} & \textbf{Representation} \\
+\midrule
+\texttt{age\_years} & 40.52\% & Convert available ages to years, clip to
+$[0,120]$, fill with the fitting median, and divide by 120. \\
+\texttt{sex} & 18.90\% & One-hot encode recorded categories. \\
+\texttt{occp\_cod} & 3.92\% & One-hot encode reporter occupation. \\
+\texttt{reporter\_country} & 0.00\% & One-hot encode the ten most frequent
+fitting countries and group the remaining countries as Other. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All categorical fields have Missing and Other levels. Every indicator is
+multiplied by $1/\sqrt{2}$ so a change of category has unit Euclidean
+distance within its field. Age has the same maximum range. The encoding
+produced 24 features, and the fitted age median was 59 years in both stages.
+We estimated medians and category vocabularies on the fitting data and
+applied those values to the evaluation rows. Case IDs supplied a stable
+ordering for seeded sampling.
+
+\subsection{Model 1 - Mini-batch k-means}
 \label{sec:patterns:model1}
 
 \subsubsection{Method}
 \label{sec:patterns:method}
 
-Apply a clustering method to your dataset to discover natural
-groupings that are not visible in the individual variable
-distributions. The goal is to find combinations of features that
-define distinct report profiles or patient patterns.
+The baseline fitted mini-batch k-means directly to the scaled inputs using
+k-means++ initialization, ten candidate initializations, and batches of 4,096
+reports~\cite{kmeanspp,scikit-learn}. This provides a scalable comparison
+that uses the same centroid algorithm as the autoencoder model. We searched
+$k=2,\ldots,8$ using a fixed random sample of 100,000 training reports.
+Validation and test scoring each used a fixed random sample of 5,000 reports
+shared across models. We scored assignments with Euclidean silhouette in the
+shared scaled input space~\cite{silhouette}. For validation eligibility every
+cluster had to contain at least 1\% of the full Q1 cohort and at least two
+members in the scoring sample.
 
-Describe the clustering method you chose and why it is appropriate
-for this dataset.
-
-\subsubsection{Results}
+\subsubsection{Results and Evaluation}
 \label{sec:patterns:results}
-
-Report how many clusters the method finds and how you determined the
-number of clusters. For each cluster, describe its characteristics.
-What values do the cluster members share? How do the clusters differ
-from each other? Visualize the clusters and label them with
-descriptive names.
-
-\subsubsection{Evaluation}
 \label{sec:patterns:evaluation}
 
-Unsupervised methods have no ground truth labels, so evaluation
-requires different tools than supervised models. Report an appropriate
-evaluation metric to assess cluster quality. Discuss whether the
-clusters are stable: does changing the random seed or the number of
-clusters produce a substantially different result?
-
-\subsection{Model Comparison}
-\label{sec:patterns:comparison}
-
-\noindent\textbf{If your team built more than one clustering model, compare
-them in the table below. Use the same quality score for every row.}
-
-\noindent A quality score can be compared between two models only when both
-used the same features. If your models used different features, say so, and
-compare what the groupings mean instead of comparing the scores.
+The selected eight-cluster baseline achieved a validation silhouette of
+0.3691 and a test silhouette of 0.3713. Most clusters were sharply separated
+by the recorded sex category. The largest cluster consisted of 76,519
+female consumer reports, 81.3\% of which had a US reporter. Cluster C2
+had missing sex throughout and 84.8\% missing age. C6 had the highest
+outcome documentation (97.8\%) and spanned several countries, with Japan
+the most frequent at 16.9\%. Table~\ref{tab:clustering:baseline-profiles}
+summarizes the groups.
 
 \begin{table}[H]
-\centering
-\caption{Clustering model comparison.}
-\label{tab:clustering:comparison}
-\begin{tabular}{@{} l l r r @{}}
+\centering\small
+\caption{Baseline clusters in 2025 Q2. Median ages use available ages.
+DE or HO percentages use reports with documented outcomes.}
+\label{tab:clustering:baseline-profiles}
+\begin{tabular}{@{} l l r r r @{}}
 \toprule
-\textbf{Model} & \textbf{Algorithm} & \textbf{Number of clusters} & \textbf{Quality score} \\
+\textbf{Cluster} & \textbf{Modal country / occupation / sex} & \textbf{Reports} & \textbf{Median age} & \textbf{DE or HO} \\
 \midrule
-1 & k-means &  &  \\
-2 &  &  &  \\
+C1 & US / CN / F       & 76,519 & 60 & 37.8\% \\
+C2 & US / CN / Missing & 74,586 & 62 & 44.5\% \\
+C3 & US / CN / M       & 53,453 & 62 & 49.8\% \\
+C4 & US / HP / F       & 47,279 & 52 & 44.6\% \\
+C5 & US / HP / M       & 40,130 & 57 & 51.8\% \\
+C6 & JP / MD / F       & 39,476 & 60 & 46.2\% \\
+C7 & US / MD / F       & 32,244 & 57 & 49.6\% \\
+C8 & US / MD / M       & 29,212 & 60 & 53.7\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Explain which grouping you carried forward into the rest of the report and why.
+On the common validation sample, adjusted Rand indices relative to seed
+42 were 0.781 and 0.773 for seeds 43 and 44. Using seven clusters gave
+0.694, indicating that some report assignments depended on the number of
+groups.
 
+\subsection{Model 2 - Autoencoder and Mini-batch k-means}
+\label{sec:patterns:model2}
+
+\subsubsection{Method}
+
+The autoencoder learned to reconstruct the same scaled inputs through a
+symmetric network with a compressed bottleneck. We used tanh hidden layers,
+a linear reconstruction layer, Adam with a learning rate of $0.001$ and
+batches of 512, and squared reconstruction error. Each bottleneck coordinate
+was centered and divided by its fitting standard deviation, floored at 0.05
+to limit amplification of near-constant coordinates. Mini-batch k-means
+then fitted centroids in this representation.
+
+The search paired $k=2,\ldots,8$ with hidden widths 32 and 64, bottleneck
+sizes 3 and 6, L2 penalties $10^{-4}$ and $10^{-3}$, and checkpoints at 10
+and 30 epochs. We tested clean inputs and inputs perturbed by Gaussian noise
+with standard deviation 0.05, always reconstructing the clean inputs. Both
+models used the same 100,000 sampled reports at each fitting stage. Candidate
+selection used the Q1 silhouette, with smaller $k$ preferred on ties, followed
+by smaller networks and fewer epochs.
+
+\subsubsection{Results and Evaluation}
+
+The best of the 224 autoencoder configurations used width 64, a
+three-dimensional bottleneck, clean inputs, an L2 penalty of $10^{-3}$,
+and ten epochs. Its eight clusters scored 0.4024 on validation and 0.3991
+on test. The alternate-seed adjusted Rand indices were 0.712 and 0.822,
+and reducing to seven clusters gave 0.781. The selected partition therefore
+showed some sensitivity to initialization, including initialization of the
+encoder.
+
+The largest cluster again had 76,519 female consumer reports.
+The autoencoder produced two missing-sex groups with different reporting
+profiles. C3 had 66.0\% outcome documentation and other health professionals
+were its largest occupation group (32.9\%). C8 consisted of consumer reports,
+with 90.3\% missing age and 25.9\% outcome documentation.
+Table~\ref{tab:clustering:encoder-profiles} and
+Figure~\ref{fig:clustering:profiles} describe the eight groups.
+
+\begin{table}[H]
+\centering\small
+\caption{Autoencoder clusters in 2025 Q2. Median ages use available ages.
+DE or HO percentages use reports with documented outcomes.}
+\label{tab:clustering:encoder-profiles}
+\begin{tabular}{@{} l l r r r @{}}
+\toprule
+\textbf{Cluster} & \textbf{Modal country / occupation / sex} & \textbf{Reports} & \textbf{Median age} & \textbf{DE or HO} \\
+\midrule
+C1 & US / CN / F       & 76,519 & 60 & 37.8\% \\
+C2 & US / MD / F       & 61,991 & 58 & 48.1\% \\
+C3 & US / HP / Missing & 51,724 & 64 & 45.1\% \\
+C4 & US / HP / F       & 47,279 & 52 & 44.6\% \\
+C5 & US / CN / M       & 43,896 & 62 & 47.3\% \\
+C6 & US / HP / M       & 40,956 & 58 & 53.3\% \\
+C7 & US / MD / M       & 37,943 & 60 & 53.5\% \\
+C8 & US / CN / Missing & 32,591 & 59 & 40.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Model Comparison}
+\label{sec:patterns:comparison}
+
+The autoencoder improved held-out silhouette by 0.0278 at the same cluster
+count. The validation comparison favored the autoencoder at $k=3,6,7,8$
+and the baseline at $k=2,4,5$. Both methods reached their best validation
+score at the upper end of the tested range, so the result supports eight
+clusters within this search. The smallest test clusters covered 7.4\% of
+reports for the baseline and 8.3\% for the autoencoder. We use the autoencoder
+partition for the interpretation below because it scored higher on the
+shared test sample.
+
+\begin{table}[H]
+\centering\small
+\caption{Silhouette comparison using the same scaled inputs and evaluation
+samples for both methods.}
+\label{tab:clustering:comparison}
+\begin{tabular}{@{} l r r r @{}}
+\toprule
+\textbf{Model} & \textbf{Clusters} & \textbf{Q1 validation} & \textbf{Q2 test} \\
+\midrule
+Mini-batch k-means & 8 & 0.3691 & 0.3713 \\
+Autoencoder + mini-batch k-means & 8 & 0.4024 & 0.3991 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{clustering_profiles.png}
+\caption{Test-set cluster profiles for both models. Cluster names list the
+most frequent reporter country, occupation code, and recorded sex category
+or missing status. CN denotes consumer, MD physician, and HP other health
+professional. Modal values can represent a minority of a cluster.
+Outcome documentation uses all reports within each
+cluster as the denominator. Death or hospitalization (DE or HO) uses the
+subset with at least one documented outcome.}
+\label{fig:clustering:profiles}
+\end{figure}
 
 \subsection{Interpretation and Impact}
 \label{sec:patterns:impact}
 
-Discuss whether the groups you found are meaningful. Do they match
-recognizable real-world categories, or are they artifacts of the method?
+The strongest separation reflects reporting and documentation patterns.
+For example, the two missing-sex autoencoder clusters differed in outcome
+documentation by 40.1 percentage points even though outcomes played no
+role in assignment. In Q2, 222,129 of 392,899 reports contained a documented
+outcome. The autoencoder profiles point to a follow-up question about how
+age and outcome documentation vary jointly with reporter occupation across
+quarters.
 
-Explain how the groups affect the rest of the report. Do they suggest new
-features for the models in Sections~\ref{sec:classification}
-and~\ref{sec:regression}? Do they raise new research questions for
-Section~\ref{sec:research}?
+Outcome documentation can vary with geography and reporter mix. The observed
+outcome proportions describe submitted AEMS reports and do not estimate the
+risk of death or hospitalization among exposed patients. Neither grouping is
+used to predict outcomes or reaction counts in the subsequent models. The
+profiles can guide subgroup checks in those analyses, especially for groups
+with uneven age or outcome coverage.
+
+The chronological evaluation prevents fitting the transformations or model
+parameters on Q2 cases. Because the cleaned view retains the latest case
+version across the four source quarters, the evaluation describes that
+retrospective export. A prospective evaluation would require snapshots
+constructed separately at each cutoff. The silhouette metric also rewards
+separation under the chosen feature weights, so the findings should be read
+as reporting profiles defined by these four fields.
 
 
 % ============================================================================

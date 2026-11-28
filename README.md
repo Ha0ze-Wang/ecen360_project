@@ -25,8 +25,8 @@ If the `ECEN360` environment already exists, skip the creation command. Select
 the **ECEN360** kernel in JupyterLab. Keep the notebook's working directory at
 the repository root so its relative paths resolve correctly.
 
-`requirements.txt` includes the directly imported third-party packages:
-NumPy, pandas, Matplotlib, missingno, and IPython. It also includes ipykernel
+`requirements.txt` includes NumPy, pandas, Matplotlib, missingno, IPython,
+scikit-learn, and threadpoolctl. It also includes ipykernel
 and JupyterLab to register the environment and run the notebook. Python's
 standard-library modules and this repository's local modules do not need
 separate pip entries. Package versions are not pinned.
@@ -130,6 +130,15 @@ REPORT_ANALYSIS view to limit memory use; all-table loading is also documented.
 Complete the export stage first or supply existing exported archives. The
 import workflow needs the exports, not the raw quarterly extracts. Start from
 the repository root so the local modules and relative paths resolve correctly.
+
+## Reproduce the DEMO_OUTC clustering comparison
+
+Activate the ECEN360 environment and run `python cluster_demo_outc.py` from
+the repository root. The script reads the cleaned DEMO_OUTC view, tunes on
+2025 Q1 reports, and compares the locked models on 2025 Q2 reports. It writes
+the validation grid, held-out scores, stability checks, and cluster profiles
+to `exports/clustering/` and updates the Clustering profile figure in the
+report. Use `--view`, `--output-dir`, and `--figure-dir` for alternate paths.
 
 ## Verification
 

@@ -5,3 +5,5 @@ matplotlib
 missingno
 numpy
 pandas
+scikit-learn
+threadpoolctl
