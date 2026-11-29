@@ -1,0 +1,14 @@
+table,status,different_cells,max_absolute_numeric_difference
+outlier_summary,match,0,0.0
+role_groups,match,0,0.0
+role_overlapping,match,0,0.0
+reaction_demographics,match,0,0.0
+demographic_tests,match,0,0.0
+drug_band,match,0,0.0
+suspect_band,match,0,0.0
+model_total,match,0,0.0
+model_suspect,match,0,0.0
+model_excluding_DN,match,0,0.0
+model_exclude_iqr,match,0,0.0
+model_complete_demographics,match,0,0.0
+statistical_cleaning_log,match,0,0.0

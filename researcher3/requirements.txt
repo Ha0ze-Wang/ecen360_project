@@ -1,0 +1,3 @@
+# Supplements the repository requirements.txt.
+scipy
+statsmodels

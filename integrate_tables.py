@@ -2,6 +2,8 @@
 
 import pandas as pd
 
+from validate_values import _AGE_FACTORS
+
 
 OUTCOME_CODES = ("DE", "LT", "HO", "DS", "CA", "RI", "OT")
 TABLES = ("DEMO", "DRUG", "REAC", "OUTC", "THER", "INDI", "RPSR")
@@ -11,7 +13,7 @@ SEQUENCE_COLUMNS = {"DRUG": "drug_seq", "THER": "dsg_drug_seq", "INDI": "indi_dr
 def _require_columns(tables: dict[str, pd.DataFrame], values: bool = False) -> None:
     """Require all seven source schemas before assessing or integrating them."""
     value_columns = {
-        "DRUG": ["role_cod"], "REAC": ["pt"], "OUTC": ["outc_cod"],
+        "DEMO": ["age", "age_cod"], "DRUG": ["role_cod", "route"], "REAC": ["pt"], "OUTC": ["outc_cod"],
         "INDI": ["indi_pt"], "RPSR": ["rpsr_cod"],
     }
     for name in TABLES:
@@ -222,6 +224,11 @@ def integrate_tables(
     coverage = assess_join_coverage(tables, "surviving_reports")
     _validate_inputs(tables, coverage)
     demo, drug, outc = (tables[name] for name in ("DEMO", "DRUG", "OUTC"))
+    if "age_years" in demo.columns:
+        raise ValueError("DEMO: integration column collision: age_years")
+    numbers = pd.to_numeric(demo["age"], errors="coerce")
+    years = numbers * demo["age_cod"].str.upper().map(_AGE_FACTORS)
+    demo = demo.assign(age_years=years.astype("Float64"))
     records = []
     valid_outc = outc[["primaryid", "outc_cod"]].assign(
         outc_cod=outc["outc_cod"].where(outc["outc_cod"].isin(OUTCOME_CODES))
@@ -236,6 +243,10 @@ def integrate_tables(
             outcomes["primaryid"].isin(present).astype("boolean")
             .mask(outcomes["n_outcomes"].eq(0), pd.NA)
         )
+    outcomes["target_DE_HO"] = (
+        (outcomes["outc_DE"] | outcomes["outc_HO"]).astype("Int64")
+        .mask(outcomes["n_outcomes"].eq(0), pd.NA)
+    )
     demo_outc = _left_join(
         demo, outcomes, ["primaryid"], "DEMO", "OUTC_SUMMARY",
         "one_to_one", len(outc), records,
@@ -296,6 +307,15 @@ def integrate_tables(
             "one_to_one", len(tables[name]), records,
         )
         _fill_counts(report, count_columns)
+    route_summary = _term_summary(
+        drug, ["primaryid"], "route", "n_route_rows", "n_route_codes", "route_codes",
+    )
+    report = _left_join(
+        report, route_summary, ["primaryid"], "REPORT_ANALYSIS", "DRUG_ROUTE_SUMMARY",
+        "one_to_one", len(drug), records,
+    )
+    _fill_counts(report, ["n_route_rows", "n_route_codes"])
+    report["route_codes"] = report["route_codes"].where(report["route_codes"].notna(), pd.NA)
     report["rpsr_codes"] = report["rpsr_codes"].where(report["rpsr_codes"].notna(), pd.NA)
     views = {
         "DEMO_OUTC": demo_outc, "DRUG_THER_INDI": drug_view,

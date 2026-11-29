@@ -1,0 +1,70 @@
+{
+  "n_reports": 1468250,
+  "labeled": 804540,
+  "events": 383386,
+  "missing_outcomes": 663710,
+  "missing_age": 587334,
+  "any_iqr_flag": 317585,
+  "age_above_120": 21,
+  "role_test": {
+    "chi2": 1585.232830563963,
+    "p": 0.0,
+    "df": 1,
+    "cramers_v": 0.04438875644257211,
+    "min_expected": 127466.68730788688,
+    "excluded_sparse_reports": 1,
+    "comparison": "PS + C versus PS without C; Yates correction"
+  },
+  "age_reactions": {
+    "n": 880916,
+    "rho": -0.05046091524635493,
+    "p": 0.0
+  },
+  "models": {
+    "total": {
+      "n": 804537,
+      "excluded_from_labeled": 3,
+      "events": 383383,
+      "converged": true,
+      "terms": 19,
+      "rank": 19,
+      "groups": 2633
+    },
+    "suspect": {
+      "n": 804536,
+      "excluded_from_labeled": 4,
+      "events": 383383,
+      "converged": true,
+      "terms": 19,
+      "rank": 19,
+      "groups": 2527
+    },
+    "excluding_DN": {
+      "n": 804537,
+      "excluded_from_labeled": 3,
+      "events": 383383,
+      "converged": true,
+      "terms": 19,
+      "rank": 19,
+      "groups": 2633
+    },
+    "exclude_iqr": {
+      "n": 573903,
+      "excluded_from_labeled": 3,
+      "events": 261831,
+      "converged": true,
+      "terms": 18,
+      "rank": 18,
+      "groups": 1943
+    },
+    "complete_demographics": {
+      "n": 476752,
+      "excluded_from_labeled": 1,
+      "events": 237966,
+      "converged": true,
+      "terms": 16,
+      "rank": 16,
+      "groups": 1203
+    }
+  }
+}

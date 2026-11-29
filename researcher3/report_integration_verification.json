@@ -1,0 +1,18 @@
+{
+  "base_report": "User-supplied Downloads/ECEN360_report/report.tex",
+  "base_report_sha256": "7a94406aa8b0d78f0b80e2eddf59edede7b100bcb7b42aa79e8b8bfbec7c6bfd",
+  "updated_report_sha256": "8c1719a0f6747e259fe7a7ae6146aa7fd33bbee275611ad57b31034c00413eec",
+  "teammate_outcome_reporter_section_preserved": true,
+  "style_file_unchanged": true,
+  "all_existing_figures_unchanged": true,
+  "all_referenced_figures_present": true,
+  "all_citation_keys_resolved": true,
+  "new_reference_keys": [
+    "fda_postmarketing_reporting",
+    "r3_glm",
+    "r3_kruskal",
+    "r3_nist",
+    "r3_wilson"
+  ],
+  "original_downloads_folder_modified": false
+}

@@ -4,6 +4,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 import pandas as pd
 from pandas.testing import assert_frame_equal
@@ -54,6 +55,12 @@ class ExportTablesTests(unittest.TestCase):
                 ("0011", "001", "HP"),
             ], columns=["primaryid", "caseid", "rpsr_cod"]).astype("string"),
         }
+        self.cleaned["DEMO"]["age"] = pd.array(["12", "30", pd.NA], dtype="string")
+        self.cleaned["DEMO"]["age_cod"] = pd.array(["MON", "YR", pd.NA], dtype="string")
+        self.cleaned["DRUG"]["route"] = pd.array(
+            (["ORAL", "IV", "ORAL", pd.NA] if len(self.cleaned["DRUG"]) == 4
+             else ["ORAL", "IV", pd.NA]), dtype="string",
+        )
         self.analysis = {name: frame.copy() for name, frame in self.cleaned.items()}
         for table, column in [("THER", "start_dt"), ("THER", "end_dt")]:
             self.analysis[table][column] = pd.to_datetime(
@@ -125,6 +132,18 @@ class ExportTablesTests(unittest.TestCase):
         ).set_index("primaryid")
         self.assertEqual(demo.loc["0011", "fda_dt"], "2025")
 
+    def test_early_year_dates_export_with_four_digits_and_reload(self):
+        from import_views import load_view_tables
+
+        for view in ("DEMO_OUTC", "REPORT_ANALYSIS"):
+            self.views[view].loc[0, "fda_dt"] = pd.Timestamp("0001-01-01")
+        export_tables(self.views, self.cleaned, self.output_dir)
+        for view in ("DEMO_OUTC", "REPORT_ANALYSIS"):
+            text = pd.read_csv(self.output_dir / "views" / f"{view}.csv", dtype="string", keep_default_na=False)
+            self.assertEqual(text.loc[0, "fda_dt"], "0001-01-01")
+            loaded = load_view_tables(self.output_dir / "views", table_names=(view,))[view]
+            self.assertEqual(loaded.loc[0, "fda_dt"], pd.Timestamp("0001-01-01"))
+
     def test_zip_contains_only_bare_csv_and_round_trips(self):
         export_tables(self.views, self.cleaned, self.output_dir)
         zip_path = self.output_dir / "cleaned" / "DEMO.csv.zip"
@@ -153,6 +172,30 @@ class ExportTablesTests(unittest.TestCase):
         artifacts = export_tables(self.views, self.cleaned, self.output_dir, zip_each=False)
         self.assertFalse(any(label.endswith(".zip") for label in artifacts))
         self.assertFalse((self.output_dir / "views" / "REAC.csv.zip").exists())
+
+    def test_replacement_denial_preserves_destinations_and_allows_retry(self):
+        for suffix in (".csv", ".csv.zip"):
+            with self.subTest(suffix=suffix):
+                destination = self.output_dir / "views" / f"DEMO_OUTC{suffix}"
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(b"previous export")
+                replace = Path.replace
+
+                def deny_target(path, target):
+                    if Path(target) == destination:
+                        raise PermissionError("simulated Windows file lock")
+                    return replace(path, target)
+
+                with patch.object(Path, "replace", deny_target):
+                    with self.assertRaisesRegex(PermissionError, "Close applications") as raised:
+                        export_tables(self.views, self.cleaned, self.output_dir)
+                self.assertIn(str(destination), str(raised.exception))
+                self.assertIsInstance(raised.exception.__cause__, PermissionError)
+                self.assertEqual(destination.read_bytes(), b"previous export")
+                temporary = destination.with_suffix(".csv.tmp" if suffix == ".csv" else ".zip.tmp")
+                self.assertTrue(temporary.exists())
+                export_tables(self.views, self.cleaned, self.output_dir)
+                self.assertNotEqual(destination.read_bytes(), b"previous export")
 
 
 if __name__ == "__main__":

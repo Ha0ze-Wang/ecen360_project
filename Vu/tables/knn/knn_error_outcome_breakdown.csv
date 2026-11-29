@@ -1,0 +1,5 @@
+Outcome Group,Reports,outc_DE (%),outc_HO (%),outc_LT (%),outc_DS (%),outc_CA (%),outc_RI (%),outc_OT (%)
+True Positive,55432,29.27,77.76,9.56,2.73,0.82,0.82,45.98
+False Negative,47931,24.37,79.82,7.74,2.21,0.31,0.51,49.92
+True Negative,83022,0.0,0.0,2.86,3.35,0.89,0.69,96.46
+False Positive,35744,0.0,0.0,5.03,2.19,0.3,1.03,95.7

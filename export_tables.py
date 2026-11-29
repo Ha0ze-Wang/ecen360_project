@@ -11,17 +11,20 @@ from normalize_unknowns import DATE_COLUMNS
 
 VIEW_TABLES = ("DEMO_OUTC", "DRUG_THER_INDI", "REAC", "RPSR", "REPORT_ANALYSIS")
 CLEANED_TABLES = TABLES
-TUPLE_COLUMNS = ("outcome_codes", "indication_terms", "rpsr_codes")
+TUPLE_COLUMNS = ("outcome_codes", "indication_terms", "rpsr_codes", "route_codes")
 
 
 def _serialize(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy with tuple columns joined by ';' and NA left as missing."""
+    """Serialize tuples and padded ISO dates while preserving missing values."""
     result = df.copy()
     for column in TUPLE_COLUMNS:
         if column in result.columns:
             result[column] = result[column].map(
                 lambda value: ";".join(value) if isinstance(value, tuple) else pd.NA
             ).astype("string")
+    for column in result.columns:
+        if pd.api.types.is_datetime64_any_dtype(result[column].dtype):
+            result[column] = result[column].dt.strftime("%Y-%m-%d").astype("string").str.zfill(10)
     return result
 
 
@@ -32,7 +35,19 @@ def _write_csv(df: pd.DataFrame, csv_path: Path) -> None:
         temporary_path, index=False, na_rep="", encoding="utf-8",
         date_format="%Y-%m-%d",
     )
-    temporary_path.replace(csv_path)
+    _replace_export(temporary_path, csv_path)
+
+
+def _replace_export(temporary_path: Path, destination: Path) -> None:
+    """Replace a completed export while retaining useful access-error context."""
+    try:
+        temporary_path.replace(destination)
+    except PermissionError as error:
+        raise PermissionError(
+            f"Cannot replace export {destination}. Close applications holding this file "
+            "and check destination write permissions, then rerun the export. "
+            f"The existing destination was retained; completed temporary file: {temporary_path}"
+        ) from error
 
 
 def _zip_csv(csv_path: Path) -> Path:
@@ -41,7 +56,7 @@ def _zip_csv(csv_path: Path) -> Path:
     temporary_path = zip_path.with_suffix(".zip.tmp")
     with zipfile.ZipFile(temporary_path, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.write(csv_path, arcname=csv_path.name)
-    temporary_path.replace(zip_path)
+    _replace_export(temporary_path, zip_path)
     return zip_path
 
 

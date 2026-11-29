@@ -1,0 +1,13 @@
+Feature,Category,Data Type & Encoding,Non-Circularity Confirmation
+age_years,Patient Demographics,"Float64 (clipped [0, 120] + missing flag)","Standardized numeric age in years; records patient age prior to/at event, not outcome."
+age_grp,Patient Demographics,Categorical (one-hot + Missing),"FDA age group code (N, I, C, T, A, E); demographic stratum, not an outcome."
+sex,Patient Demographics,Categorical (one-hot + Missing),"Patient sex (F, M, Missing); baseline demographic attribute, not an outcome."
+wt_kg (wt + wt_cod),Patient Demographics,Float64 (KG-standardized + missing flag),"Patient weight converted to kg using wt_cod; physical baseline, not an outcome."
+n_drugs,Drug Profile,Int64 (log1p + scaled),"Distinct drug_seq entries per report; reflects medication count, not outcome codes."
+n_suspect_drugs,Drug Profile,Int64 (log1p + scaled),"Distinct PS/SS suspect drug sequences; reflects reporter attribution, not outcome."
+n_drug_rows,Drug Profile,Int64 (log1p + scaled),"Source DRUG row volume per report; captures regimen detail, not outcome."
+n_route_codes,Drug Profile,Int64 (log1p + scaled),"Distinct nonmissing administration route count; drug delivery attribute, not outcome."
+route_codes,Drug Profile,Tuple -> multi-hot (top 15 + Other + Missing),"Distinct administration routes (e.g., Oral, IV, Subcutaneous); delivery pathway, not outcome."
+occp_cod,Report Metadata,Categorical (one-hot + Missing),"Submitter occupation (CN, MD, HP, PH, LW); identifies who filed the report, not outcome."
+reporter_country,Report Metadata,Categorical -> one-hot (top 15 + Other + Missing),"Country of reporter; geographic reporting origin, not outcome."
+rpsr_codes,Report Metadata,"Tuple -> multi-hot (HP, CSM, FGN + Other + Missing)","Report source codes from RPSR table; administrative channel, not outcome."

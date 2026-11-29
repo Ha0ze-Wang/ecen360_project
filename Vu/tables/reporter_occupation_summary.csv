@@ -1,0 +1,7 @@
+occp_code,occupation,report_count,pct_all_reports,pct_known_reports
+CN,Consumer,613126,41.76,44.68
+HP,Health Professional,343041,23.36,25.0
+MD,Physician,328012,22.34,23.9
+PH,Pharmacist,81564,5.56,5.94
+LW,Lawyer,6500,0.44,0.47
+Missing,Missing / Unspecified,96007,6.54,

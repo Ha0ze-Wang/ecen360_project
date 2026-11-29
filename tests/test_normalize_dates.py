@@ -211,6 +211,60 @@ class NormalizeDatesTests(unittest.TestCase):
         self.assertEqual(parsed.loc[0, "event_dt"], pd.Timestamp("2025-03-03"))
         self.assert_audit_balances(audit)
 
+    def test_expanded_unknown_codes_clear_whole_values_only(self):
+        source = pd.DataFrame({
+            "lot_num": ["Asked But Unknown", "ASKU", "Not Available", "AB123", "unknown"],
+            "dose_vbm": ["UNK", "2.5 mg, unknown", "UNK UNK, unknown", "300 milligram", "Unknown"],
+            "dose_form": ["Unknown", "NOT SPECIFIED", "TABLET", "ASKU", "Unk"],
+            "mfr_sndr": ["UNKNOWN", "PFIZER", pd.NA, "Unknown", "NOVARTIS"],
+            "occr_country": ["NI", "US", "NI", "JP", "ni"],
+            "pt": ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
+            "indi_pt": [
+                "Product used for unknown indication",
+                "Peripheral T-cell lymphoma unspecified",
+                "Malignant neoplasm of unknown primary site",
+                "PRODUCT USED FOR UNKNOWN INDICATION",
+                "Ill-defined disorder",
+            ],
+        })
+        before = source.copy(deep=True)
+        normalized = normalize(source)
+
+        def observed(series):
+            return {i: v for i, v in series.items() if not pd.isna(v)}
+
+        self.assertEqual(observed(normalized["lot_num"]), {3: "AB123"})
+        self.assertEqual(
+            observed(normalized["dose_vbm"]),
+            {1: "2.5 mg, unknown", 2: "UNK UNK, unknown", 3: "300 milligram"},
+        )
+        self.assertEqual(observed(normalized["dose_form"]), {2: "TABLET"})
+        self.assertEqual(observed(normalized["mfr_sndr"]), {1: "PFIZER", 4: "NOVARTIS"})
+        self.assertEqual(observed(normalized["occr_country"]), {0: "NI", 1: "US", 2: "NI", 3: "JP", 4: "ni"})
+        self.assertEqual(
+            normalized["pt"].tolist(),
+            ["Product use issue", "Headache", "Nausea", "Product use issue", "Rash"],
+        )
+        self.assertEqual(
+            observed(normalized["indi_pt"]),
+            {
+                1: "Peripheral T-cell lymphoma unspecified",
+                2: "Malignant neoplasm of unknown primary site",
+                4: "Ill-defined disorder",
+            },
+        )
+        assert_frame_equal(source, before)
+
+    def test_country_codes_preserve_nicaragua_and_namibia(self):
+        source = pd.DataFrame({
+            "reporter_country": ["NI", "NA", " ni ", "", "N/A", pd.NA],
+            "occr_country": ["NI", "NA", " ni ", "", "N/A", pd.NA],
+        })
+        result = normalize(source)
+        for column in source.columns:
+            self.assertEqual(result[column].iloc[:3].tolist(), ["NI", "NA", "ni"])
+            self.assertTrue(result[column].iloc[3:].isna().all())
+
 
 if __name__ == "__main__":
     unittest.main()

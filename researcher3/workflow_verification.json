@@ -1,0 +1,40 @@
+{
+  "source_commit": "171a88e0a5ab3a102455c7af843afabf1e473247",
+  "code_cells": 17,
+  "execution_counts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "changed_source_cells": [
+    13
+  ],
+  "source_change": "Heatmap only: reporter_missing_pct.to_numpy() -> to_numpy(dtype=float)",
+  "normalization": "Initial run rebuilt all seven caches with normalize_now=True; completed restart uses False and validates manifest as permitted by README",
+  "kernel": {
+    "display_name": "ECEN360",
+    "language": "python",
+    "name": "ECEN360"
+  },
+  "working_directory": "repository root",
+  "integration_checks": 66,
+  "integration_all_passed": true,
+  "export_tables": 12,
+  "normalized_tables": 7,
+  "archive_hashes_match_previous": true,
+  "repository_processing_source_unchanged": true
+}

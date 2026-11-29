@@ -1,0 +1,15 @@
+Variable,Category,With Event Date (%),Missing Event Date (%),Difference (ppt)
+Serious Target (Death/Hosp),Outcome,50.41,45.09,5.33
+Death (outc_DE),Outcome,7.1,7.87,-0.77
+Hospitalization (outc_HO),Outcome,25.45,16.27,9.18
+Reporter: Consumer,Reporter Type,43.16,45.88,-2.72
+Reporter: Physician,Reporter Type,26.09,22.18,3.91
+Reporter: Pharmacist,Reporter Type,7.73,4.53,3.2
+Reporter: Health Professional,Reporter Type,22.29,27.14,-4.86
+Reporter: Lawyer,Reporter Type,0.73,0.27,0.47
+Report Type: Expedited 15-Day,Regulatory Type,55.61,47.46,8.15
+Report Type: Periodic,Regulatory Type,38.11,47.15,-9.04
+Report Type: Direct Voluntary,Regulatory Type,4.4,3.38,1.02
+"Patient Age (years, Mean)",Demographics,54.64,54.26,0.38
+Number of Drugs (Mean),Clinical,4.57,4.18,0.39
+Number of Reactions (Mean),Clinical,3.84,2.81,1.02

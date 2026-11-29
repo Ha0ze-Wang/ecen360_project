@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/Ha0ze-Wang/ecen360_project",
+  "commit": "171a88e0a5ab3a102455c7af843afabf1e473247",
+  "python": "3.15.2",
+  "pandas": "3.1.1",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "statsmodels": "0.15.0",
+  "randomness": "none; full data, no sampling",
+  "input_encoding": "UTF-8 validated exports via repository import helpers",
+  "scope": "All seven source tables processed by setup.ipynb; analysis consumes REPORT_ANALYSIS and cleaned DRUG exports",
+  "environment": "ECEN360 conda environment",
+  "entrypoint": "setup.ipynb; initial normalize_now=True rebuild, completed all-cell restart normalize_now=False; one heatmap float-conversion fix"
+}
