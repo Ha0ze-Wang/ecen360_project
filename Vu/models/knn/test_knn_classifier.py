@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from Vu.models.knn_classifier import (
+from Vu.models.knn.knn_classifier import (
     FeaturePreprocessor,
     _probs_from_neighbors,
     analyze_errors,

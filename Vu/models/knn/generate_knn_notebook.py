@@ -1,4 +1,4 @@
-"""Script to generate and execute Vu/models/knn_classification.ipynb."""
+"""Script to generate and execute Vu/models/knn/knn_classification.ipynb."""
 
 import json
 import os
@@ -37,10 +37,10 @@ def build_and_run_notebook() -> None:
         "import numpy as np\n"
         "import pandas as pd\n"
         "import matplotlib.pyplot as plt\n\n"
-        "repo_root = Path('../..').resolve()\n"
+        "repo_root = Path('../../..').resolve()\n"
         "if str(repo_root) not in sys.path:\n"
         "    sys.path.insert(0, str(repo_root))\n\n"
-        "from Vu.models.knn_classifier import (\n"
+        "from Vu.models.knn.knn_classifier import (\n"
         "    load_classification_data,\n"
         "    chronological_split,\n"
         "    get_feature_catalog,\n"
@@ -55,7 +55,7 @@ def build_and_run_notebook() -> None:
         "    plot_error_analysis,\n"
         ")\n\n"
         "figs_dir = repo_root / 'Vu' / 'figs'\n"
-        "tables_dir = repo_root / 'Vu' / 'tables'\n"
+        "tables_dir = repo_root / 'Vu' / 'tables' / 'knn'\n"
         "figs_dir.mkdir(parents=True, exist_ok=True)\n"
         "tables_dir.mkdir(parents=True, exist_ok=True)"
     ))
@@ -239,7 +239,7 @@ def build_and_run_notebook() -> None:
 
     nb["cells"] = cells
 
-    nb_path = Path("Vu/models/knn_classification.ipynb")
+    nb_path = Path(__file__).resolve().parent / "knn_classification.ipynb"
     with nb_path.open("w", encoding="utf-8") as f:
         nbf.write(nb, f)
     print(f"Notebook written to {nb_path.resolve()}")
@@ -260,7 +260,7 @@ def build_and_run_notebook() -> None:
         os.environ["JUPYTER_PATH"] = tmp_jupyter + (os.pathsep + prev_jpath if prev_jpath else "")
         try:
             client = NotebookClient(nb, timeout=1200, kernel_name="ecen360")
-            client.execute(cwd=str(Path("Vu/models").resolve()))
+            client.execute(cwd=str(nb_path.parent))
         finally:
             if prev_jpath is None:
                 os.environ.pop("JUPYTER_PATH", None)

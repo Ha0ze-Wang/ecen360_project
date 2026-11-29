@@ -900,7 +900,7 @@ def plot_error_analysis(subgroup_df: pd.DataFrame, output_path: Path) -> plt.Fig
 def run_regression_pipeline(
     data_path: str | Path = "exports/views/REPORT_ANALYSIS.csv",
     figs_dir: str | Path = "Vu/figs",
-    tables_dir: str | Path = "Vu/tables",
+    tables_dir: str | Path = "Vu/tables/linear_regression",
 ) -> dict[str, Any]:
     """Execute the full Section 9 Linear Regression pipeline and save artifacts."""
     figs_path = Path(figs_dir)
@@ -1042,6 +1042,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run Section 9 Linear Regression Pipeline")
     parser.add_argument("--data", default="exports/views/REPORT_ANALYSIS.csv")
     parser.add_argument("--figs", default="Vu/figs")
-    parser.add_argument("--tables", default="Vu/tables")
+    parser.add_argument("--tables", default="Vu/tables/linear_regression")
     args = parser.parse_args()
     run_regression_pipeline(data_path=args.data, figs_dir=args.figs, tables_dir=args.tables)

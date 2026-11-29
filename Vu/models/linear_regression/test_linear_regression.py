@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from Vu.models.linear_regression import (
+from Vu.models.linear_regression.linear_regression import (
     RegressionFeaturePreprocessor,
     analyze_regression_errors,
     chronological_split,

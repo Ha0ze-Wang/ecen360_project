@@ -878,7 +878,7 @@ def plot_error_analysis(subgroup_df: pd.DataFrame, output_path: Path) -> plt.Fig
 def run_knn_pipeline(
     data_path: str | Path = "exports/views/REPORT_ANALYSIS.csv",
     figs_dir: str | Path = "Vu/figs",
-    tables_dir: str | Path = "Vu/tables",
+    tables_dir: str | Path = "Vu/tables/knn",
 ) -> dict[str, Any]:
     """Execute the full Section 8 KNN classification pipeline and save outputs."""
     figs_path = Path(figs_dir)
@@ -1019,6 +1019,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run Section 8 KNN Classification Pipeline")
     parser.add_argument("--data", default="exports/views/REPORT_ANALYSIS.csv")
     parser.add_argument("--figs", default="Vu/figs")
-    parser.add_argument("--tables", default="Vu/tables")
+    parser.add_argument("--tables", default="Vu/tables/knn")
     args = parser.parse_args()
     run_knn_pipeline(data_path=args.data, figs_dir=args.figs, tables_dir=args.tables)
