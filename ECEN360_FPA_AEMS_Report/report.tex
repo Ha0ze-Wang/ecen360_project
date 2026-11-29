@@ -4159,19 +4159,17 @@ for missing dates):
 \end{itemize}
 
 \begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\centering\small
 \caption{Chronological train, validation, and held-out test split summary.}
 \label{tab:classification:split}
-\begin{tabular}{@{} l c c r r r r @{}}
+\begin{tabular}{@{} l l l r r r r @{}}
 \toprule
 \textbf{Split} & \textbf{Min \texttt{fda\_dt}} & \textbf{Max \texttt{fda\_dt}} & \textbf{Reports} & \textbf{Share (\%)} & \textbf{DE/HO (1)} & \textbf{Pos. Rate (\%)} \\
 \midrule
-Train ($\le$2024Q4)     & 2023-09-21 & 2024-12-31 & 380,781 & 47.33  & 182,814 & 48.01 \\
-Validation (2025Q1)     & 2025-01-01 & 2025-03-31 & 201,630 & 25.06  &  97,209 & 48.21 \\
-Train+Val ($\le$2025Q1) & 2023-09-21 & 2025-03-31 & 582,411 & 72.39  & 280,023 & 48.08 \\
-Test (2025Q2)           & 2025-04-01 & 2025-06-30 & 222,129 & 27.61  & 103,363 & 46.53 \\
+Train ($\le$2024Q4)     & 2023-09-21 & 2024-12-31 & 380,781 & 47.33 & 182,814 & 48.01 \\
+Validation (2025Q1)     & 2025-01-01 & 2025-03-31 & 201,630 & 25.06 &  97,209 & 48.21 \\
+Train+Val ($\le$2025Q1) & 2023-09-21 & 2025-03-31 & 582,411 & 72.39 & 280,023 & 48.08 \\
+Test (2025Q2)           & 2025-04-01 & 2025-06-30 & 222,129 & 27.61 & 103,363 & 46.53 \\
 \midrule
 All Labeled             & 2023-09-21 & 2025-06-30 & 804,540 & 100.00 & 383,386 & 47.65 \\
 \bottomrule
@@ -4266,7 +4264,7 @@ highest validation \textbf{ROC-AUC = 0.6652} (PR-AUC = 0.6424, Accuracy =
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.98\linewidth]{figs//knn_k_tuning_curve.png}
+\includegraphics[width=0.98\linewidth]{figs/vu/knn_k_tuning_curve.png}
 \caption{Chronological validation ROC-AUC and Accuracy across $k$, neighbor weighting, and feature scaling on 2025 Q1 ($N = 201,630$).}
 \label{fig:classification:tuning}
 \end{figure}
@@ -4313,7 +4311,7 @@ Death / Hospitalization (1) & 47,931 & 55,432 & 46.37\% & 53.63\% \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.7\linewidth]{figs/knn_evaluation_curves.png}
+\includegraphics[width=0.8\linewidth]{figs/vu/knn_evaluation_curves.png}
 \caption{KNN held-out test diagnostics on 2025 Q2 ($N = 222,129$): confusion matrix, ROC curve, precision-recall curve, and calibration plot.}
 \label{fig:classification:eval}
 \end{figure}
@@ -4369,7 +4367,7 @@ neighborhood separation:
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.90\linewidth]{figs//knn_feature_importance.png}
+\includegraphics[width=0.90\linewidth]{figs/vu/knn_feature_importance.png}
 \caption{Permutation ROC-AUC decrease across the 12 source predictors on a 25,000-row 2025 Q2 test sample.}
 \label{fig:classification:importance}
 \end{figure}
@@ -4400,9 +4398,7 @@ Figure~\ref{fig:classification:errors}):
 \end{itemize}
 
 \begin{table}[H]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
+\centering\small
 \caption{Selected test-set subgroup error rates (2025 Q2, $N = 222,129$).}
 \label{tab:classification:errors}
 \begin{tabular}{@{} l l r r r r r @{}}
@@ -4430,7 +4426,7 @@ Age Band & Missing age & 75,814 & 41.50 & 37.01 & 20.41 & 60.39 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.96\linewidth]{figs//knn_error_analysis.png}
+\includegraphics[width=0.96\linewidth]{figs/vu/knn_error_analysis.png}
 \caption{False Positive Rate and False Negative Rate across occupation, country, drug count, and age subgroups on 2025 Q2.}
 \label{fig:classification:errors}
 \end{figure}
@@ -4492,104 +4488,160 @@ and UK/Canadian cohorts at an acceptable review-workload cost.
   \item \textbf{KNN geometry and scalability:} Euclidean distance weights all
         63 standardized dimensions equally without learned feature weights and
         requires scanning the 582,411-row reference index at inference time.
+  \item \textbf{Temporal horizon:} Models trained on 2024 Q3--2025 Q1 and
+        tested on 2025 Q2 reflect one year of predominantly US/European/Japanese
+        reporting practices~\cite{faers_faq} and require periodic recalibration
+        as reporting rules or product markets evolve.
 \end{enumerate}
 
 
-% % ============================================================================
-% % REGRESSION
-% % ============================================================================
+% ============================================================================
+% REGRESSION
+% ============================================================================
 \section{Regression}
 \label{sec:regression}
 
-\textit{Purpose: This section presents your regression models. Define
-your regression task, build and evaluate your models, and interpret
-the results. For example, you might predict the number of adverse
-reactions listed in a report from the patient demographics and drug
-information.}
-
-\textit{Deliverable: Approximately 4--6 pages per model, plus 2 pages of
-shared material. Include your task
-definition, feature engineering, baseline model, trained models,
-evaluation metrics, feature importance, error analysis, and a
-discussion of the practical cost of errors.}
-
-\medskip
-Train at least two models. Start with a simpler model (for example,
-linear regression \cite{islregression} or ridge regression
-\cite{ridge}). Then train a more complex
-model (for example, gradient-boosted trees or a neural network).
-
-
-\notebox{The subsections up to Baseline Model describe the task and are written
-once. Add one subsection for each model your team builds, named with its number
-and its algorithm, for example \texttt{Model 2 - XGBoost}. Every model uses the same
-split, so the scores can be compared. A model may use a different set of
-features. State which features it used in its own subsection.
-
-If your team defines more than one regression task, copy this whole section and
-rename the labels in the copy.}
-\medskip
+This section defines the regression task of predicting adverse reaction count
+per report, evaluates a training-mean baseline alongside
+\textbf{Model 1 - Linear Regression}~\cite{islregression,scikit-learn}, and
+establishes a shared chronological benchmark for subsequent nonlinear models in
+Table~\ref{tab:regression:comparison}.
 
 \subsection{Task Definition}
 \label{sec:regression:task}
 
-Define your regression task. State the target variable and the
-evaluation metric you chose. Justify why this metric is appropriate.
-Compute the average value of your target so the reader can judge
-whether your errors are large or small. Investigate the distribution
-of your target variable. If it is skewed, consider whether a
-transformation or a model that handles skew is appropriate.
+The regression objective is to predict \texttt{n\_reactions}, the number of
+distinct nonmissing MedDRA preferred reaction terms (\texttt{REAC.pt}) recorded
+per surviving report across all \textbf{1,468,250} retained reports in
+\texttt{REPORT\_ANALYSIS} (0 rows are missing \texttt{n\_reactions}, and 2
+reports have \texttt{0} reactions).
+
+\noindent\textbf{Target distribution and skewness:} Reaction counts exhibit
+substantial positive skew (\textbf{skewness = 10.90}). The overall mean is
+\textbf{3.2538} reactions (SD = 5.1920), compared to a median of \textbf{2.0}
+(IQR: 1.0--4.0), 95th percentile of 9.0, 99th percentile of 22.0, and maximum of
+226. Because of this heavy right tail, we explicitly evaluate both raw-target
+Ordinary Least Squares (OLS) and a $\log(1+y)$ target transformation with Duan's
+smearing retransformation during chronological validation
+(Section~\ref{sec:regression:training}).
+
+\noindent\textbf{Evaluation metric:} We select \textbf{Root Mean Squared Error
+(RMSE)}~\cite{rmsevsmae} as the primary evaluation metric because it measures
+error directly in reaction-count units, corresponds to the squared-error loss
+minimized by linear regression, and penalizes large under-predictions on complex
+multi-reaction reports. To guard against tail sensitivity on skewed counts, we
+also report \textbf{MAE}~\cite{maevsrmse}, \textbf{$R^2$}, \textbf{Median
+Absolute Error (MedAE)}, and \textbf{RMSLE}.
 
 \subsection{Train/Test Split Strategy}
 \label{sec:regression:split}
 
-Describe how you split the data into training and test sets for the
-regression task. Because this data is ordered by time, your split
-must respect the time order. Train on older reports and test on
-newer reports.
+All 1,468,250 retained reports have a complete \texttt{fda\_dt} (0 excluded for
+missing dates). Using the exact same chronological cutoffs as
+Section~\ref{sec:classification:split} prevents temporal leakage across
+quarters:
+\begin{itemize}
+  \item \textbf{Train ($\le$2024 Q4, \texttt{fda\_dt < 2025-01-01}):} 711,737
+        reports (48.48\%; mean = 3.1555, SD = 4.9592, median = 2.0).
+  \item \textbf{Chronological Validation (2025 Q1, \texttt{2025-01-01} to
+        \texttt{2025-03-31}):} 363,614 reports (24.77\%; mean = 3.3246, SD =
+        5.4770, median = 2.0).
+  \item \textbf{Refit Train+Val ($\le$2025 Q1, \texttt{fda\_dt < 2025-04-01}):}
+        1,075,351 reports (73.24\%; mean = 3.2127, SD = 5.1408, median = 2.0).
+  \item \textbf{Held-Out Test (2025 Q2, \texttt{fda\_dt >= 2025-04-01}):}
+        392,899 reports (26.76\%; mean = 3.3663, SD = 5.3279, median = 2.0).
+\end{itemize}
+Across the year, mean \texttt{n\_reactions} drifts modestly upward from 3.1555
+in Train to 3.3663 in Test (+0.21 reactions per report), while the median remains
+constant at 2.0 (Table~\ref{tab:regression:split}).
 
-Document the cutoff date you chose, the number of rows in each set,
-and any differences in target distribution between the training and
-test sets.
-
-\notebox{If your
-regression target is derived from one of the detail tables (for
-example, the number of reactions from the REAC table), then features
-derived from that same table are circular. For example, you cannot use
-the reaction terms themselves to predict how many reactions there are.
-Your features should come from tables other than the one that defines
-the target. Document your reasoning.}
+\begin{table}[H]
+\centering\small
+\caption{Chronological split summary for \texttt{n\_reactions} ($N = 1,468,250$).}
+\label{tab:regression:split}
+\begin{tabular}{@{} l l l r r r r r @{}}
+\toprule
+\textbf{Split} & \textbf{Min \texttt{fda\_dt}} & \textbf{Max \texttt{fda\_dt}} & \textbf{Reports} & \textbf{Share (\%)} & \textbf{Mean} & \textbf{SD} & \textbf{Median (IQR)} \\
+\midrule
+Train ($\le$2024Q4)     & 2023-09-21 & 2024-12-31 &   711,737 & 48.48 & 3.1555 & 4.9592 & 2.0 (1.0--3.0) \\
+Validation (2025Q1)     & 2025-01-01 & 2025-03-31 &   363,614 & 24.77 & 3.3246 & 5.4770 & 2.0 (1.0--4.0) \\
+Train+Val ($\le$2025Q1) & 2023-09-21 & 2025-03-31 & 1,075,351 & 73.24 & 3.2127 & 5.1408 & 2.0 (1.0--3.0) \\
+Test (2025Q2)           & 2025-04-01 & 2025-06-30 &   392,899 & 26.76 & 3.3663 & 5.3279 & 2.0 (1.0--4.0) \\
+\midrule
+All Reports             & 2023-09-21 & 2025-06-30 & 1,468,250 & 100.00 & 3.2538 & 5.1920 & 2.0 (1.0--4.0) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Feature Engineering}
 \label{sec:regression:features}
 
-Describe the features you built for the regression task. Consider
-the following categories:
+All predictors derived from \texttt{REAC} (\texttt{n\_reaction\_rows},
+\texttt{n\_reactions}, and \texttt{REAC.pt} terms), report identifiers
+(\texttt{primaryid}, \texttt{caseid}), and the duplicate audit count
+(\texttt{n\_route\_rows}) are strictly excluded to prevent circularity.
+Calendar month dummies from \texttt{fda\_dt} are also omitted because the
+extract spans a single 12-month cycle, making months disjoint across Train
+(Jul--Dec), Validation (Jan--Mar), and Test (Apr--Jun). Because
+\texttt{n\_reactions} originates from \texttt{REAC} rather than \texttt{OUTC},
+outcome indicators and counts provide genuinely non-circular clinical-severity
+context.
+
+All imputation medians, weight clipping quantiles ($[0.1\%, 99.9\%]$), top-15
+country/route vocabularies, zero-variance column pruning, and
+\texttt{StandardScaler} parameters were fit on training rows only, producing a
+full-rank \textbf{72-feature} design matrix spanning four groups
+(Table~\ref{tab:regression:features}):
 \begin{itemize}
-  \item \textbf{Demographic features:} patient age, sex, weight, and
-        any derived features such as age groups.
-  \item \textbf{Drug features:} number of drugs, number of suspect
-        drugs, route of administration, drug name or drug class
-        (encoded appropriately for a model).
-  \item \textbf{Report metadata:} reporter type, reporter country,
-        initial versus follow-up report, FDA receive date features
-        (month, day of week).
-  \item \textbf{Outcome features:} if your regression target is not
-        derived from the OUTC table, you may use outcome information
-        as a feature. Confirm that it is not circular with your
-        target.
+  \item \textbf{Demographic features:} \texttt{age\_years} (clipped $[0,120]$,
+        median-imputed, missing flag), \texttt{age\_grp}, \texttt{sex}, and
+        \texttt{wt\_kg} (\texttt{wt} converted via \texttt{wt\_cod}, missing
+        flag).
+  \item \textbf{Drug features:} $\log(1+x)$-transformed \texttt{n\_drugs},
+        \texttt{n\_suspect\_drugs}, \texttt{n\_drug\_rows}, and
+        \texttt{n\_route\_codes}, plus multi-hot indicators for the top-15
+        exact \texttt{route\_codes} tokens and \texttt{route\_Other}.
+  \item \textbf{Report metadata:} one-hot \texttt{occp\_cod} (vs.\ \texttt{CN}),
+        top-15 \texttt{reporter\_country} (vs.\ \texttt{US}, plus
+        \texttt{Other}), multi-hot \texttt{rpsr\_codes} (\texttt{HP},
+        \texttt{CSM}, \texttt{FGN}), follow-up indicator \texttt{i\_f\_code == "F"}
+        (follow-up cases average 4.96 reactions vs.\ 2.50 for initial filings),
+        and \texttt{fda\_dt} day-of-week dummies (vs.\ Monday).
+  \item \textbf{Outcome features (\texttt{OUTC}):} \texttt{has\_outcome},
+        $\log(1 + \texttt{n\_outcomes})$, and binary flags for
+        \texttt{outc\_DE}, \texttt{outc\_HO}, \texttt{outc\_LT},
+        \texttt{outc\_DS}, \texttt{outc\_CA}, \texttt{outc\_RI}, and
+        \texttt{outc\_OT}.
 \end{itemize}
 
-If a model uses only some of these features, say which ones in that
-model's own subsection.
+\begin{table}[H]
+\centering\footnotesize
+\caption{Leakage-free feature groups used for regression on \texttt{n\_reactions}.}
+\label{tab:regression:features}
+\begin{tabular}{@{} p{3.1cm} p{2.3cm} p{3.8cm} p{5.3cm} @{}}
+\toprule
+\textbf{Feature} & \textbf{Category} & \textbf{Type \& Encoding} & \textbf{Non-Circularity Confirmation} \\
+\midrule
+\texttt{age\_years}, \texttt{age\_grp}, \texttt{sex}, \texttt{wt\_kg} & Demographics & Clipped floats + missing flags; one-hot vs.\ reference & Patient attributes from \texttt{DEMO}; independent of \texttt{REAC}. \\
+\texttt{n\_drugs}, \texttt{n\_suspect\_drugs}, \texttt{n\_drug\_rows}, \texttt{n\_route\_codes} & Drug Features & $\log(1+x)$ + standardized & Regimen complexity from \texttt{DRUG}; independent of \texttt{REAC}. \\
+\texttt{route\_codes} & Drug Features & Multi-hot (top-15 exact tokens + Other) & Administration pathways from \texttt{DRUG}; not \texttt{REAC}. \\
+\texttt{occp\_cod}, \texttt{reporter\_country}, \texttt{rpsr\_codes} & Report Metadata & One-hot vs.\ reference / multi-hot & Submitter, origin, and source channel; not \texttt{REAC}. \\
+\texttt{i\_f\_code}, \texttt{fda\_dt} (weekday) & Report Metadata & Follow-up flag; Tue--Sun vs.\ Mon & Submission stage and batching weekday; not \texttt{REAC}. \\
+\texttt{has\_outcome}, \texttt{n\_outcomes}, \texttt{outc\_*} & Outcome Features & Binary flags + $\log(1+\texttt{n\_outcomes})$ & Derived from \texttt{OUTC} severity records, separate from \texttt{REAC}. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Baseline Model}
 \label{sec:regression:baseline}
 
-Build the simplest possible model. For example, predicting the
-training set mean for every report. Report its score on your chosen
-metric. Compare every model you build after this against the
-baseline.
+The baseline model is a \texttt{DummyRegressor(strategy="mean")} predicting the
+training-set mean of \texttt{n\_reactions} for every report. On the 2025 Q1
+validation set (using the Train mean of 3.1555), it yields \textbf{RMSE = 5.4796},
+\textbf{MAE = 2.4255}, and \textbf{$R^2 = -0.0010$}. On the held-out 2025 Q2
+test set (using the Train+Val mean of 3.2127), it yields \textbf{RMSE = 5.3301},
+\textbf{MAE = 2.4412}, \textbf{$R^2 = -0.0008$}, \textbf{MedAE = 2.2127}, and
+\textbf{RMSLE = 0.6310}.
 
 \subsection{Model 1 - Linear Regression}
 \label{sec:regression:model1}
@@ -4597,92 +4649,281 @@ baseline.
 \subsubsection{Model Training}
 \label{sec:regression:training}
 
-Describe this model. Document:
+\noindent\textbf{Model choice and preprocessing:} We trained an Ordinary Least
+Squares \textbf{Linear Regression} model (\texttt{LinearRegression} in
+\texttt{scikit-learn}~\cite{islregression,scikit-learn}) as an interpretable,
+scalable linear baseline capable of fitting all 1.08M pre-test rows exactly and
+exposing per-predictor directional effects. Because linear combinations of
+highly skewed drug counts can extrapolate aggressively on extreme polypharmacy
+reports (e.g., 4,113 drug rows), count predictors were $\log(1+x)$-transformed.
+
+\noindent\textbf{Chronological validation tuning:} On the 2025 Q1 validation
+split ($N = 363,614$), we compared feature sets (Core Section~2.3 vs.\ Extended
+Section~9.3), count scaling (\texttt{log1p} vs.\ \texttt{raw}), target
+transforms (\texttt{raw} clipped at 0 vs.\ $\log(1+y)$ with Duan's smearing
+retransformation $\hat{y} = \max(0, \exp(\hat{z}) \cdot \frac{1}{n}\sum_i
+\exp(e_i) - 1)$), and Ridge L2 regularization ($\alpha \in \{0, 10, 100,
+1000\}$~\cite{ridge}). Figure~\ref{fig:regression:tuning} and
+Table~\ref{tab:regression:tuning} summarize the results:
 \begin{itemize}
-  \item The type of model and why you chose it.
-  \item Which hyperparameters you tuned and how.
-  \item How you validated the model. Because the data is ordered by
-        time, your validation strategy must respect the time order.
-  \item The training score and the validation score.
+  \item Extending from Core predictors to include \texttt{i\_f\_code},
+        \texttt{OUTC}, and weekday features reduces validation RMSE from 4.6585
+        to 4.4227 (and improves $R^2$ from 0.2766 to 0.3479).
+  \item Log-transforming both skewed counts and the target ($\log(1+y)$ with
+        Duan smearing under unregularized OLS) achieves the strongest overall
+        validation performance across every metric: \textbf{RMSE = 4.4191},
+        \textbf{MAE = 1.9644}, \textbf{$R^2 = 0.3490$}, \textbf{MedAE = 1.1323},
+        and \textbf{RMSLE = 0.5067}.
+  \item Adding Ridge regularization ($\alpha \ge 10$) offers no gain over
+        full-rank OLS (RMSE worsens monotonically from 4.4227 at $\alpha=0$ to
+        4.4342 at $\alpha=1000$).
 \end{itemize}
-
-\subsubsection{Evaluation}
-\label{sec:regression:evaluation}
-
-Evaluate this model on the held-out test set. Present at least
-the following:
-\begin{itemize}
-  \item Your chosen metric compared to the baseline.
-  \item A scatter plot or residual plot showing actual versus predicted
-        values.
-  \item The difference between training and test scores. A large gap
-        suggests overfitting.
-\end{itemize}
-
-You may also break down errors by demographic groups, drug types,
-or target value ranges. 
-
-\subsubsection{Feature Importance}
-\label{sec:regression:importance}
-
-Report which features matter most to this model. Present
-the top features in a table or chart.  If your model
-supports it, consider visualizing how individual features affect the
-predictions.
-
-\subsubsection{Error Analysis}
-\label{sec:regression:errors}
-
-Analyze where this model fails. Identify the reports with
-the largest errors and investigate what they have in common. Does the
-model struggle more with reports that list many drugs, or with reports
-from certain countries or reporter types?
-
-\subsection{Model Comparison}
-\label{sec:regression:comparison}
-
-\noindent\textbf{Metric: [your metric]. Every model in this table is evaluated
-on the same test set, with the same metric.}
 
 \begin{table}[H]
-\centering
-\caption{Regression model comparison.}
-\label{tab:regression:comparison}
-\begin{tabular}{@{} l l r r @{}}
+\centering\footnotesize
+\caption{Chronological validation sweep on 2025 Q1 ($N = 363,614$).}
+\label{tab:regression:tuning}
+\begin{tabular}{@{} l l l r r r r r @{}}
 \toprule
-\textbf{Model} & \textbf{Algorithm} & \textbf{Validation score} & \textbf{Test score} \\
+\textbf{Feature Set} & \textbf{Count / Target} & \textbf{Algorithm} & \textbf{Val RMSE} & \textbf{Val MAE} & \textbf{Val $R^2$} & \textbf{Val MedAE} & \textbf{Val RMSLE} \\
 \midrule
-Baseline & training mean & -- &  \\
-1 & linear regression &  &  \\
-2 & XGBoost &  &  \\
+Extended (Sec 9.3) & \texttt{log1p} / \texttt{log1p} (smear) & OLS & \textbf{4.4191} & \textbf{1.9644} & \textbf{0.3490} & \textbf{1.1323} & \textbf{0.5067} \\
+Extended (Sec 9.3) & \texttt{log1p} / \texttt{raw} & OLS & 4.4227 & 2.1234 & 0.3479 & 1.2066 & 0.5646 \\
+Extended (Sec 9.3) & \texttt{log1p} / \texttt{raw} & Ridge ($\alpha=10$) & 4.4228 & 2.1235 & 0.3479 & 1.2070 & 0.5647 \\
+Extended (Sec 9.3) & \texttt{log1p} / \texttt{raw} & Ridge ($\alpha=100$) & 4.4234 & 2.1242 & 0.3477 & 1.2068 & 0.5649 \\
+Extended (Sec 9.3) & \texttt{log1p} / \texttt{raw} & Ridge ($\alpha=1000$) & 4.4342 & 2.1320 & 0.3446 & 1.2151 & 0.5679 \\
+Extended (Sec 9.3) & \texttt{raw} / \texttt{raw} & OLS & 4.5034 & 2.1049 & 0.3239 & 1.2225 & 0.5517 \\
+Core (Sec 2.3) & \texttt{log1p} / \texttt{raw} & OLS & 4.6585 & 2.2245 & 0.2766 & 1.2321 & 0.5867 \\
+Core (Sec 2.3) & \texttt{log1p} / \texttt{log1p} (smear) & OLS & 4.7035 & 2.1014 & 0.2625 & 1.2904 & 0.5417 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Explain which model performed best and why. State how much it improves on the
-baseline. If a model does not beat the baseline, say so and explain what
-limited it.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/vu/lr_tuning_and_target_dist.png}
+\caption{Right-skewed \texttt{n\_reactions} distribution (left) and chronological 2025 Q1 validation RMSE/MAE across Linear Regression variants (right).}
+\label{fig:regression:tuning}
+\end{figure}
 
+\noindent\textbf{Training vs.\ validation scores:} Refitting the selected
+\texttt{log1p}-target OLS model on Train+Val ($\le$2025 Q1, $N = 1,075,351$)
+achieved in-sample \textbf{RMSE = 4.2170}, \textbf{MAE = 1.8887}, and
+\textbf{$R^2 = 0.3271$}, compared to \textbf{RMSE = 4.4191} and
+\textbf{$R^2 = 0.3490$} on the 2025 Q1 validation quarter.
 
-If your team built more than one model, compare which features each model
-considers important.
+\subsubsection{Evaluation}
+\label{sec:regression:evaluation}
+
+On the held-out 2025 Q2 test set ($N = 392,899$), Linear Regression achieved
+\textbf{RMSE = 4.2920} (\textbf{-1.0382} reactions improvement over the 5.3301
+training-mean baseline), \textbf{MAE = 1.9767} (-0.4645 vs.\ 2.4412),
+\textbf{$R^2 = 0.3511$}, \textbf{MedAE = 1.1668} (vs.\ 2.2127), and
+\textbf{RMSLE = 0.5096} (vs.\ 0.6310). The training-to-test gap is negligible
+(Train+Val RMSE 4.2170 vs.\ Test RMSE 4.2920; Test $R^2$ 0.3511 slightly
+exceeds Train+Val $R^2$ 0.3271), confirming zero overfitting across quarters.
+
+Figure~\ref{fig:regression:eval} shows the held-out diagnostic plots. Across
+deciles 1 through 9 (predicted means 1.61 to 4.31), observed means track the
+$y=x$ calibration line closely. In the top decile (predicted mean 7.57, observed
+mean 9.90), however, the multiplicative log-linear specification systematically
+under-predicts extreme multi-reaction outliers, leaving a long positive residual
+tail (overall mean residual = +0.193).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figs/vu/lr_evaluation_diagnostics.png}
+\caption{Linear Regression held-out test diagnostics on 2025 Q2 ($N = 392,899$): actual vs.\ predicted hexbin, residuals vs.\ predicted, residual histogram, and decile calibration.}
+\label{fig:regression:eval}
+\end{figure}
+
+\subsubsection{Feature Importance}
+\label{sec:regression:importance}
+
+To separate collinearity effects among correlated counts from total predictive
+contribution, Figure~\ref{fig:regression:importance} and
+Table~\ref{tab:regression:importance} report both standardized OLS coefficients
+(in $\log(1+y)$ units) and grouped permutation RMSE increases on a deterministic
+50,000-row test slice (base RMSE = 4.1908, 3 repeats):
+\begin{enumerate}
+  \item \textbf{Drug regimen volume dominates:} Permuting \texttt{n\_drugs}
+        (+1.2188 RMSE) and \texttt{n\_drug\_rows} (+1.0161 RMSE) produces the
+        largest accuracy losses, followed by \texttt{n\_suspect\_drugs}
+        (+0.2778). (Because \texttt{n\_drugs} and \texttt{n\_drug\_rows} are
+        strongly collinear, their individual standardized coefficients take
+        opposite signs, $+0.257$ vs.\ $-0.170$, while their joint impact is
+        strongly positive.)
+  \item \textbf{Outcome severity (\texttt{OUTC}, +0.4499 RMSE):} Reports with
+        documented outcomes---especially \texttt{outc\_OT} ($\beta_{\text{std}}
+        = +0.245$), \texttt{outc\_HO} ($+0.173$), \texttt{outc\_DS} ($+0.065$),
+        and \texttt{outc\_LT} ($+0.059$)---list substantially more reactions
+        than outcome-unlabeled reports.
+  \item \textbf{Follow-up status (\texttt{i\_f\_code}, +0.2113 RMSE) and
+        reporter country (+0.1148 RMSE):} Follow-up filings
+        (\texttt{is\_followup\_F}, $\beta_{\text{std}} = +0.123$) and Canadian
+        reports (\texttt{country\_CA}, $\beta_{\text{std}} = +0.046$) carry
+        markedly higher reaction counts, whereas demographics, occupation,
+        routes, \texttt{rpsr\_codes}, and submission weekday contribute smaller
+        incremental gains ($\Delta\text{RMSE} \le 0.034$).
+\end{enumerate}
+
+\begin{table}[H]
+\centering\small
+\caption{Grouped permutation RMSE importance on held-out test slice ($N = 50,000$, base RMSE = 4.1908).}
+\label{tab:regression:importance}
+\begin{tabular}{@{} r l r r r @{}}
+\toprule
+\textbf{Rank} & \textbf{Source Feature Group} & \textbf{Columns} & \textbf{Mean RMSE Increase} & \textbf{SD} \\
+\midrule
+ 1 & \texttt{n\_drugs} & 1 & 1.2188 & 0.0826 \\
+ 2 & \texttt{n\_drug\_rows} & 1 & 1.0161 & 0.0051 \\
+ 3 & \texttt{outcome\_features (OUTC)} & 9 & 0.4499 & 0.0051 \\
+ 4 & \texttt{n\_suspect\_drugs} & 1 & 0.2778 & 0.0031 \\
+ 5 & \texttt{i\_f\_code} & 1 & 0.2113 & 0.0077 \\
+ 6 & \texttt{reporter\_country} & 15 & 0.1148 & 0.0056 \\
+ 7 & \texttt{n\_route\_codes} & 1 & 0.0581 & 0.0019 \\
+ 8 & \texttt{wt\_kg} & 2 & 0.0338 & 0.0019 \\
+ 9 & \texttt{occp\_cod} & 5 & 0.0150 & 0.0037 \\
+10 & \texttt{route\_codes} & 16 & 0.0148 & 0.0027 \\
+11 & \texttt{age\_years} & 2 & 0.0109 & 0.0015 \\
+12 & \texttt{sex} & 2 & 0.0106 & 0.0024 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figs/vu/lr_feature_importance.png}
+\caption{Top 15 standardized OLS coefficients in $\log(1+y)$ units (left) and grouped permutation RMSE increase (right).}
+\label{fig:regression:importance}
+\end{figure}
+
+\subsubsection{Error Analysis}
+\label{sec:regression:errors}
+
+Subgroup evaluation on 2025 Q2 (Table~\ref{tab:regression:errors} and
+Figure~\ref{fig:regression:errors}) pinpoints exactly where Linear Regression
+struggles:
+\begin{itemize}
+  \item \textbf{Extreme reaction and polypharmacy tails:} On reports with 0--4
+        actual reactions (81.3\% of test cases), MAE is small (0.96--1.49),
+        whereas reports with 10+ actual reactions ($N = 21,297$, mean = 18.43)
+        are severely under-predicted (mean prediction = 7.37, bias = +11.05,
+        RMSE = 16.67). Similarly, RMSE grows monotonically with drug count from
+        2.10 (1 drug) to 10.66 (10+ drugs).
+  \item \textbf{Geographic and follow-up concentration:} \textbf{Canada
+        (\texttt{CA})} has by far the highest country-level error (RMSE =
+        11.57, MAE = 5.17, mean actual = 8.43 vs.\ 2.87 in the US), and
+        \textbf{all 25 of the largest absolute residuals} on the entire test set
+        (120 to 166 reactions of under-prediction) are Canadian reports---mostly
+        follow-up (\texttt{F}) submissions from Health Professionals
+        (\texttt{HP}) or Physicians (\texttt{MD}) listing 126 to 213 distinct
+        reactions. Follow-up reports overall incur more than double the RMSE of
+        initial filings (6.34 vs.\ 2.84).
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Linear Regression test-set error breakdown across key subgroups (2025 Q2, $N = 392,899$).}
+\label{tab:regression:errors}
+\begin{tabular}{@{} l l r r r r r @{}}
+\toprule
+\textbf{Dimension} & \textbf{Subgroup} & \textbf{Reports} & \textbf{Mean Actual} & \textbf{Mean Pred} & \textbf{MAE} & \textbf{RMSE} \\
+\midrule
+Drug Count & 1 drug & 187,290 & 2.296 & 2.353 & 1.270 & 2.098 \\
+Drug Count & 2--4 drugs & 120,490 & 3.230 & 3.136 & 1.869 & 3.089 \\
+Drug Count & 5--9 drugs & 46,209 & 4.119 & 3.996 & 2.532 & 4.262 \\
+Drug Count & 10+ drugs & 38,910 & 8.045 & 6.267 & 5.050 & 10.663 \\
+\midrule
+Actual Reactions & 0--1 & 149,507 & 1.000 & 2.486 & 1.487 & 1.771 \\
+Actual Reactions & 2--4 & 170,059 & 2.657 & 2.993 & 0.963 & 1.386 \\
+Actual Reactions & 5--9 & 52,036 & 6.320 & 4.020 & 2.687 & 3.178 \\
+Actual Reactions & 10+ & 21,297 & 18.425 & 7.372 & 11.775 & 16.668 \\
+\midrule
+Country & United States (\texttt{US}) & 260,434 & 2.874 & 2.803 & 1.635 & 3.013 \\
+Country & Canada (\texttt{CA}) & 22,915 & 8.426 & 7.081 & 5.174 & 11.572 \\
+Country & Germany (\texttt{DE}) & 7,466 & 4.734 & 4.217 & 3.077 & 5.974 \\
+Country & Japan (\texttt{JP}) & 15,103 & 2.752 & 2.702 & 1.566 & 2.790 \\
+\midrule
+Report Type & Initial (\texttt{I}) & 266,152 & 2.475 & 2.513 & 1.462 & 2.839 \\
+Report Type & Follow-up (\texttt{F}) & 126,747 & 5.238 & 4.562 & 3.057 & 6.338 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figs/vu/lr_error_analysis.png}
+\caption{Linear Regression RMSE and MAE across drug-count, actual-reaction, occupation, and country subgroups on 2025 Q2.}
+\label{fig:regression:errors}
+\end{figure}
+
+\subsection{Model Comparison}
+\label{sec:regression:comparison}
+
+\noindent\textbf{Metric: RMSE (with MAE and $R^2$ reported alongside). Every
+model in Table~\ref{tab:regression:comparison} is evaluated on the exact same
+2025 Q1 validation and 2025 Q2 test splits.}
+
+\begin{table}[H]
+\centering
+\caption{Regression model comparison on the chronological 2025 Q1 validation and 2025 Q2 test splits.}
+\label{tab:regression:comparison}
+\begin{tabular}{@{} l l r r r r @{}}
+\toprule
+\textbf{Model} & \textbf{Algorithm} & \textbf{Val RMSE} & \textbf{Test RMSE} & \textbf{Test MAE} & \textbf{Test $R^2$} \\
+\midrule
+Baseline & Training mean & 5.4796 & 5.3301 & 2.4412 & -0.0008 \\
+1 & Linear Regression (OLS, \texttt{log1p} + smearing) & 4.4191 & 4.2920 & 1.9767 & 0.3511 \\
+2 & XGBoost & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Linear Regression reduces test RMSE by \textbf{1.0382 reactions} (-19.5\%
+relative to the 5.3301 baseline), lowers MAE from 2.4412 to \textbf{1.9767},
+and explains \textbf{35.11\%} of test variance ($R^2 = 0.3511$). When Model~2
+(e.g., XGBoost or Gradient Boosting Regressor) is trained on the same split, its
+nonlinear interaction gains---particularly for Canadian, follow-up, and 10+ drug
+reports---can be compared directly in Table~\ref{tab:regression:comparison}.
+
 \subsection{Cost of Errors and Limitations}
 \label{sec:regression:cost}
 
-Discuss what the errors mean in practice. Is over-predicting or
-under-predicting worse for a drug safety analyst trying to prioritize
-which reports to review first?
+\noindent\textbf{Practical cost of errors:} For a drug safety analyst using
+predicted reaction counts to prioritize complex multi-symptom reports for early
+clinical triage, \textbf{under-predicting} \texttt{n\_reactions} is worse than
+over-predicting. Under-prediction pushes high-burden, multi-organ adverse event
+reports (such as 10+ reaction cases where the linear model averages 7.37
+predicted vs.\ 18.43 actual reactions) down the review queue, delaying safety
+signal assessment. Conversely, slight over-prediction on 1-reaction cases
+(predicted 2.49 vs.\ 1.00 actual) merely moves a routine report modestly higher
+in triage without causing missed signals.
 
-List the known limitations of your regression models. Consider
-limitations in the data (voluntary reporting, high missingness,
-no clinical context), in the features you used, in the modeling
-approach, and in how well patterns from past reports might generalize
-to future ones.
+\noindent\textbf{Known limitations:}
+\begin{enumerate}
+  \item \textbf{Voluntary reporting and MedDRA coding granularity:} Reaction
+        counts reflect both clinical complexity and MedDRA coding practices
+        (including administrative or product-use terms~\cite{faers_faq}) rather
+        than clinical severity alone, while 40\%+ missingness in age and 79\%+
+        missingness in weight limit patient-level adjustment.
+  \item \textbf{Excluded features:} Specific active ingredients
+        (\texttt{prod\_ai}) and medical indications (\texttt{INDI}) were
+        excluded to avoid high-dimensional confounding, leaving drug-specific
+        symptom breadth unmodeled.
+  \item \textbf{Additive linearity:} OLS cannot learn interaction terms such as
+        Canada $\times$ follow-up $\times$ high polypharmacy without explicit
+        interaction engineering, capping $R^2$ near 0.35 and under-predicting
+        extreme multi-reaction clusters.
+  \item \textbf{Temporal horizon:} Models trained on 2024 Q3--2025 Q1 and
+        tested on 2025 Q2 capture one year of FAERS reporting behavior and face
+        modest upward drift in reaction counts (+0.21 mean from Train to Test).
+\end{enumerate}
 
 
-% % ============================================================================
-% % CONCLUSION
-% % ============================================================================
+% ============================================================================
+% CONCLUSION
+% ============================================================================
 \section{Conclusion}
 \label{sec:conclusions}
 
@@ -5103,12 +5344,12 @@ List only the tasks your team did for the final report.
   \contrib{sec:research:geography}{Research question: Geographic Reporting Patterns}{Researcher 2}
   \contrib{sec:research:route}{Research question: Route of Administration Risk}{Researcher 4}
   \contrib{sec:research:followup}{Research question: Follow-Up Reports}{Researcher 4}
-  \contrib{sec:patterns}{Model 1 - k-means Minibatch}{Data Engineer}
-\contrib{sec:patterns}{Model 2 - Autoencoder Clustering}{Data Engineer}
-  \contrib{sec:classification}{Model 1 - Logistic Regression}{Researcher 2}
+  \contrib{sec:patterns}{Model 1 - k-means}{Data Engineer}
+  \contrib{sec:patterns}{Model 2 - DBSCAN}{Researcher 1}
+  \contrib{sec:classification}{Model 1 - K-Nearest Neighbors}{Researcher 2}
   \contrib{sec:classification}{Model 2 - XGBoost}{Team Lead}
   \contrib{sec:classification}{Model 3 - Random Forest}{Researcher 5}
-  \contrib{sec:regression}{Model 1 - Linear Regression}{Researcher 4}
+  \contrib{sec:regression}{Model 1 - Linear Regression}{Researcher 2}
   \contrib{sec:regression}{Model 2 - Gradient Boosting Regressor}{Researcher 3}
   \contrib{sec:conclusions}{Conclusion}{All members}
   \contrib{}{Appendix}{All members}
