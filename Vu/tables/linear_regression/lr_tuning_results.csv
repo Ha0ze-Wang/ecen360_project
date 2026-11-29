@@ -1,0 +1,9 @@
+Feature Set,include_extended,Count Transform,use_log_counts,Target Transform,Alpha,Algorithm,Val RMSE,Val MAE,Val R2,Val MedAE,Val RMSLE
+Extended (Sec 9.3),True,log1p,True,log1p,0.0,OLS (LinearRegression),4.41913,1.96441,0.349,1.13226,0.50673
+Extended (Sec 9.3),True,log1p,True,raw,0.0,OLS (LinearRegression),4.42273,2.12339,0.34794,1.20658,0.56464
+Extended (Sec 9.3),True,log1p,True,raw,10.0,Ridge (alpha=10),4.42277,2.12346,0.34792,1.20696,0.56466
+Extended (Sec 9.3),True,log1p,True,raw,100.0,Ridge (alpha=100),4.42339,2.1242,0.34774,1.20678,0.56493
+Extended (Sec 9.3),True,log1p,True,raw,1000.0,Ridge (alpha=1000),4.43417,2.13201,0.34456,1.21513,0.56785
+Extended (Sec 9.3),True,raw,False,raw,0.0,OLS (LinearRegression),4.50336,2.10487,0.32394,1.22246,0.55165
+Core (Sec 2.3),False,log1p,True,raw,0.0,OLS (LinearRegression),4.65854,2.22454,0.27655,1.23211,0.58669
+Core (Sec 2.3),False,log1p,True,log1p,0.0,OLS (LinearRegression),4.70348,2.10138,0.26252,1.29039,0.54174

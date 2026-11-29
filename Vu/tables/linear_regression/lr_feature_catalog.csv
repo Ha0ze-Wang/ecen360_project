@@ -1,0 +1,16 @@
+Feature,Category,Data Type & Encoding,Non-Circularity Confirmation
+age_years,Demographics,"Float (clipped [0, 120] + missing flag)",Patient age from DEMO; independent of REAC count.
+age_grp,Demographics,Categorical (one-hot vs Missing),FDA age group from DEMO; baseline demographic.
+sex,Demographics,Categorical (one-hot vs F),Patient sex from DEMO; baseline demographic.
+wt_kg (wt + wt_cod),Demographics,Float (KG-standardized + missing flag),Patient weight converted to kg; baseline demographic.
+n_drugs,Drug Features,Int (log1p + scaled),"Distinct drug_seq count from DRUG; measures regimen size, not REAC."
+n_suspect_drugs,Drug Features,Int (log1p + scaled),"Distinct PS/SS sequences from DRUG; drug attribution, not REAC."
+n_drug_rows,Drug Features,Int (log1p + scaled),"Source DRUG rows per report; drug detail volume, not REAC."
+n_route_codes,Drug Features,Int (log1p + scaled),"Distinct administration routes from DRUG; delivery complexity, not REAC."
+route_codes,Drug Features,Tuple -> multi-hot (top 15 exact tokens + Other),"Administration pathways from DRUG; delivery route, not REAC."
+occp_cod,Report Metadata,Categorical (one-hot vs CN),"Submitter occupation from DEMO; reporter profile, not REAC."
+reporter_country,Report Metadata,Categorical (top 15 one-hot vs US + Other),"Reporter country from DEMO; geographic origin, not REAC."
+rpsr_codes,Report Metadata,"Tuple -> multi-hot (HP, CSM, FGN)","Report source codes from RPSR; administrative channel, not REAC."
+i_f_code,Report Metadata,Binary (Follow-up F vs Initial I),Follow-up reports accumulate additional case detail over time; from DEMO.
+fda_dt (day of week),Report Metadata,Categorical (Tue-Sun vs Mon),Batch-processing weekday effect from DEMO; calendar month omitted across 1-yr split.
+"has_outcome, n_outcomes, outc_*",Outcome Features,Binary + log1p count (OUTC),"Derived from OUTC table (clinical severity & documentation), strictly separate from REAC."

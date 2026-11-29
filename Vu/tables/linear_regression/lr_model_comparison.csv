@@ -1,0 +1,6 @@
+Model,Split,RMSE,MAE,R2,MedAE,RMSLE
+Baseline (Train Mean = 3.16),Validation (2025Q1),5.47964,2.42553,-0.00095,2.15555,0.62977
+Baseline (Train+Val Mean = 3.21),Test (2025Q2),5.33013,2.44124,-0.00083,2.21269,0.63098
+Model 1 - OLS (LinearRegression),Train+Val (<=2025Q1),4.217,1.88866,0.3271,1.12723,0.50126
+Model 1 - OLS (LinearRegression),Validation (2025Q1),4.41913,1.96441,0.349,1.13226,0.50673
+Model 1 - OLS (LinearRegression),Test (2025Q2),4.29197,1.9767,0.35107,1.16681,0.50961
