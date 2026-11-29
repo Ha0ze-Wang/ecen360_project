@@ -1,0 +1,33 @@
+{
+  "input_rows": 1468250,
+  "excluded_rows": 0,
+  "invalid_target": 0,
+  "missing_date": 0,
+  "after_window": 0,
+  "splits": {
+    "train": {
+      "rows": 711737,
+      "mean": 3.155546188354492,
+      "variance": 24.594011306762695,
+      "zero_count": 2,
+      "first_date": "2023-09-21",
+      "last_date": "2024-12-31"
+    },
+    "validation": {
+      "rows": 363614,
+      "mean": 3.324550151824951,
+      "variance": 29.99787712097168,
+      "zero_count": 0,
+      "first_date": "2025-01-01",
+      "last_date": "2025-03-31"
+    },
+    "test": {
+      "rows": 392899,
+      "mean": 3.366264581680298,
+      "variance": 28.386730194091797,
+      "zero_count": 0,
+      "first_date": "2025-04-01",
+      "last_date": "2025-06-30"
+    }
+  }
+}

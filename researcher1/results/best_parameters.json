@@ -1,0 +1,11 @@
+{
+  "trial": 10,
+  "subsample": 1.0,
+  "reg_lambda": 10,
+  "min_child_weight": 1,
+  "max_depth": 7,
+  "learning_rate": 0.12,
+  "colsample_bytree": 1.0,
+  "best_round": 692,
+  "validation_MAE": 1.8502914905548096
+}
