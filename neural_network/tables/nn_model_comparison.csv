@@ -1,0 +1,6 @@
+Model,Split,ROC-AUC,PR-AUC,Accuracy,F1,Precision,Recall,Brier
+Baseline (Majority Class),Validation (2025Q1),0.5,0.48212,0.51788,0.0,0.0,0.0,0.48212
+Baseline (Majority Class),Test (2025Q2),0.5,0.46533,0.53467,0.0,0.0,0.0,0.46533
+"MLP 512-256-128 (d=0.3, 3-seed)","Train Sample (50k, in-sample)",0.71172,0.70252,0.6502,0.61145,0.658,0.57106,0.21463
+"MLP 512-256-128 (d=0.3, 3-seed)",Validation (2025Q1),0.68233,0.66452,0.63026,0.59253,0.63211,0.55761,0.22392
+"MLP 512-256-128 (d=0.3, 3-seed)",Test (2025Q2),0.68314,0.65094,0.63261,0.57852,0.6205,0.54186,0.22254

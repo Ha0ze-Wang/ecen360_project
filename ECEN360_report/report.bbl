@@ -1,0 +1,207 @@
+\begin{thebibliography}{10}
+
+\bibitem{pytorch}
+Jason Ansel, Edward Yang, Horace He, Natalia Gimelshein, Animesh Jain, Michael Voznesensky, Bin Bao, Peter Bell, David Berard, Evgeni Burovski, Geeta Chauhan, Anjali Chourdia, Will Constable, Alban Desmaison, Zachary DeVito, Elias Ellison, Will Feng, Jiong Gong, Michael Gschwind, Brian Hirsh, Sherlock Huang, Kshiteej Kalambarkar, Laurent Kirsch, Michael Lazos, Mario Lezcano, Yanbo Liang, Jason Liang, Yinghai Lu, CK~Luk, Bert Maher, Yunjie Pan, Christian Puhrsch, Matthias Reso, Mark Saroufim, Marcos~Yukio Siraichi, Helen Suk, Michael Suo, Phil Tillet, Eikan Wang, Xiaodong Wang, William Wen, Shunting Zhang, Xu~Zhao, Keren Zhou, Richard Zou, Ajit Mathews, Gregory Chanan, Peng Wu, and Soumith Chintala.
+\newblock {P}y{T}orch 2: Faster machine learning through dynamic {P}ython bytecode transformation and graph compilation.
+\newblock In {\em Proceedings of the 29th {ACM} International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2 ({ASPLOS} '24)}, pages 929--947. ACM, 2024.
+
+\bibitem{kmeanspp}
+David Arthur and Sergei Vassilvitskii.
+\newblock k-means++: The advantages of careful seeding.
+\newblock In {\em Proceedings of the Eighteenth Annual {ACM-SIAM} Symposium on Discrete Algorithms}. Society for Industrial and Applied Mathematics, 2007.
+
+\bibitem{bishopnn}
+Christopher~M Bishop.
+\newblock {\em {Neural Networks for Pattern Recognition}}.
+\newblock Oxford University Press, 11 1995.
+
+\bibitem{randomforest}
+Leo Breiman.
+\newblock Random forests.
+\newblock {\em Machine Learning}, 45(1):5--32, 2001.
+
+\bibitem{rmsevsmae}
+T.~Chai and R.~R. Draxler.
+\newblock Root mean square error ({RMSE}) or mean absolute error ({MAE})? -- arguments against avoiding {RMSE} in the literature.
+\newblock {\em Geosci. Model Dev.}, 7:1247--1250, 2014.
+
+\bibitem{xgboost}
+Tianqi Chen and Carlos Guestrin.
+\newblock {XGBoost}: A scalable tree boosting system.
+\newblock In {\em Proceedings of the 22nd {ACM} {SIGKDD} International Conference on Knowledge Discovery and Data Mining}, pages 785--794. ACM, 2016.
+
+\bibitem{knn}
+T.~Cover and P.~Hart.
+\newblock Nearest neighbor pattern classification.
+\newblock {\em IEEE Transactions on Information Theory}, 13(1):21--27, 1967.
+
+\bibitem{roc}
+Tom Fawcett.
+\newblock An introduction to {ROC} analysis.
+\newblock {\em Pattern Recognition Letters}, 27(8):861--874, 2006.
+
+\bibitem{deeplearning}
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville.
+\newblock {\em Deep Learning}.
+\newblock MIT Press, 2016.
+
+\bibitem{numpy}
+Charles~R. Harris, K.~Jarrod Millman, St{\'{e}}fan~J. van~der Walt, Ralf Gommers, Pauli Virtanen, David Cournapeau, Eric Wieser, Julian Taylor, Sebastian Berg, Nathaniel~J. Smith, Robert Kern, Matti Picus, Stephan Hoyer, Marten~H. van Kerkwijk, Matthew Brett, Allan Haldane, Jaime~Fern{\'{a}}ndez del R{\'{i}}o, Mark Wiebe, Pearu Peterson, Pierre G{\'{e}}rard-Marchant, Kevin Sheppard, Tyler Reddy, Warren Weckesser, Hameer Abbasi, Christoph Gohlke, and Travis~E. Oliphant.
+\newblock Array programming with {NumPy}.
+\newblock {\em Nature}, 585(7825):357--362, 2020.
+
+\bibitem{eslknn}
+Trevor Hastie, Robert Tibshirani, and Jerome Friedman.
+\newblock {\em Prototype Methods and Nearest-Neighbors}, pages 459--483.
+\newblock Springer New York, New York, NY, 2009.
+
+\bibitem{ridge}
+Arthur~E. Hoerl and Robert~W. Kennard.
+\newblock Ridge regression: Biased estimation for nonorthogonal problems.
+\newblock {\em Technometrics}, 12(1):55--67, 1970.
+
+\bibitem{matplotlib}
+J.~D. Hunter.
+\newblock {M}atplotlib: A {2D} graphics environment.
+\newblock {\em Computing in Science \& Engineering}, 9(3):90--95, 2007.
+
+\bibitem{batchnorm}
+Sergey Ioffe and Christian Szegedy.
+\newblock Batch normalization: Accelerating deep network training by reducing internal covariate shift.
+\newblock In {\em Proceedings of the 32nd International Conference on Machine Learning ({ICML})}, volume~37 of {\em Proceedings of Machine Learning Research}, pages 448--456, 2015.
+
+\bibitem{islregression}
+Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani, and Jonathan Taylor.
+\newblock Linear regression.
+\newblock In Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani, and Jonathan Taylor, editors, {\em An {Introduction} to {Statistical} {Learning}: with {Applications} in {Python}}, Springer {Texts} in {Statistics}, pages 78--80. Springer International Publishing, Cham, 2023.
+
+\bibitem{adam}
+Diederik~P. Kingma and Jimmy Ba.
+\newblock {A}dam: A method for stochastic optimization.
+\newblock In {\em 3rd International Conference on Learning Representations ({ICLR})}, 2015.
+
+\bibitem{isolationforest}
+Fei~Tony Liu, Kai~Ming Ting, and Zhi-Hua Zhou.
+\newblock Isolation forest.
+\newblock In {\em 2008 Eighth {IEEE} International Conference on Data Mining}, pages 413--422, 2008.
+
+\bibitem{adamw}
+Ilya Loshchilov and Frank Hutter.
+\newblock Decoupled weight decay regularization.
+\newblock In {\em 7th International Conference on Learning Representations ({ICLR})}, 2019.
+
+\bibitem{pandas}
+Wes McKinney.
+\newblock Data structures for statistical computing in {P}ython.
+\newblock In St\'efan van~der Walt and Jarrod Millman, editors, {\em Proceedings of the 9th {P}ython in Science Conference}, pages 56--61, 2010.
+
+\bibitem{r3_nist}
+Nist, what are outliers in the data? iqr fences.
+\newblock \url{https://itl.nist.gov/div898/handbook/prc/section1/prc16.htm}.
+\newblock Accessed November 7, 2026.
+
+\bibitem{scikit-learn}
+F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, O.~Grisel, M.~Blondel, P.~Prettenhofer, R.~Weiss, V.~Dubourg, J.~Vanderplas, A.~Passos, D.~Cournapeau, M.~Brucher, M.~Perrot, and E.~Duchesnay.
+\newblock Scikit-learn: Machine learning in {P}ython.
+\newblock {\em Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem{silhouette}
+Peter~J. Rousseeuw.
+\newblock Silhouettes: A graphical aid to the interpretation and validation of cluster analysis.
+\newblock {\em Journal of Computational and Applied Mathematics}, 20:53--65, 1987.
+
+\bibitem{r3_kruskal}
+Scipy, kruskal-wallis test.
+\newblock \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html}.
+\newblock Accessed November 7, 2026.
+
+\bibitem{statsmodels}
+Skipper Seabold and Josef Perktold.
+\newblock statsmodels: Econometric and statistical modeling with {P}ython.
+\newblock In {\em 9th {P}ython in Science Conference}, 2010.
+
+\bibitem{dropout}
+Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever, and Ruslan Salakhutdinov.
+\newblock Dropout: A simple way to prevent neural networks from overfitting.
+\newblock {\em Journal of Machine Learning Research}, 15(56):1929--1958, 2014.
+
+\bibitem{r3_glm}
+statsmodels, generalized linear model.
+\newblock \url{https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.html}.
+\newblock Accessed November 7, 2026.
+
+\bibitem{r3_wilson}
+statsmodels, proportion\_confint: Wilson intervals.
+\newblock \url{https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html}.
+\newblock Accessed November 7, 2026.
+
+\bibitem{aems_dashboard_faq}
+{U.S. Food and Drug Administration}.
+\newblock {AEMS} public dashboard: Frequently asked questions.
+\newblock \url{https://fis.fda.gov/extensions/FPD-FAQ/FPD-FAQ.html}.
+\newblock Accessed October 30, 2026.
+
+\bibitem{aemsdata}
+{U.S. Food and Drug Administration}.
+\newblock {AEMS} quarterly data extract files (legacy {FAERS} downloads).
+\newblock \url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}.
+\newblock Accessed September 2026.
+
+\bibitem{faers_ascii_notes}
+{U.S. Food and Drug Administration}.
+\newblock {ASC\_NTS}: Quarterly data extract {ASCII} file specifications.
+\newblock \url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}.
+\newblock Bundled with the 2024Q3--2025Q2 extracts; October 2022 and January 2025 revisions, sections D--F and H.
+
+\bibitem{faers_faq}
+{U.S. Food and Drug Administration}.
+\newblock {FAERS} quarterly data extract frequently asked questions.
+\newblock \url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}.
+\newblock Bundled FAQs.pdf; questions 3, 6, and 51 describe partial dates, age units, and zero ages.
+
+\bibitem{fda_genc}
+{U.S. Food and Drug Administration}.
+\newblock Geopolitical entities, names, and codes ({GENC}).
+\newblock \url{https://www.fda.gov/industry/structured-product-labeling-resources/geopolitical-entities-names-and-codes-genc}.
+\newblock Accessed October 31, 2026.
+
+\bibitem{medwatch_instructions}
+{U.S. Food and Drug Administration}.
+\newblock Instructions for completing form {FDA} 3500.
+\newblock \url{https://www.fda.gov/safety/medwatch-forms-fda-safety-reporting/instructions-completing-form-fda-3500}.
+\newblock Accessed October 30, 2026.
+
+\bibitem{openfda_drug_events}
+{U.S. Food and Drug Administration}.
+\newblock {openFDA}: Drug adverse event overview.
+\newblock \url{https://open.fda.gov/apis/drug/event/}.
+\newblock Accessed October 30, 2026.
+
+\bibitem{fda_postmarketing_reporting}
+{U.S. Food and Drug Administration}.
+\newblock Postmarketing surveillance programs.
+\newblock \url{https://www.fda.gov/drugs/surveillance-post-drug-approval-activities/postmarketing-surveillance-programs}.
+\newblock Accessed November 8, 2026.
+
+\bibitem{fda_postmarket_surveillance}
+{U.S. Food and Drug Administration}.
+\newblock Understanding {CDER}'s postmarket safety surveillance programs and public data.
+\newblock \url{https://www.fda.gov/drugs/cder-conversations/understanding-cders-postmarket-safety-surveillance-programs-and-public-data}.
+\newblock Accessed October 30, 2026.
+
+\bibitem{scipy}
+Pauli Virtanen, Ralf Gommers, Travis~E. Oliphant, Matt Haberland, Tyler Reddy, David Cournapeau, Evgeni Burovski, Pearu Peterson, Warren Weckesser, Jonathan Bright, St{\'e}fan~J. {van der Walt}, Matthew Brett, Joshua Wilson, K.~Jarrod Millman, Nikolay Mayorov, Andrew R.~J. Nelson, Eric Jones, Robert Kern, Eric Larson, C~J Carey, {\.I}lhan Polat, Yu~Feng, Eric~W. Moore, Jake {VanderPlas}, Denis Laxalde, Josef Perktold, Robert Cimrman, Ian Henriksen, E.~A. Quintero, Charles~R. Harris, Anne~M. Archibald, Ant{\^o}nio~H. Ribeiro, Fabian Pedregosa, Paul {van Mulbregt}, and {SciPy 1.0 Contributors}.
+\newblock {SciPy} 1.0: Fundamental algorithms for scientific computing in {P}ython.
+\newblock {\em Nature Methods}, 17:261--272, 2020.
+
+\bibitem{seaborn}
+Michael~L. Waskom.
+\newblock seaborn: statistical data visualization.
+\newblock {\em Journal of Open Source Software}, 6(60):3021, 2021.
+
+\bibitem{maevsrmse}
+Cort~J. Willmott and Kenji Matsuura.
+\newblock Advantages of the mean absolute error ({MAE}) over the root mean square error ({RMSE}) in assessing average model performance.
+\newblock {\em Climate Research}, 30(1):79--82, 2005.
+
+\end{thebibliography}

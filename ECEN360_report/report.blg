@@ -1,0 +1,48 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: report.aux
+The style file: plain.bst
+Database file #1: references.bib
+Warning--I didn't find a database entry for "ernst2004permutation"
+You've used 39 entries,
+            2118 wiz_defined-function locations,
+            717 strings with 12671 characters,
+and the built_in function-call counts, 15351 in all, are:
+= -- 1405
+> -- 1023
+< -- 8
++ -- 409
+- -- 369
+* -- 1137
+:= -- 2568
+add.period$ -- 130
+call.type$ -- 39
+change.case$ -- 299
+chr.to.int$ -- 0
+cite$ -- 39
+duplicate$ -- 472
+empty$ -- 1065
+format.name$ -- 369
+if$ -- 3143
+int.to.chr$ -- 0
+int.to.str$ -- 39
+missing$ -- 29
+newline$ -- 207
+num.names$ -- 74
+pop$ -- 389
+preamble$ -- 1
+purify$ -- 263
+quote$ -- 0
+skip$ -- 338
+stack$ -- 0
+substring$ -- 687
+swap$ -- 109
+text.length$ -- 8
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 150
+warning$ -- 0
+while$ -- 116
+width$ -- 41
+write$ -- 425
+(There was 1 warning)

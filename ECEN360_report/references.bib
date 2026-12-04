@@ -1,0 +1,1501 @@
+%% ===========================================================================
+%% references.bib -- ECEN 360 semester project, FDA AEMS track
+%%
+%% HOW TO USE THIS FILE
+%%   Cite a source in report.tex with \cite{key}, where key is the word right
+%%   after the opening brace, for example \cite{pandas}.
+%%   Most entries carry a line saying when to cite it. Read that line, not the
+%%   BibTeX. The entries in the last section carry no line, because what they
+%%   are for depends on what you did.
+%%   BibTeX prints only the entries you actually cite, so an unused entry costs
+%%   you nothing and never appears in your reference list.
+%%
+%%   CITE ONLY THE ENTRIES YOU ACTUALLY USED.
+%%   A reference list padded with things you did not use is worse than a short
+%%   honest one.
+%%
+%%   Adding your own entry: copy the shape of one that already works. Put braces
+%%   around any acronym or proper noun in a title, like {RMSE} or {LOF}, or the
+%%   bibliography style will lowercase it.
+%% ===========================================================================
+
+%% ==========================================================================
+%% YOUR DATA
+%% ==========================================================================
+
+%% Every team cites this. It is the AEMS programme itself.
+@misc{fda_postmarket_surveillance,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {Understanding {CDER}'s Postmarket Safety Surveillance
+                  Programs and Public Data},
+  howpublished = {\url{https://www.fda.gov/drugs/cder-conversations/understanding-cders-postmarket-safety-surveillance-programs-and-public-data}},
+  note         = {Accessed October 30, 2026}
+}
+
+@misc{aems,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{FDA} Adverse Event Monitoring System ({AEMS})},
+  howpublished = {\url{https://www.fda.gov/drugs/surveillance-post-drug-approval-activities/fda-adverse-event-monitoring-system-aems}},
+  note         = {Accessed September 2026}
+}
+
+@misc{aems_dashboard_faq,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{AEMS} Public Dashboard: Frequently Asked Questions},
+  howpublished = {\url{https://fis.fda.gov/extensions/FPD-FAQ/FPD-FAQ.html}},
+  note         = {Accessed October 30, 2026}
+}
+
+%% Cite when you say which quarterly extract files you downloaded.
+@misc{aemsdata,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{AEMS} Quarterly Data Extract Files (legacy {FAERS} downloads)},
+  howpublished = {\url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}},
+  note         = {Accessed September 2026}
+}
+
+@misc{medwatch_instructions,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {Instructions for Completing Form {FDA} 3500},
+  howpublished = {\url{https://www.fda.gov/safety/medwatch-forms-fda-safety-reporting/instructions-completing-form-fda-3500}},
+  note         = {Accessed October 30, 2026}
+}
+
+@misc{faers_ascii_notes,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{ASC\_NTS}: Quarterly Data Extract {ASCII} File Specifications},
+  howpublished = {\url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}},
+  note         = {Bundled with the 2024Q3--2025Q2 extracts; October 2022 and January 2025 revisions, sections D--F and H}
+}
+
+@misc{faers_faq,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{FAERS} Quarterly Data Extract Frequently Asked Questions},
+  howpublished = {\url{https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html}},
+  note         = {Bundled FAQs.pdf; questions 3, 6, and 51 describe partial dates, age units, and zero ages}
+}
+
+@misc{fda_genc,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {Geopolitical Entities, Names, and Codes ({GENC})},
+  howpublished = {\url{https://www.fda.gov/industry/structured-product-labeling-resources/geopolitical-entities-names-and-codes-genc}},
+  note         = {Accessed October 31, 2026}
+}
+
+@misc{openfda_drug_events,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {{openFDA}: Drug Adverse Event Overview},
+  howpublished = {\url{https://open.fda.gov/apis/drug/event/}},
+  note         = {Accessed October 30, 2026}
+}
+
+%% ==========================================================================
+%% PYTHON TOOLS -- cite the ones you actually ran
+%% ==========================================================================
+
+%% Cite when you load, clean, reshape or join data with pandas.
+@inproceedings{pandas,
+  author    = {Wes McKinney},
+  title     = {Data Structures for Statistical Computing in {P}ython},
+  booktitle = {Proceedings of the 9th {P}ython in Science Conference},
+  pages     = {56--61},
+  year      = {2010},
+  editor    = {St\'efan van der Walt and Jarrod Millman},
+  doi       = {10.25080/Majora-92bf1922-00a}
+}
+
+%% Cite when you use NumPy arrays or numerical routines.
+@article{numpy,
+  title         = {Array programming with {NumPy}},
+  author        = {Charles R. Harris and K. Jarrod Millman and St{\'{e}}fan J.
+                   van der Walt and Ralf Gommers and Pauli Virtanen and David
+                   Cournapeau and Eric Wieser and Julian Taylor and Sebastian
+                   Berg and Nathaniel J. Smith and Robert Kern and Matti Picus
+                   and Stephan Hoyer and Marten H. van Kerkwijk and Matthew
+                   Brett and Allan Haldane and Jaime Fern{\'{a}}ndez del
+                   R{\'{i}}o and Mark Wiebe and Pearu Peterson and Pierre
+                   G{\'{e}}rard-Marchant and Kevin Sheppard and Tyler Reddy and
+                   Warren Weckesser and Hameer Abbasi and Christoph Gohlke and
+                   Travis E. Oliphant},
+  year          = {2020},
+  journal       = {Nature},
+  volume        = {585},
+  number        = {7825},
+  pages         = {357--362},
+  doi           = {10.1038/s41586-020-2649-2}
+}
+
+%% Cite when you use a SciPy routine, for example a statistical test
+%% or a bootstrap.
+@article{scipy,
+  author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and
+             Haberland, Matt and Reddy, Tyler and Cournapeau, David and
+             Burovski, Evgeni and Peterson, Pearu and Weckesser, Warren and
+             Bright, Jonathan and {van der Walt}, St{\'e}fan J. and
+             Brett, Matthew and Wilson, Joshua and Millman, K. Jarrod and
+             Mayorov, Nikolay and Nelson, Andrew R. J. and Jones, Eric and
+             Kern, Robert and Larson, Eric and Carey, C J and
+             Polat, {\.I}lhan and Feng, Yu and Moore, Eric W. and
+             {VanderPlas}, Jake and Laxalde, Denis and Perktold, Josef and
+             Cimrman, Robert and Henriksen, Ian and Quintero, E. A. and
+             Harris, Charles R. and Archibald, Anne M. and
+             Ribeiro, Ant{\^o}nio H. and Pedregosa, Fabian and
+             {van Mulbregt}, Paul and {SciPy 1.0 Contributors}},
+  title   = {{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in {P}ython},
+  journal = {Nature Methods},
+  year    = {2020},
+  volume  = {17},
+  pages   = {261--272},
+  doi     = {10.1038/s41592-019-0686-2}
+}
+
+%% Cite when you make a figure with matplotlib.
+@article{matplotlib,
+  author    = {Hunter, J. D.},
+  title     = {{M}atplotlib: A {2D} graphics environment},
+  journal   = {Computing in Science \& Engineering},
+  volume    = {9},
+  number    = {3},
+  pages     = {90--95},
+  doi       = {10.1109/MCSE.2007.55},
+  year      = {2007}
+}
+
+%% Cite when you make a figure with seaborn. Cite matplotlib alongside it.
+@article{seaborn,
+  author    = {Michael L. Waskom},
+  title     = {seaborn: statistical data visualization},
+  journal   = {Journal of Open Source Software},
+  volume    = {6},
+  number    = {60},
+  pages     = {3021},
+  year      = {2021},
+  publisher = {The Open Journal},
+  doi       = {10.21105/joss.03021}
+}
+
+%% Cite when you make an interactive figure with Plotly.
+@misc{plotly,
+  author       = {Kruchten, Nicolas and Seier, Andrew and Parmer, Chris},
+  title        = {An interactive, open-source, and browser-based graphing
+                  library for {P}ython},
+  howpublished = {\url{https://github.com/plotly/plotly.py}},
+  version      = {7.0.0},
+  doi          = {10.5281/zenodo.14503524}
+}
+
+%% Cite when you use statsmodels.
+@inproceedings{statsmodels,
+  title     = {statsmodels: Econometric and statistical modeling with {P}ython},
+  author    = {Seabold, Skipper and Perktold, Josef},
+  booktitle = {9th {P}ython in Science Conference},
+  year      = {2010}
+}
+
+%% Cite when you fit any model with scikit-learn. Most teams need this.
+@article{scikit-learn,
+  title={Scikit-learn: Machine Learning in {P}ython},
+  author={Pedregosa, F. and Varoquaux, G. and Gramfort, A. and Michel, V.
+          and Thirion, B. and Grisel, O. and Blondel, M. and Prettenhofer, P.
+          and Weiss, R. and Dubourg, V. and Vanderplas, J. and Passos, A. and
+          Cournapeau, D. and Brucher, M. and Perrot, M. and Duchesnay, E.},
+  journal={Journal of Machine Learning Research},
+  volume={12},
+  pages={2825--2830},
+  year={2011}
+}
+
+%% Cite alongside scikit-learn when you describe your Pipeline.
+@inproceedings{sklearnapi,
+  author    = {Lars Buitinck and Gilles Louppe and Mathieu Blondel and
+                Fabian Pedregosa and Andreas Mueller and Olivier Grisel and
+                Vlad Niculae and Peter Prettenhofer and Alexandre Gramfort
+                and Jaques Grobler and Robert Layton and Jake VanderPlas and
+                Arnaud Joly and Brian Holt and Ga{\"{e}}l Varoquaux},
+  title     = {{API} design for machine learning software: experiences from the scikit-learn
+                project},
+  booktitle = {ECML PKDD Workshop: Languages for Data Mining and Machine Learning},
+  year      = {2013},
+  pages = {108--122},
+}
+
+%% Cite when you train a neural network in PyTorch.
+@inproceedings{pytorch,
+  author    = {Ansel, Jason and Yang, Edward and He, Horace and Gimelshein, Natalia and Jain, Animesh and Voznesensky, Michael and Bao, Bin and Bell, Peter and Berard, David and Burovski, Evgeni and Chauhan, Geeta and Chourdia, Anjali and Constable, Will and Desmaison, Alban and DeVito, Zachary and Ellison, Elias and Feng, Will and Gong, Jiong and Gschwind, Michael and Hirsh, Brian and Huang, Sherlock and Kalambarkar, Kshiteej and Kirsch, Laurent and Lazos, Michael and Lezcano, Mario and Liang, Yanbo and Liang, Jason and Lu, Yinghai and Luk, CK and Maher, Bert and Pan, Yunjie and Puhrsch, Christian and Reso, Matthias and Saroufim, Mark and Siraichi, Marcos Yukio and Suk, Helen and Suo, Michael and Tillet, Phil and Wang, Eikan and Wang, Xiaodong and Wen, William and Zhang, Shunting and Zhao, Xu and Zhou, Keren and Zou, Richard and Mathews, Ajit and Chanan, Gregory and Wu, Peng and Chintala, Soumith},
+  title     = {{P}y{T}orch 2: Faster Machine Learning Through Dynamic {P}ython
+               Bytecode Transformation and Graph Compilation},
+  booktitle = {Proceedings of the 29th {ACM} International Conference on
+               Architectural Support for Programming Languages and Operating
+               Systems, Volume 2 ({ASPLOS} '24)},
+  publisher = {ACM},
+  pages     = {929--947},
+  year      = {2024},
+  doi       = {10.1145/3620665.3640366}
+}
+
+%% Cite when you query your data with DuckDB.
+@misc{duckdb,
+  author       = {Raasveldt, Mark and Muehleisen, Hannes},
+  title        = {{DuckDB}},
+  howpublished = {\url{https://github.com/duckdb/duckdb}}
+}
+
+%% Cite when you use Spark.
+@article{spark,
+  author  = {Zaharia, Matei and Xin, Reynold S. and Wendell, Patrick and
+             Das, Tathagata and Armbrust, Michael and Dave, Ankur and
+             Meng, Xiangrui and Rosen, Josh and Venkataraman, Shivaram and
+             Franklin, Michael J. and Ghodsi, Ali and Gonzalez, Joseph and
+             Shenker, Scott and Stoica, Ion},
+  title   = {{A}pache {S}park: A Unified Engine for Big Data Processing},
+  journal = {Communications of the ACM},
+  volume  = {59},
+  number  = {11},
+  pages   = {56--65},
+  year    = {2016},
+  doi     = {10.1145/2934664}
+}
+
+%% ==========================================================================
+%% EXPLORATORY ANALYSIS
+%% ==========================================================================
+
+%% Cite when you show that summary numbers alone can mislead and a plot
+%% is needed.
+@article{anscombe,
+  author  = {Anscombe, F. J.},
+  title   = {Graphs in Statistical Analysis},
+  journal = {The American Statistician},
+  volume  = {27},
+  number  = {1},
+  pages   = {17--21},
+  year    = {1973},
+  doi     = {10.1080/00031305.1973.10478966}
+}
+
+%% ==========================================================================
+%% REGRESSION -- predicting a number
+%% ==========================================================================
+
+%% Cite for textbook background on linear regression.
+@book{appliedregression,
+  title={Applied Regression Analysis},
+  author={Draper, N.R. and Smith, H.},
+  isbn={9780471170822},
+  lccn={97017969},
+  series={Wiley Series in Probability and Statistics},
+  year={1998},
+  publisher={Wiley}
+}
+
+%% Cite for the linear regression chapter of An Introduction to
+%% Statistical Learning.
+@incollection{islregression,
+	address = {Cham},
+	series = {Springer {Texts} in {Statistics}},
+	title = {Linear Regression},
+	isbn = {978-3-031-38747-0},
+	language = {en},
+	urldate = {2024-02-20},
+	booktitle = {An {Introduction} to {Statistical} {Learning}: with {Applications} in {Python}},
+	publisher = {Springer International Publishing},
+	author = {James, Gareth and Witten, Daniela and Hastie, Trevor and Tibshirani, Robert and Taylor, Jonathan},
+	editor = {James, Gareth and Witten, Daniela and Hastie, Trevor and Tibshirani, Robert and Taylor, Jonathan},
+	year = {2023},
+	doi = {10.1007/978-3-031-38747-0},
+	pages = {78--80},
+}
+
+%% Cite when you use Ridge regression.
+@article{ridge,
+author = {Arthur E. Hoerl and Robert W. Kennard},
+title = {Ridge Regression: Biased Estimation for Nonorthogonal Problems},
+journal = {Technometrics},
+volume = {12},
+number = {1},
+pages = {55-67},
+year = {1970},
+publisher = {Taylor \& Francis},
+doi = {10.1080/00401706.1970.10488634},
+}
+
+%% Cite when you use Lasso regression.
+@article{lasso,
+author = {Tibshirani, Robert},
+title = {Regression Shrinkage and Selection Via the Lasso},
+journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+volume = {58},
+number = {1},
+pages = {267-288},
+doi = {https://doi.org/10.1111/j.2517-6161.1996.tb02080.x},
+year = {1996}
+}
+
+%% Cite when you use ElasticNet.
+@article{elasticnet,
+    author = {Zou, Hui and Hastie, Trevor},
+    title = "{Regularization and Variable Selection Via the Elastic Net}",
+    journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+    volume = {67},
+    number = {2},
+    pages = {301-320},
+    year = {2005},
+    month = {03},
+    issn = {1369-7412},
+    doi = {10.1111/j.1467-9868.2005.00503.x},
+}
+
+%% Cite when you fit a generalized linear model.
+@inbook{glm,
+  author = {Hastie, T. and Tibshirani, R. and Wainwright, M.},
+  title = {Generalized Linear Models},
+  booktitle = {Statistical Learning with Sparsity: The Lasso and Generalizations},
+  publisher = {Chapman and Hall/CRC},
+  year = {2015},
+  edition = {1st},
+  chapter = {3},
+  pages = {29--54},
+  doi = {10.1201/b18401},
+}
+
+%% Cite when you use PoissonRegressor or TweedieRegressor. These suit a
+%% target that is a count, especially one with many zeros.
+@inproceedings{tweedie,
+  author = {Tweedie, M. C. K.},
+  title = {An index which distinguishes between some important exponential families},
+  booktitle = {Statistics: Applications and New Directions. Proceedings of the Indian Statistical Institute Golden Jubilee International Conference},
+  pages = {579--604},
+  year = {1984}
+}
+
+%% Cite alongside tweedie. It is the applied paper on fitting a compound
+%% Poisson model to count data.
+@article{tweediepoisson,
+author = {Bent J{\o}rgensen and Marta C. Paes De Souza},
+title = {Fitting {T}weedie's compound {P}oisson model to insurance claims data},
+journal = {Scandinavian Actuarial Journal},
+volume = {1994},
+number = {1},
+pages = {69-93},
+year = {1994},
+publisher = {Taylor \& Francis},
+doi = {10.1080/03461238.1994.10413930},
+}
+
+%% Cite when you use HuberRegressor, or the Huber loss.
+@Inbook{huber,
+author="Huber, Peter J.",
+title="Robust Estimation of a Location Parameter",
+bookTitle="Breakthroughs in Statistics: Methodology and Distribution",
+year="1992",
+publisher="Springer New York",
+address="New York, NY",
+pages="492--518",
+isbn="978-1-4612-4380-9",
+doi="10.1007/978-1-4612-4380-9_35",
+url="https://doi.org/10.1007/978-1-4612-4380-9_35"
+}
+
+%% Cite when you use robust regression because your target has a long
+%% tail or heavy outliers.
+@inbook{robustregression,
+author={Huber, P.J. and Ronchetti, E.M.},
+publisher = {John Wiley \& Sons, Ltd},
+isbn = {9780470434697},
+title = {Regression},
+booktitle = {Robust Statistics},
+chapter = {7},
+pages = {149-198},
+doi = {https://doi.org/10.1002/9780470434697.ch7},
+year = {2009}
+}
+
+%% Cite when you use TheilSenRegressor.
+@Inbook{theil,
+author="Theil, Henri",
+title="A Rank-Invariant Method of Linear and Polynomial Regression Analysis",
+bookTitle="Henri Theil's Contributions to Economics and Econometrics: Econometric Theory and Methodology",
+year="1992",
+publisher="Springer Netherlands",
+address="Dordrecht",
+pages="345--381",
+isbn="978-94-011-2546-8",
+doi="10.1007/978-94-011-2546-8_20",
+}
+
+%% Cite alongside theil for the Theil-Sen estimator.
+@article{theilsen,
+author = {Pranab Kumar Sen},
+title = {Estimates of the Regression Coefficient Based on {K}endall's {T}au},
+journal = {Journal of the American Statistical Association},
+volume = {63},
+number = {324},
+pages = {1379-1389},
+year = {1968},
+publisher = {Taylor \& Francis},
+doi = {10.1080/01621459.1968.10480934},
+}
+
+%% Cite when you use a Gaussian process regressor.
+@book{gaussianprocess,
+    author = {Rasmussen, Carl Edward and Williams, Christopher K. I.},
+    title = "{{G}aussian Processes for Machine Learning}",
+    publisher = {The MIT Press},
+    year = {2005},
+    month = {11},
+    isbn = {9780262256834},
+    doi = {10.7551/mitpress/3206.001.0001},
+}
+
+%% ==========================================================================
+%% CLASSIFICATION -- predicting a label
+%% ==========================================================================
+
+%% Cite when you use logistic regression. This is the paper scikit-learn
+%% points to for it.
+@article{liblinear,
+author = {Fan, Rong-En and Chang, Kai-Wei and Hsieh, Cho-Jui and Wang, Xiang-Rui and Lin, Chih-Jen},
+title = {{LIBLINEAR}: A Library for Large Linear Classification},
+year = {2008},
+issue_date = {6/1/2008},
+publisher = {JMLR.org},
+volume = {9},
+issn = {1532-4435},
+journal = {The Journal of Machine Learning Research},
+month = {jun},
+pages = {1871--1874},
+numpages = {4}
+}
+
+%% Cite when you use SVC or SVR.
+@article{libsvm,
+author = {Chang, Chih-Chung and Lin, Chih-Jen},
+title = {{LIBSVM}: A library for support vector machines},
+year = {2011},
+issue_date = {April 2011},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {2},
+number = {3},
+issn = {2157-6904},
+doi = {10.1145/1961189.1961199},
+journal = {ACM Transactions on Intelligent Systems and Technology},
+month = {may},
+articleno = {27},
+numpages = {27},
+}
+
+%% Cite when you use a non-linear SVM kernel such as RBF.
+@INBOOK{kernelmethods,
+  author={Sch{\"o}lkopf, Bernhard and Smola, Alexander J.},
+  booktitle={Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond}, 
+  title={Kernel Methods}, 
+  year={2001},
+  pages={405--406},
+  publisher={The MIT Press},
+  doi={10.7551/mitpress/4175.001.0001}
+}
+
+%% Cite when you use support vector regression.
+@inproceedings{svr,
+ author = {Drucker, Harris and Burges, Christopher J. C. and Kaufman, Linda and Smola, Alex and Vapnik, Vladimir},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {M.C. Mozer and M. Jordan and T. Petsche},
+ pages = {},
+ publisher = {MIT Press},
+ title = {Support Vector Regression Machines},
+ volume = {9},
+ year = {1996}
+}
+
+%% Cite when you use k-nearest neighbours.
+@ARTICLE{knn,
+  author={Cover, T. and Hart, P.},
+  journal={IEEE Transactions on Information Theory}, 
+  title={Nearest neighbor pattern classification}, 
+  year={1967},
+  volume={13},
+  number={1},
+  pages={21-27},
+  keywords={},
+  doi={10.1109/TIT.1967.1053964}}
+
+%% Cite for textbook background on nearest-neighbour methods.
+@Inbook{eslknn,
+author="Hastie, Trevor
+and Tibshirani, Robert
+and Friedman, Jerome",
+title="Prototype Methods and Nearest-Neighbors",
+bookTitle="The Elements of Statistical Learning: Data Mining, Inference, and Prediction",
+year="2009",
+publisher="Springer New York",
+address="New York, NY",
+pages="459--483",
+isbn="978-0-387-84858-7",
+doi="10.1007/978-0-387-84858-7_13",
+}
+
+%% Cite when you fit SGDClassifier or SGDRegressor.
+@InProceedings{sgd,
+author="Bottou, L{\'e}on",
+editor="Lechevallier, Yves
+and Saporta, Gilbert",
+title="Large-Scale Machine Learning with Stochastic Gradient Descent",
+booktitle="Proceedings of COMPSTAT'2010",
+year="2010",
+publisher="Physica-Verlag HD",
+address="Heidelberg",
+pages="177--186",
+isbn="978-3-7908-2604-3"
+}
+
+%% ==========================================================================
+%% TREES, FORESTS AND BOOSTING
+%% ==========================================================================
+
+%% Cite when you use a single decision tree.
+@book{cart,
+  title = {Classification and Regression Trees},
+  publisher = {Chapman and Hall/CRC},
+  year = {1984},
+  author = {Breiman, L. and Friedman, J. and Olshen, R.A. and Stone, C.J.},
+  edition = {1st},
+  doi = {10.1201/9781315139470},
+}
+
+%% Cite when you use a random forest.
+@article{randomforest,
+  author = {Breiman, Leo},
+  title = {Random Forests},
+  journal = {Machine Learning},
+  volume = {45},
+  number = {1},
+  pages = {5--32},
+  year = {2001},
+  doi = {10.1023/A:1010933404324},
+  issn = {1573-0565}
+}
+
+%% Cite when you use ExtraTrees.
+@article{extratrees,
+  author = {Geurts, Pierre and Ernst, Damien and Wehenkel, Louis},
+  title = {Extremely randomized trees},
+  journal = {Machine Learning},
+  volume = {63},
+  number = {1},
+  pages = {3--42},
+  year = {2006},
+  doi = {10.1007/s10994-006-6226-1},
+  issn = {1573-0565}
+}
+
+%% Cite when you use gradient boosting.
+@article{gradientboosting,
+ ISSN = {00905364},
+ author = {Jerome H. Friedman},
+ journal = {The Annals of Statistics},
+ number = {5},
+ pages = {1189--1232},
+ publisher = {Institute of Mathematical Statistics},
+ title = {Greedy Function Approximation: A Gradient Boosting Machine},
+ urldate = {2024-03-26},
+ volume = {29},
+ year = {2001}
+}
+
+%% Cite when you train an XGBoost model.
+@inproceedings{xgboost,
+  author    = {Chen, Tianqi and Guestrin, Carlos},
+  title     = {{XGBoost}: A Scalable Tree Boosting System},
+  booktitle = {Proceedings of the 22nd {ACM} {SIGKDD} International Conference
+               on Knowledge Discovery and Data Mining},
+  publisher = {ACM},
+  pages     = {785--794},
+  year      = {2016},
+  doi       = {10.1145/2939672.2939785}
+}
+
+%% Cite when you train a LightGBM model.
+@inproceedings{lightgbm,
+ author = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {I. Guyon and U. Von Luxburg and S. Bengio and H. Wallach and R. Fergus and S. Vishwanathan and R. Garnett},
+ pages = {},
+ publisher = {Curran Associates, Inc.},
+ title = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
+ volume = {30},
+ year = {2017}
+}
+
+%% Cite when you use AdaBoost for classification.
+@article{adaboost,
+title = {A Decision-Theoretic Generalization of On-Line Learning and an Application to Boosting},
+journal = {Journal of Computer and System Sciences},
+volume = {55},
+number = {1},
+pages = {119-139},
+year = {1997},
+issn = {0022-0000},
+doi = {https://doi.org/10.1006/jcss.1997.1504},
+author = {Yoav Freund and Robert E Schapire},
+}
+
+%% Cite when you use AdaBoost for regression.
+@inproceedings{adaboostregression,
+author = {Drucker, Harris},
+title = {Improving Regressors using Boosting Techniques},
+year = {1997},
+isbn = {1558604863},
+publisher = {Morgan Kaufmann Publishers Inc.},
+address = {San Francisco, CA, USA},
+booktitle = {Proceedings of the Fourteenth International Conference on Machine Learning},
+pages = {107--115},
+numpages = {9},
+series = {ICML '97}
+}
+
+%% ==========================================================================
+%% CLUSTERING AND DIMENSIONALITY REDUCTION
+%% scikit-learn publishes no citation for PCA itself. If you simply ran PCA,
+%% cite scikit-learn.
+%% ==========================================================================
+
+%% Cite when you cluster with k-means.
+@inproceedings{kmeanspp,
+  author    = {Arthur, David and Vassilvitskii, Sergei},
+  title     = {k-means++: The advantages of careful seeding},
+  booktitle = {Proceedings of the Eighteenth Annual {ACM-SIAM} Symposium on
+               Discrete Algorithms},
+  publisher = {Society for Industrial and Applied Mathematics},
+  year      = {2007}
+}
+
+%% Cite when you cluster with DBSCAN.
+@inproceedings{dbscan,
+  author    = {Ester, Martin and Kriegel, Hans-Peter and Sander, J{\"o}rg and Xu, Xiaowei},
+  title     = {A Density-Based Algorithm for Discovering Clusters in Large
+               Spatial Databases with Noise},
+  booktitle = {Proceedings of the 2nd International Conference on Knowledge
+               Discovery and Data Mining},
+  publisher = {AAAI Press},
+  pages     = {226--231},
+  year      = {1996}
+}
+
+%% Cite alongside dbscan when you explain how you chose eps and
+%% min_samples.
+@article{dbscanrevisited,
+  author  = {Schubert, Erich and Sander, J{\"o}rg and Ester, Martin and
+             Kriegel, Hans-Peter and Xu, Xiaowei},
+  title   = {{DBSCAN} Revisited, Revisited: Why and How You Should (Still) Use {DBSCAN}},
+  journal = {ACM Transactions on Database Systems},
+  volume  = {42},
+  number  = {3},
+  pages   = {1--21},
+  year    = {2017},
+  doi     = {10.1145/3068335}
+}
+
+%% Cite when you judge clusters with a silhouette score.
+@article{silhouette,
+  author  = {Rousseeuw, Peter J.},
+  title   = {Silhouettes: A graphical aid to the interpretation and validation
+             of cluster analysis},
+  journal = {Journal of Computational and Applied Mathematics},
+  volume  = {20},
+  pages   = {53--65},
+  year    = {1987},
+  doi     = {10.1016/0377-0427(87)90125-7}
+}
+
+%% Cite when you use PCA as a probabilistic model, for example its
+%% score method.
+@article{pcaprob,
+  author  = {Tipping, Michael E. and Bishop, Christopher M.},
+  title   = {Probabilistic Principal Component Analysis},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  volume  = {61},
+  number  = {3},
+  pages   = {611--622},
+  year    = {1999},
+  doi     = {10.1111/1467-9868.00196}
+}
+
+%% Cite when you run PCA with svd_solver="randomized".
+@article{pcarandomized,
+  author  = {Halko, N. and Martinsson, P. G. and Tropp, J. A.},
+  title   = {Finding Structure with Randomness: Probabilistic Algorithms for
+             Constructing Approximate Matrix Decompositions},
+  journal = {SIAM Review},
+  volume  = {53},
+  number  = {2},
+  pages   = {217--288},
+  year    = {2011},
+  doi     = {10.1137/090771806}
+}
+
+%% Cite when you make a t-SNE map.
+@article{tsne,
+  author  = {van der Maaten, Laurens and Hinton, Geoffrey},
+  title   = {Visualizing High-Dimensional Data Using {t-SNE}},
+  journal = {Journal of Machine Learning Research},
+  year    = {2008}
+}
+
+%% Cite when you make a UMAP map.
+@article{umap,
+  author  = {McInnes, Leland and Healy, John and Saul, Nathaniel and Grossberger, Lukas},
+  title   = {{UMAP}: Uniform Manifold Approximation and Projection},
+  journal = {The Journal of Open Source Software},
+  volume  = {3},
+  number  = {29},
+  pages   = {861},
+  year    = {2018},
+  doi     = {10.21105/joss.00861}
+}
+
+%% ==========================================================================
+%% OUTLIER AND ANOMALY DETECTION
+%% ==========================================================================
+
+%% Cite when you use Isolation Forest. This is an isolation-based method.
+@inproceedings{isolationforest,
+  author    = {Liu, Fei Tony and Ting, Kai Ming and Zhou, Zhi-Hua},
+  title     = {Isolation Forest},
+  booktitle = {2008 Eighth {IEEE} International Conference on Data Mining},
+  pages     = {413--422},
+  year      = {2008},
+  doi       = {10.1109/ICDM.2008.17}
+}
+
+%% Cite when you use Local Outlier Factor. This is a density-based method.
+@article{lof,
+  author  = {Breunig, Markus M. and Kriegel, Hans-Peter and Ng, Raymond T. and Sander, J{\"o}rg},
+  title   = {{LOF}: Identifying Density-Based Local Outliers},
+  journal = {ACM SIGMOD Record},
+  volume  = {29},
+  number  = {2},
+  pages   = {93--104},
+  year    = {2000},
+  doi     = {10.1145/335191.335388}
+}
+
+%% ==========================================================================
+%% FORECASTING
+%% ==========================================================================
+
+%% Cite when you fit an ARIMA or SARIMA model. Cite statsmodels alongside it.
+@book{arima,
+  author    = {Box, George E. P. and Jenkins, Gwilym M. and
+               Reinsel, Gregory C. and Ljung, Greta M.},
+  title     = {Time Series Analysis: Forecasting and Control},
+  edition   = {5th},
+  publisher = {Wiley},
+  year      = {2015},
+  isbn      = {978-1-118-67502-1}
+}
+
+%% ==========================================================================
+%% JUDGING A MODEL -- metrics and model choice
+%% ==========================================================================
+
+%% Cite when you report a ROC curve or an AUC.
+@article{roc,
+  author  = {Fawcett, Tom},
+  title   = {An introduction to {ROC} analysis},
+  journal = {Pattern Recognition Letters},
+  volume  = {27},
+  number  = {8},
+  pages   = {861--874},
+  year    = {2006},
+  doi     = {10.1016/j.patrec.2005.10.010}
+}
+
+%% Cite when you explain why you chose RMSE instead of MAE.
+@article{rmsevsmae,
+  author = {Chai, T. and Draxler, R. R.},
+  title = {Root mean square error ({RMSE}) or mean absolute error ({MAE})? -- Arguments against avoiding {RMSE} in the literature},
+  journal = {Geosci. Model Dev.},
+  volume = {7},
+  pages = {1247--1250},
+  year = {2014},
+  doi = {10.5194/gmd-7-1247-2014},
+}
+
+%% Cite when you explain why you chose MAE instead of RMSE.
+@article{maevsrmse,
+  author = {Cort J. Willmott and Kenji Matsuura},
+  title = {Advantages of the mean absolute error ({MAE}) over the root mean square error ({RMSE}) in assessing average model performance},
+  journal = {Climate Research},
+  shortjournal = {Clim Res},
+  volume = {30},
+  number = {1},
+  pages = {79--82},
+  year = {2005},
+  doi = {10.3354/cr030079},
+}
+
+%% Cite when you report MAPE or SMAPE.
+@article{smape,
+title = {On the asymmetry of the symmetric {MAPE}},
+journal = {International Journal of Forecasting},
+volume = {15},
+number = {4},
+pages = {405-408},
+year = {1999},
+issn = {0169-2070},
+doi = {https://doi.org/10.1016/S0169-2070(99)00007-2},
+author = {Paul Goodwin and Richard Lawton},
+}
+
+%% Cite when you compare error measures across forecasting models.
+@article{forecasterrors,
+title = {Error measures for generalizing about forecasting methods: Empirical comparisons},
+journal = {International Journal of Forecasting},
+volume = {8},
+number = {1},
+pages = {69-80},
+year = {1992},
+issn = {0169-2070},
+doi = {https://doi.org/10.1016/0169-2070(92)90008-W},
+author = {J.Scott Armstrong and Fred Collopy},
+}
+
+%% Cite when you select a model with AIC or BIC.
+@book{modelselection,
+  author = {Burnham, K. P. and Anderson, D. R.},
+  title = {Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach},
+  publisher = {Springer},
+  year = {2002},
+  address = {New York}
+}
+
+%% ==========================================================================
+%% NEURAL NETWORKS AND DEEP LEARNING
+%% ==========================================================================
+
+%% Cite when you describe how a network learns by backpropagation.
+@article{backprop,
+  author = {Rumelhart, David E. and Hinton, Geoffrey E. and Williams, Ronald J.},
+  title = {Learning representations by back-propagating errors},
+  journal = {Nature},
+  volume = {323},
+  number = {6088},
+  pages = {533--536},
+  year = {1986},
+  doi = {10.1038/323533a0},
+}
+
+%% Cite when you train with the Adam optimiser.
+@inproceedings{adam,
+  author    = {Kingma, Diederik P. and Ba, Jimmy},
+  title     = {{A}dam: A Method for Stochastic Optimization},
+  booktitle = {3rd International Conference on Learning Representations ({ICLR})},
+  year      = {2015},
+  url       = {http://arxiv.org/abs/1412.6980}
+}
+
+@inproceedings{batchnorm,
+  author    = {Ioffe, Sergey and Szegedy, Christian},
+  title     = {Batch Normalization: Accelerating Deep Network Training by
+               Reducing Internal Covariate Shift},
+  booktitle = {Proceedings of the 32nd International Conference on Machine
+               Learning ({ICML})},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {37},
+  pages     = {448--456},
+  year      = {2015}
+}
+
+%% Cite when you train with AdamW (decoupled weight decay).
+@inproceedings{adamw,
+  author    = {Loshchilov, Ilya and Hutter, Frank},
+  title     = {Decoupled Weight Decay Regularization},
+  booktitle = {7th International Conference on Learning Representations ({ICLR})},
+  year      = {2019},
+  url       = {https://arxiv.org/abs/1711.05101}
+}
+
+%% Cite when you use dropout.
+@article{dropout,
+  author  = {Nitish Srivastava and Geoffrey Hinton and Alex Krizhevsky and
+             Ilya Sutskever and Ruslan Salakhutdinov},
+  title   = {Dropout: A Simple Way to Prevent Neural Networks from Overfitting},
+  journal = {Journal of Machine Learning Research},
+  year    = {2014},
+  volume  = {15},
+  number  = {56},
+  pages   = {1929--1958}
+}
+
+%% Cite when you use a convolutional neural network.
+@article{cnn,
+  author  = {LeCun, Yann and Bottou, L{\'e}on and Bengio, Yoshua and Haffner, Patrick},
+  title   = {Gradient-based learning applied to document recognition},
+  journal = {Proceedings of the IEEE},
+  volume  = {86},
+  number  = {11},
+  pages   = {2278--2324},
+  year    = {1998},
+  doi     = {10.1109/5.726791}
+}
+
+%% Cite when you use a recurrent network.
+@article{rnn,
+  author  = {Elman, Jeffrey L.},
+  title   = {Finding Structure in Time},
+  journal = {Cognitive Science},
+  volume  = {14},
+  number  = {2},
+  pages   = {179--211},
+  year    = {1990},
+  doi     = {10.1207/s15516709cog1402_1}
+}
+
+%% Cite when you use an LSTM.
+@article{lstm,
+  author  = {Hochreiter, Sepp and Schmidhuber, J{\"u}rgen},
+  title   = {Long Short-Term Memory},
+  journal = {Neural Computation},
+  volume  = {9},
+  number  = {8},
+  pages   = {1735--1780},
+  year    = {1997},
+  doi     = {10.1162/neco.1997.9.8.1735}
+}
+
+%% Cite when you use a GRU.
+@inproceedings{gru,
+  author    = {Cho, Kyunghyun and van Merrienboer, Bart and Gulcehre, Caglar and
+               Bahdanau, Dzmitry and Bougares, Fethi and Schwenk, Holger and
+               Bengio, Yoshua},
+  title     = {Learning Phrase Representations using {RNN} Encoder--Decoder for
+               Statistical Machine Translation},
+  booktitle = {Proceedings of the 2014 Conference on Empirical Methods in
+               Natural Language Processing ({EMNLP})},
+  pages     = {1724--1734},
+  year      = {2014},
+  doi       = {10.3115/v1/D14-1179}
+}
+
+%% Cite for textbook background on neural networks.
+@book{bishopnn,
+    author = {Bishop, Christopher M},
+    title = "{Neural Networks for Pattern Recognition}",
+    publisher = {Oxford University Press},
+    year = {1995},
+    month = {11},
+    isbn = {9780198538493},
+    doi = {10.1093/oso/9780198538493.001.0001}
+}
+
+%% Cite for textbook background on deep learning.
+@book{deeplearning,
+    title={Deep Learning},
+    author={Ian Goodfellow and Yoshua Bengio and Aaron Courville},
+    publisher={MIT Press},
+    year={2016}
+}
+
+%% ==========================================================================
+%% GENERATIVE AI
+%% ==========================================================================
+
+%% Cite when you use or describe a transformer, or attention.
+@inproceedings{transformer,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and
+               Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N and
+               Kaiser, {\L}ukasz and Polosukhin, Illia},
+  title     = {Attention is All you Need},
+  booktitle = {Advances in Neural Information Processing Systems},
+  publisher = {Curran Associates, Inc.},
+  volume    = {30},
+  year      = {2017}
+}
+
+%% Cite when you discuss large language models and few-shot prompting.
+@inproceedings{gpt3,
+  author    = {Brown, Tom and Mann, Benjamin and Ryder, Nick and Subbiah, Melanie
+               and Kaplan, Jared D and Dhariwal, Prafulla and Neelakantan, Arvind
+               and Shyam, Pranav and Sastry, Girish and Askell, Amanda and
+               Agarwal, Sandhini and Herbert-Voss, Ariel and Krueger, Gretchen and
+               Henighan, Tom and Child, Rewon and Ramesh, Aditya and
+               Ziegler, Daniel and Wu, Jeffrey and Winter, Clemens and
+               Hesse, Chris and Chen, Mark and Sigler, Eric and Litwin, Mateusz
+               and Gray, Scott and Chess, Benjamin and Clark, Jack and
+               Berner, Christopher and McCandlish, Sam and Radford, Alec and
+               Sutskever, Ilya and Amodei, Dario},
+  title     = {Language Models are Few-Shot Learners},
+  booktitle = {Advances in Neural Information Processing Systems},
+  publisher = {Curran Associates, Inc.},
+  pages     = {1877--1901},
+  volume    = {33},
+  year      = {2020}
+}
+
+%% Cite when you use retrieval-augmented generation.
+@inproceedings{rag,
+  author    = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and
+               Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and
+               K\"{u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and
+               Rockt\"{a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
+  title     = {Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks},
+  booktitle = {Advances in Neural Information Processing Systems},
+  publisher = {Curran Associates, Inc.},
+  pages     = {9459--9474},
+  volume    = {33},
+  year      = {2020}
+}
+
+%% ==========================================================================
+%% INTERPRETABILITY AND REPORTING
+%% ==========================================================================
+
+%% Cite when you explain a model with SHAP values.
+@inproceedings{shap,
+  author    = {Lundberg, Scott M and Lee, Su-In},
+  title     = {A Unified Approach to Interpreting Model Predictions},
+  booktitle = {Advances in Neural Information Processing Systems},
+  publisher = {Curran Associates, Inc.},
+  volume    = {30},
+  year      = {2017}
+}
+
+%% Cite when you explain a model with LIME.
+@inproceedings{lime,
+  author    = {Ribeiro, Marco Tulio and Singh, Sameer and Guestrin, Carlos},
+  title     = {``Why Should {I} Trust You?'': Explaining the Predictions of Any Classifier},
+  booktitle = {Proceedings of the 22nd {ACM} {SIGKDD} International Conference
+               on Knowledge Discovery and Data Mining},
+  pages     = {1135--1144},
+  year      = {2016},
+  doi       = {10.1145/2939672.2939778}
+}
+
+%% Cite when you document what your model is for and where it should not
+%% be used.
+@inproceedings{modelcards,
+  author    = {Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and
+               Barnes, Parker and Vasserman, Lucy and Hutchinson, Ben and
+               Spitzer, Elena and Raji, Inioluwa Deborah and Gebru, Timnit},
+  title     = {Model Cards for Model Reporting},
+  booktitle = {Proceedings of the Conference on Fairness, Accountability, and
+               Transparency},
+  pages     = {220--229},
+  year      = {2019},
+  doi       = {10.1145/3287560.3287596}
+}
+
+%% ==========================================================================
+%% TEXTBOOKS
+%% ==========================================================================
+
+%% Cite for An Introduction to Statistical Learning.
+@incollection{islstatlearning,
+	address = {Cham},
+	series = {Springer {Texts} in {Statistics}},
+	title = {Statistical {Learning}},
+	isbn = {978-3-031-38747-0},
+	language = {en},
+	urldate = {2024-02-20},
+	booktitle = {An {Introduction} to {Statistical} {Learning}: with {Applications} in {Python}},
+	publisher = {Springer International Publishing},
+	author = {James, Gareth and Witten, Daniela and Hastie, Trevor and Tibshirani, Robert and Taylor, Jonathan},
+	editor = {James, Gareth and Witten, Daniela and Hastie, Trevor and Tibshirani, Robert and Taylor, Jonathan},
+	year = {2023},
+	doi = {10.1007/978-3-031-38747-0_2},
+	pages = {240--253},
+}
+
+%% Cite for Bishop, Pattern Recognition and Machine Learning.
+@book{bishopprml,
+author = {Bishop, Christopher},
+title = {Pattern Recognition and Machine Learning},
+year = {2006},
+month = {January},
+publisher = {Springer},
+}
+
+%% Cite for Bishop chapter 3, on linear models for regression.
+@inbook{bishoplinear,
+	series = {Information {Science} and {Statistics}},
+	title = {Pattern {Recognition} and {Machine} {Learning}},
+	chapter = {3},
+	pages = {137-173}, 
+	isbn = {978-0-387-31073-2},
+	publisher = {Springer},
+	author = {Bishop, C.M.},
+	year = {2006},
+	lccn = {2006922522},
+	note = {ZSCC: 0046526 },
+}
+
+%% ==========================================================================
+%% THE REST OF SCIKIT-LEARN'S REFERENCES
+%%
+%% These cover other estimators, solvers and background reading. You are welcome to
+%% use any of them, and none of them is required. They are here so a team that
+%% chooses one is not stuck writing BibTeX from scratch. They carry no note because
+%% what they are for depends on what you did. Ask if you are unsure.
+%% ==========================================================================
+
+@article{lars,
+author = {Bradley Efron and Trevor Hastie and Iain Johnstone and Robert Tibshirani},
+title = {{Least angle regression}},
+volume = {32},
+journal = {The Annals of Statistics},
+number = {2},
+publisher = {Institute of Mathematical Statistics},
+pages = {407 -- 499},
+keywords = {boosting, coefficient paths, Lasso, Linear regression, Variable selection},
+year = {2004},
+doi = {10.1214/009053604000000067},
+}
+
+@article{lassodf,
+author = {Hui Zou and Trevor Hastie and Robert Tibshirani},
+title = {{On the ``degrees of freedom'' of the lasso}},
+volume = {35},
+journal = {The Annals of Statistics},
+number = {5},
+publisher = {Institute of Mathematical Statistics},
+pages = {2173 -- 2192},
+keywords = {Degrees of freedom, LARS algorithm, Lasso, Model selection, SURE, unbiased estimate},
+year = {2007},
+doi = {10.1214/009053607000000127},
+}
+
+@article{bayesianinterp,
+    author = {MacKay, David J. C.},
+    title = "{{B}ayesian Interpolation}",
+    journal = {Neural Computation},
+    volume = {4},
+    number = {3},
+    pages = {415-447},
+    year = {1992},
+    month = {05},
+    issn = {0899-7667},
+    doi = {10.1162/neco.1992.4.3.415},
+}
+
+@article{logregdcd,
+  author  = {Yu, Hsiang-Fu and Huang, Fang-Lan and Lin, Chih-Jen},
+  title   = {Dual coordinate descent methods for logistic regression and
+             maximum entropy models},
+  journal = {Machine Learning},
+  volume  = {85},
+  number  = {1--2},
+  pages   = {41--75},
+  year    = {2011},
+  doi     = {10.1007/s10994-010-5221-8}
+}
+
+@article{sag,
+  author  = {Schmidt, Mark and Le Roux, Nicolas and Bach, Francis},
+  title   = {Minimizing finite sums with the stochastic average gradient},
+  journal = {Mathematical Programming},
+  volume  = {162},
+  number  = {1--2},
+  pages   = {83--112},
+  year    = {2017},
+  doi     = {10.1007/s10107-016-1030-6}
+}
+
+@inproceedings{saga,
+  author    = {Defazio, Aaron and Bach, Francis and Lacoste-Julien, Simon},
+  title     = {{SAGA}: A Fast Incremental Gradient Method With Support for
+               Non-Strongly Convex Composite Objectives},
+  booktitle = {Advances in Neural Information Processing Systems},
+  publisher = {Curran Associates, Inc.},
+  volume    = {27},
+  year      = {2014}
+}
+
+@inbook{svmpractical,
+author = {Joachims, Thorsten},
+title = {Making large-scale support vector machine learning practical},
+year = {1999},
+isbn = {0262194163},
+publisher = {MIT Press},
+address = {Cambridge, MA, USA},
+booktitle = {Advances in Kernel Methods: Support Vector Learning},
+pages = {169--184},
+numpages = {16}
+}
+
+@inproceedings{pcadim,
+  author    = {Minka, Thomas},
+  title     = {Automatic Choice of Dimensionality for {PCA}},
+  booktitle = {Advances in Neural Information Processing Systems},
+  publisher = {MIT Press},
+  volume    = {13},
+  year      = {2000}
+}
+
+@article{hintonconnectionist,
+  author  = {Hinton, Geoffrey E.},
+  title   = {Connectionist learning procedures},
+  journal = {Artificial Intelligence},
+  volume  = {40},
+  number  = {1},
+  pages   = {185--234},
+  year    = {1989},
+  doi     = {10.1016/0004-3702(89)90049-0}
+}
+
+@inproceedings{glorot,
+  author    = {Glorot, Xavier and Bengio, Yoshua},
+  title     = {Understanding the difficulty of training deep feedforward neural networks},
+  booktitle = {Proceedings of the Thirteenth International Conference on
+               Artificial Intelligence and Statistics},
+  pages     = {249--256},
+  year      = {2010}
+}
+
+@inproceedings{herelu,
+  author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
+  title     = {Delving Deep into Rectifiers: Surpassing Human-Level Performance
+               on {I}mage{N}et Classification},
+  booktitle = {2015 {IEEE} International Conference on Computer Vision ({ICCV})},
+  pages     = {1026--1034},
+  year      = {2015},
+  doi       = {10.1109/ICCV.2015.123}
+}
+
+@article{stochasticapprox,
+ ISSN = {00034851},
+ author = {Herbert Robbins and Sutton Monro},
+ journal = {The Annals of Mathematical Statistics},
+ number = {3},
+ pages = {400--407},
+ publisher = {Institute of Mathematical Statistics},
+ title = {A Stochastic Approximation Method},
+ urldate = {2024-03-26},
+ volume = {22},
+ year = {1951}
+}
+
+@inbook{murphykernels,
+  address = {Cambridge, MA},
+  title = {Machine Learning: A Probabilistic Perspective},
+  chapter = {14},
+  pages = {479--513},
+  publisher = {MIT Press},
+  author = {Murphy, Kevin P.},
+  year = {2012},
+}
+
+@inbook{murphymontecarlo,
+  address = {Cambridge, MA},
+  title = {Machine Learning: A Probabilistic Perspective},
+  chapter = {23},
+  pages = {815--836},
+  publisher = {MIT Press},
+  author = {Murphy, Kevin P.},
+  year = {2012},
+}
+
+@article{tweediedensity,
+  author = {Dunn, Peter K. and Smyth, Gordon K.},
+  title = {Series evaluation of {T}weedie exponential dispersion model densities},
+  journal = {Statistics and Computing},
+  volume = {15},
+  number = {4},
+  pages = {267--280},
+  year = {2005},
+  doi = {10.1007/s11222-005-4070-y},
+  issn = {1573-1375}
+}
+
+@ARTICLE{matchingpursuit,
+  author={Mallat, S.G. and Zhifeng Zhang},
+  journal={IEEE Transactions on Signal Processing}, 
+  title={Matching pursuits with time-frequency dictionaries}, 
+  year={1993},
+  volume={41},
+  number={12},
+  pages={3397-3415},
+  doi={10.1109/78.258082}
+}
+
+@inproceedings{gpregression,
+ author = {Williams, Christopher and Rasmussen, Carl},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {D. Touretzky and M.C. Mozer and M. Hasselmo},
+ pages = {},
+ publisher = {MIT Press},
+ title = {{G}aussian Processes for Regression},
+ volume = {8},
+ year = {1995}
+}
+
+@inproceedings{gpmultitask,
+ author = {Bonilla, Edwin V and Chai, Kian and Williams, Christopher},
+ booktitle = {Advances in Neural Information Processing Systems},
+ editor = {J. Platt and D. Koller and Y. Singer and S. Roweis},
+ pages = {},
+ publisher = {Curran Associates, Inc.},
+ title = {Multi-task {G}aussian Process Prediction},
+ volume = {20},
+ year = {2007}
+}
+
+@ARTICLE{gprobotics,
+  author={Deisenroth, Marc Peter and Fox, Dieter and Rasmussen, Carl Edward},
+  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence}, 
+  title={{G}aussian Processes for Data-Efficient Learning in Robotics and Control}, 
+  year={2015},
+  volume={37},
+  number={2},
+  pages={408-423},
+  doi={10.1109/TPAMI.2013.218}
+}
+
+@ARTICLE{gphealth,
+  author={Clifton, Lei and Clifton, David A. and Pimentel, Marco A. F. and Watkinson, Peter J. and Tarassenko, Lionel},
+  journal={IEEE Transactions on Biomedical Engineering}, 
+  title={{G}aussian Processes for Personalized e-{H}ealth Monitoring With Wearable Sensors}, 
+  year={2013},
+  volume={60},
+  number={1},
+  pages={193-197},
+  doi={10.1109/TBME.2012.2208459}
+}
+
+@inbook{gpbayesian,
+  author = {Gelman, A. and Carlin, J.B. and Stern, H.S. and Dunson, D.B. and Vehtari, A. and Rubin, D.B.},
+  title = {{G}aussian process models},
+  booktitle = {Bayesian Data Analysis},
+  publisher = {Chapman and Hall/CRC},
+  year = {2013},
+  edition = {3rd},
+  chapter = {Gaussian process models},
+  pages = {501--518},
+  doi = {10.1201/b16018},
+  url = {https://doi.org/10.1201/b16018}
+}
+
+@book{bayesnn,
+  title     = {{B}ayesian Learning for Neural Networks},
+  author    = {Radford M. Neal},
+  series    = {Lecture Notes in Statistics},
+  publisher = {Springer New York},
+  year      = {1996},
+  doi       = {10.1007/978-1-4612-0745-0}
+}
+
+@misc{r3_nist,
+  key = {NIST},
+  title = {NIST, What are outliers in the data? IQR fences},
+  howpublished = {\url{https://itl.nist.gov/div898/handbook/prc/section1/prc16.htm}},
+  note = {Accessed November 7, 2026}
+}
+
+@misc{r3_wilson,
+  key = {statsmodels},
+  title = {statsmodels, proportion\_confint: Wilson intervals},
+  howpublished = {\url{https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html}},
+  note = {Accessed November 7, 2026}
+}
+
+@misc{r3_kruskal,
+  key = {SciPy},
+  title = {SciPy, Kruskal-Wallis test},
+  howpublished = {\url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kruskal.html}},
+  note = {Accessed November 7, 2026}
+}
+
+@misc{r3_glm,
+  key = {statsmodels},
+  title = {statsmodels, Generalized Linear Model},
+  howpublished = {\url{https://www.statsmodels.org/stable/generated/statsmodels.genmod.generalized_linear_model.GLM.html}},
+  note = {Accessed November 7, 2026}
+}
+
+@misc{fda_postmarketing_reporting,
+  author = {{U.S. Food and Drug Administration}},
+  title = {Postmarketing Surveillance Programs},
+  howpublished = {\url{https://www.fda.gov/drugs/surveillance-post-drug-approval-activities/postmarketing-surveillance-programs}},
+  note = {Accessed November 8, 2026}
+}
+
+%% Statistical methods used in the Team Lead's EDA and research sections.
+%% Cite when you use Spearman rank correlation.
+@article{spearman1904,
+  author  = {Spearman, C.},
+  title   = {The Proof and Measurement of Association between Two Things},
+  journal = {The American Journal of Psychology},
+  year    = {1904},
+  volume  = {15},
+  number  = {1},
+  pages   = {72--101}
+}
+
+%% Cite when you use a chi-square test of independence.
+@article{pearson1900chisq,
+  author  = {Pearson, Karl},
+  title   = {On the Criterion that a Given System of Deviations from the
+             Probable in the Case of a Correlated System of Variables is such
+             that it Can be Reasonably Supposed to have Arisen from Random
+             Sampling},
+  journal = {The London, Edinburgh, and Dublin Philosophical Magazine and
+             Journal of Science, Series 5},
+  year    = {1900},
+  volume  = {50},
+  number  = {302},
+  pages   = {157--175}
+}
+
+%% Cite when you report Cramer's V as an effect size.
+@book{cramer1946,
+  author    = {Cram{\'e}r, Harald},
+  title     = {Mathematical Methods of Statistics},
+  publisher = {Princeton University Press},
+  year      = {1946}
+}
+
+%% Cite when you pool odds ratios across strata (Mantel-Haenszel).
+@article{mantelhaenszel1959,
+  author  = {Mantel, Nathan and Haenszel, William},
+  title   = {Statistical Aspects of the Analysis of Data from Retrospective
+             Studies of Disease},
+  journal = {Journal of the National Cancer Institute},
+  year    = {1959},
+  volume  = {22},
+  number  = {4},
+  pages   = {719--748}
+}
+
+%% Cite when you test whether odds ratios are homogeneous across strata
+%% (Breslow-Day).
+@book{breslowday1980,
+  author    = {Breslow, N. E. and Day, N. E.},
+  title     = {Statistical Methods in Cancer Research, Volume {I}: The Analysis
+               of Case-Control Studies},
+  series    = {IARC Scientific Publications},
+  number    = {32},
+  publisher = {International Agency for Research on Cancer},
+  address   = {Lyon},
+  year      = {1980}
+}
+
+%% Cite when you use a likelihood-ratio test.
+@article{wilks1938,
+  author  = {Wilks, S. S.},
+  title   = {The Large-Sample Distribution of the Likelihood Ratio for Testing
+             Composite Hypotheses},
+  journal = {The Annals of Mathematical Statistics},
+  year    = {1938},
+  volume  = {9},
+  number  = {1},
+  pages   = {60--62}
+}
+
+%% Cite when you fit a logistic regression and report odds ratios.
+@book{hosmerlogistic,
+  author    = {Hosmer, David W. and Lemeshow, Stanley and Sturdivant, Rodney X.},
+  title     = {Applied Logistic Regression},
+  edition   = {3},
+  publisher = {Wiley},
+  year      = {2013}
+}
